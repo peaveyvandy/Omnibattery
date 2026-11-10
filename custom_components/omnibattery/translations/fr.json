@@ -6,7 +6,7 @@
     },
     "battery_not_delivering": {
       "title": "La batterie {battery} ne délivre pas de puissance",
-      "description": "{battery} accepte des ordres de charge/décharge depuis {minutes} minutes sans délivrer de puissance ({reason}). Omnibattery la garde hors de la répartition et la réessaie toutes les {cooldown} minutes, le reste du parc couvre donc la maison entre-temps. La batterie elle-même, sa liaison Modbus ou la passerelle en amont demande une vérification : contrôlez qu'elle n'est pas en veille sous le contrôle de sa propre application et que la connexion n'est pas saturée. Activer puis désactiver le contrôle manuel de cette batterie la rétablit souvent."
+      "description": "{battery} accepte des ordres de charge/décharge depuis {minutes} minutes sans délivrer de puissance ({reason}). Omnibattery la garde hors de la répartition et la réessaie toutes les {cooldown} minutes, le reste du parc couvre donc la maison entre-temps. La batterie elle-même ou sa connexion demande une vérification : contrôlez qu'elle n'est pas en veille sous le contrôle de sa propre application et que la connexion n'est pas saturée. Activer puis désactiver le contrôle manuel de cette batterie la rétablit souvent."
     },
     "configured_sensor_missing": {
       "title": "Un capteur configuré n'existe plus",
@@ -22,7 +22,7 @@
     },
     "dead_main_sensor": {
       "title": "Le capteur de puissance réseau ne publie plus",
-      "description": "Le capteur réseau configuré {sensor} n'a publié aucune mesure depuis {minutes} minutes. Omnibattery ne peut pas réguler sans lui et maintient donc sa dernière commande de {power} W : passée la tolérance d'ancienneté, le régulateur cesse d'intégrer de nouvelles corrections plutôt que d'agir sur une mesure qu'il sait périmée. Les limites de charge et de décharge, les blocages SOC et la protection triphasée s'appliquent toujours, il n'y a donc pas d'emballement, mais les batteries continueront de charger ou de décharger à cette puissance fixe face à une consommation que plus personne ne lit, jusqu'à ce qu'une limite de SOC les arrête. À noter qu'un capteur figé sur une valeur valide paraît parfaitement sain dans Home Assistant : vérifiez que {sensor} se met encore à jour et que l'intégration ou le pont situé derrière n'est pas bloqué."
+      "description": "Le capteur réseau configuré {sensor} n'a publié aucune mesure depuis {minutes} minutes. Omnibattery ne peut pas réguler sans lui et a donc arrêté la régulation automatique : chaque batterie sous régulation automatique est mise à 0W (la dernière commande était de {power}W) et la charge prédictive depuis le réseau est en pause. Le mode manuel et les créneaux manuels restent inchangés. La régulation automatique reprend d'elle-même dès que {sensor} publie à nouveau une mesure valide. À noter qu'un capteur figé sur une valeur valide paraît parfaitement sain dans Home Assistant : vérifiez que {sensor} se met encore à jour et que l'intégration ou le pont situé derrière n'est pas bloqué."
     },
     "slow_main_sensor": {
       "title": "Le capteur de puissance réseau se met à jour trop lentement",
@@ -39,6 +39,28 @@
     "solar_forecast_remaining_recommended": {
       "title": "Utiliser une prévision solaire restante",
       "description": "{sensor} est une ancienne prévision solaire pour toute la journée. Omnibattery la prend toujours en charge, mais les erreurs de prévision déjà survenues peuvent rendre les décisions intrajournalières imprécises. Configurez dans les options d'Omnibattery le capteur du fournisseur pour la prévision \"restant aujourd'hui\" afin de calculer plus précisément le solaire restant."
+    },
+    "recorder_excluded_sensors": {
+      "title": "Capteurs exclus de Recorder",
+      "description": "Recorder exclut ces capteurs utilisés par Omnibattery pour restaurer les profils solaires et de consommation du foyer : {sensors}. Modifiez les règles include/exclude de Recorder pour les inclure, puis redémarrez Home Assistant pour appliquer la configuration. Cet avertissement disparaît automatiquement une fois les capteurs inclus. Les anciennes mesures manquantes ne peuvent pas être récupérées ; l’apprentissage en direct et les profils déjà enregistrés continuent de fonctionner."
+    },
+    "indevolt_flash_writes_paused": {
+      "title": "Écriture des réglages Indevolt mise en pause pour protéger la batterie : {name}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Réautoriser l'écriture des réglages Indevolt",
+            "description": "Omnibattery a écrit le SOC minimal et les limites de puissance de **{name}** {allowance} fois au cours de l'année écoulée et a donc mis leur écriture en pause. C'est un filet de sécurité, pas une restriction : il empêche une automatisation ou un script qui modifie ces réglages trop souvent d'user discrètement la mémoire flash de la batterie, qui s'use un peu à chaque écriture. Les modifications faites dans l'application Indevolt sont toujours reprises.\n\nVérifiez vos automatisations et scripts pour trouver ce qui modifie souvent ces réglages. Confirmez ensuite ici pour réautoriser l'écriture ; une nouvelle réserve de {allowance} écritures commence. Si ces modifications étaient voulues, confirmez simplement."
+          }
+        },
+        "abort": {
+          "battery_unavailable": "La batterie n'est pas chargée pour le moment. Réessayez une fois qu'Omnibattery y est connecté."
+        }
+      }
+    },
+    "dead_main_sensor_since_start": {
+      "title": "Le capteur de puissance réseau ne publie pas depuis le redémarrage",
+      "description": "Le capteur réseau configuré {sensor} n'a publié aucune mesure valide dans les {minutes} minutes qui ont suivi le démarrage de Home Assistant. Omnibattery ne peut pas réguler sans lui. Si Home Assistant ne s'est pas arrêté proprement, une batterie peut encore exécuter sa dernière commande d'avant le redémarrage. Omnibattery a donc arrêté la régulation automatique : chaque batterie sous régulation automatique est mise à 0W et la charge prédictive depuis le réseau est en pause. Le mode manuel et les créneaux manuels restent inchangés. La régulation automatique démarre d'elle-même dès que {sensor} publie une mesure valide. Vérifiez que {sensor} existe et se met à jour, et que l'intégration ou l'appareil situé derrière fonctionne à nouveau après le redémarrage."
     }
   },
   "config": {
@@ -96,7 +118,9 @@
       "phase_assignments": {
         "title": "Affectation de phase de la batterie {battery_num}",
         "description": "Sélectionnez la phase physique à laquelle {battery_name} est raccordée, ou Non assignée si aucune phase protégée n'est utilisée.",
-        "data": {"battery_phase": "Phase physique de la batterie"}
+        "data": {
+          "battery_phase": "Phase physique de la batterie"
+        }
       },
       "batteries": {
         "title": "Nombre de batteries",
@@ -154,8 +178,15 @@
       "battery_connection_hoymiles": {
         "title": "Configurer la batterie {battery_num} — Connexion (Hoymiles)",
         "description": "Activez MQTT Service dans S-Miles Home et utilisez le broker MQTT configuré dans Home Assistant.",
-        "data": {"name": "Nom", "device_id": "ID d'appareil MQTT", "hoymiles_model": "Modèle de batterie"},
-        "data_description": {"device_id": "ID MQTT Hoymiles, par exemple MSA-280024341346.", "hoymiles_model": "Utilisez la détection automatique sauf si l'appareil publie un modèle incorrect ou générique."}
+        "data": {
+          "name": "Nom",
+          "device_id": "ID d'appareil MQTT",
+          "hoymiles_model": "Modèle de batterie"
+        },
+        "data_description": {
+          "device_id": "ID MQTT Hoymiles, par exemple MSA-280024341346.",
+          "hoymiles_model": "Utilisez la détection automatique sauf si l'appareil publie un modèle incorrect ou générique."
+        }
       },
       "battery_connection_esphome": {
         "title": "Configurer la batterie {battery_num} — Connexion (LilyGo/ESPHome)",
@@ -194,7 +225,7 @@
           "charge_hysteresis_percent": "Toujours active (minimum 2%). Une fois le maximum atteint, la batterie ne se recharge pas tant que le SOC ne descend pas à (SOC max − hystérésis). Ex : SOC max 100% avec 2% = pas de charge avant 98%.",
           "backup_offgrid_threshold": "Une charge hors réseau supérieure à cette valeur est traitée comme un événement de secours actif, excluant la batterie du contrôle PD. Augmenter si des charges permanentes (routeur, caméras) sont connectées au port hors réseau.",
           "full_charge_voltage_taper_enabled": "Lorsque la cible est 100%, limite la charge à 200 W à partir de 3.48 V de tension maximale de cellule. Les Venus E s'arrêtent à 3.60 V pour mesurer le déséquilibre après 60 secondes ; les Venus A/D avec des packs couplés continuent à 200 W jusqu'à la coupure du BMS.",
-          "battery_capacity_kwh": "Capacité utilisable nominale du pack de batteries. Elle sert à calculer l'énergie stockée et l'efficacité à partir du SOC. Pour Sessy, saisissez la capacité réelle ; pour les autres batteries, laissez 0 si elle est inconnue.",
+          "battery_capacity_kwh": "Capacité utilisable nominale du pack de batteries. Elle sert à calculer l'énergie stockée et l'efficacité à partir du SOC. Mettez 0 pour une détection automatique sur les modèles/packs compatibles. Saisissez une valeur positive pour remplacer la détection ou si les packs sont inconnus. Sessy requiert sa capacité réelle.",
           "battery_phase": "Phase AC physique (L1/L2/L3) à laquelle cette batterie est raccordée, ou Non assignée hors du schéma de phases protégées. Une batterie sans phase est exclue de l'enveloppe triphasée et continue à fonctionner normalement en automatique.",
           "dc_pv_connected": "Venus A/D uniquement. Activez cette option lorsque des panneaux sont raccordés aux entrées MPPT de la batterie. Désactivez-la si ces entrées sont inutilisées afin que la puissance de la batterie reste fondée sur la puissance AC sans ajouter la production MPPT.",
           "track_mac": "L'adresse MAC est l'adresse matérielle permanente de la batterie : contrairement à l'adresse IP ci-dessus, elle ne change jamais. Home Assistant s'en sert pour retrouver la batterie et mettre l'adresse IP à jour tout seul. Derrière un pont Wi-Fi vers Ethernet ou un adaptateur CPL, l'adresse visible est celle de l'adaptateur et couvre tout ce qui est derrière : le suivi ne fonctionne alors que si une seule batterie s'y trouve.",
@@ -390,7 +421,7 @@
           "price_sensor": "Capteur contenant les prix horaires de l'électricité (ex : sensor.nordpool_kwh_fr_eur_3_10_025)",
           "export_price_sensor": "Capteur fournissant les prix d'injection. Laisser vide pour utiliser la courbe des prix d'import, ce qui est correct lorsque l'injection est rémunérée au prix d'import (net metering).",
           "export_price_integration_type": "Disposition des attributs du capteur de prix d'export. Laisser vide pour réutiliser l'intégration d'import. Tibber n'est pas disponible ici : il repose sur un service et son cache appartient à la courbe d'import.",
-          "zonneplan_export_bonus_enabled": "Ajoute 0,02 €/kWh et 10 % aux prix d'export Zonneplan uniquement. Sans effet si l'intégration de prix d'export réellement utilisée n'est pas Zonneplan.",
+          "zonneplan_export_bonus_enabled": "Ajoute le bonus solaire Zonneplan au prix d'export TTC de l'énergie solaire : le bonus est de 0,02 €/kWh sur le prix hors taxes, puis +10 %. S'applique uniquement entre le lever et le coucher du soleil, et seulement si ce prix plus 0,02 € est positif. L'export depuis la batterie n'est jamais valorisé avec le bonus. Sans effet si l'intégration de prix d'export réellement utilisée n'est pas Zonneplan.",
           "solar_forecast_sensor": "Capteur fournissant la prévision de production solaire en kWh (ex : Solcast). Avec panneaux solaires : configurez ce capteur — le système ne chargera depuis le réseau que si la prévision est insuffisante. Sans panneaux solaires : laissez vide — le système chargera quand l'énergie de la batterie est insuffisante pour la journée. Non requis si ce capteur a déjà été configuré à l'étape initiale — il sera utilisé automatiquement."
         }
       },
@@ -521,7 +552,7 @@
           "pd_direction_hysteresis": "Seuil de puissance requis pour basculer entre charge et décharge. Empêche les changements rapides de direction. Plage : 0-200W, par défaut : 60W",
           "pd_min_charge_power": "Puissance minimale pour charger. En dessous de ce seuil, le contrôleur reste en veille au lieu de charger à faible puissance. 0 = désactivé.",
           "pd_min_discharge_power": "Puissance minimale pour décharger. En dessous de ce seuil, le contrôleur reste en veille au lieu de décharger à faible puissance. 0 = désactivé.",
-          "pd_target_grid_power": "Consigne de puissance réseau que le contrôleur régule. Positif = soutirage du réseau (la batterie charge), négatif = injection vers le réseau (la batterie décharge), 0 = bilan nul. La plage suit la puissance totale configurée de vos batteries, limitée par les limites de puissance système lorsqu'elles sont actives. Défaut : 0 W.",
+          "pd_target_grid_power": "Consigne de puissance réseau que le contrôleur régule. Positif = soutirage du réseau (la batterie charge), négatif = injection vers le réseau (la batterie décharge), 0 = bilan nul. La plage d'injection suit la puissance totale configurée de vos batteries, limitée par les limites de puissance système lorsqu'elles sont actives ; la plage de soutirage va jusqu'à votre puissance souscrite si elle est définie, car la maison consomme sur le même compteur. Défaut : 0 W.",
           "enable_system_power_limits": "Si active, les deux curseurs ci-dessous limitent la puissance combinee de charge/decharge de toutes les batteries actives.",
           "system_max_charge_power": "Limite optionnelle pour la puissance de charge combinee de toutes les batteries actives. 0 = desactive; les limites par batterie s'appliquent toujours.",
           "system_max_discharge_power": "Limite optionnelle pour la puissance de decharge combinee de toutes les batteries actives. 0 = desactive; les limites par batterie s'appliquent toujours."
@@ -589,14 +620,38 @@
       "reconfigure_battery_sessy": {
         "title": "Reconfigurer la batterie {battery_num} — Connexion (Sessy)",
         "description": "Mettez à jour les informations de connexion de la batterie Sessy {battery_num}. Tous les autres réglages sont conservés.",
-        "data": {"name": "Nom", "host": "Adresse IP", "port": "Port HTTP", "username": "Nom d’utilisateur", "password": "Mot de passe"},
-        "data_description": {"name": "Nom descriptif permettant identifier cette batterie", "host": "Adresse IP du dispositif Sessy sur le réseau local", "port": "Port HTTP (80 par défaut)", "username": "Nom d’utilisateur local imprimé sur le dongle Sessy", "password": "Mot de passe local imprimé sur le dongle Sessy"}
+        "data": {
+          "name": "Nom",
+          "host": "Adresse IP",
+          "port": "Port HTTP",
+          "username": "Nom d’utilisateur",
+          "password": "Mot de passe"
+        },
+        "data_description": {
+          "name": "Nom descriptif permettant identifier cette batterie",
+          "host": "Adresse IP du dispositif Sessy sur le réseau local",
+          "port": "Port HTTP (80 par défaut)",
+          "username": "Nom d’utilisateur local imprimé sur le dongle Sessy",
+          "password": "Mot de passe local imprimé sur le dongle Sessy"
+        }
       },
       "reconfigure_battery_aecc": {
         "title": "Reconfigurer la batterie {battery_num} — Connexion (AECC)",
         "description": "Mettez à jour le point de connexion TCP local et l'identité de l'appareil pour la batterie {battery_num}. Les limites de puissance et les autres réglages sont conservés.",
-        "data": {"name": "Nom", "host": "Adresse IP", "port": "Port TCP", "manufacturer": "Fabricant", "model": "Modèle"},
-        "data_description": {"name": "Nom descriptif de cette batterie", "host": "Adresse IP locale de la batterie", "port": "Port TCP AECC local (8080 par défaut)", "manufacturer": "Marque de l'appareil, par exemple Sunpura", "model": "Modèle de l'appareil, par exemple S2400"}
+        "data": {
+          "name": "Nom",
+          "host": "Adresse IP",
+          "port": "Port TCP",
+          "manufacturer": "Fabricant",
+          "model": "Modèle"
+        },
+        "data_description": {
+          "name": "Nom descriptif de cette batterie",
+          "host": "Adresse IP locale de la batterie",
+          "port": "Port TCP AECC local (8080 par défaut)",
+          "manufacturer": "Marque de l'appareil, par exemple Sunpura",
+          "model": "Modèle de l'appareil, par exemple S2400"
+        }
       },
       "reconfigure_battery_anker": {
         "title": "Reconfigure battery {battery_num} — Connection (Anker)",
@@ -614,38 +669,44 @@
           "slave_id": "Modbus slave/unit id (default 1)"
         }
       },
-          "reconfigure_battery_huawei_slave": {
-            "title": "Reconfigurer la batterie {battery_num} — Quel onduleur ?",
-            "description": "{count} onduleurs avec batterie ont répondu sur ce bus. Choisis celui auquel appartient cette batterie.",
-            "data": {
-              "slave_id": "Inverter"
-            }
-          },
-        "reconfigure_battery_huawei": {
-          "title": "Reconfigurer la batterie {battery_num} — Connexion (Huawei)",
-          "description": "Mets à jour l'accès Modbus et l'appareil batterie de Huawei Solar pour la batterie {battery_num}. Les autres réglages sont conservés.",
-          "data": {
-            "name": "Name",
-            "host": "IP Address",
-            "port": "Modbus Port",
-            "slave_id": "Modbus slave id (leave empty to search)",
-            "huawei_battery_device": "Huawei Solar battery device",
-            "huawei_direct_write": "Direct Modbus writes"
-          },
-          "data_description": {
-            "name": "Descriptive name to identify this battery",
-            "host": "Address of the Modbus proxy or inverter Omnibattery reads from",
-            "port": "Modbus TCP port (default 502)",
-            "slave_id": "Unit id of the inverter — not of the energy manager or a charger. Leave it empty and setup goes looking: it tries the usual ids, identifies each inverter by its model register and takes the one with a battery attached. If several answer — Huawei inverters can be cascaded — a selection step follows. The search takes about 15 seconds.",
-            "huawei_battery_device": "Only needed when direct Modbus writes are off, in which case set-points go through the Huawei Solar integration's services. With direct writes, leave it empty.",
-            "huawei_direct_write": "Write set-points as Modbus registers instead of calling the Huawei Solar integration's services. Same register sequence, but without the detour through the service layer or the wait on that integration's communication lock. Off by default — enable it once the proven path is working."
-          }
+      "reconfigure_battery_huawei_slave": {
+        "title": "Reconfigurer la batterie {battery_num} — Quel onduleur ?",
+        "description": "{count} onduleurs avec batterie ont répondu sur ce bus. Choisis celui auquel appartient cette batterie.",
+        "data": {
+          "slave_id": "Inverter"
+        }
+      },
+      "reconfigure_battery_huawei": {
+        "title": "Reconfigurer la batterie {battery_num} — Connexion (Huawei)",
+        "description": "Mets à jour l'accès Modbus et l'appareil batterie de Huawei Solar pour la batterie {battery_num}. Les autres réglages sont conservés.",
+        "data": {
+          "name": "Name",
+          "host": "IP Address",
+          "port": "Modbus Port",
+          "slave_id": "Modbus slave id (leave empty to search)",
+          "huawei_battery_device": "Huawei Solar battery device",
+          "huawei_direct_write": "Direct Modbus writes"
         },
+        "data_description": {
+          "name": "Descriptive name to identify this battery",
+          "host": "Address of the Modbus proxy or inverter Omnibattery reads from",
+          "port": "Modbus TCP port (default 502)",
+          "slave_id": "Unit id of the inverter — not of the energy manager or a charger. Leave it empty and setup goes looking: it tries the usual ids, identifies each inverter by its model register and takes the one with a battery attached. If several answer — Huawei inverters can be cascaded — a selection step follows. The search takes about 15 seconds.",
+          "huawei_battery_device": "Only needed when direct Modbus writes are off, in which case set-points go through the Huawei Solar integration's services. With direct writes, leave it empty.",
+          "huawei_direct_write": "Write set-points as Modbus registers instead of calling the Huawei Solar integration's services. Same register sequence, but without the detour through the service layer or the wait on that integration's communication lock. Off by default — enable it once the proven path is working."
+        }
+      },
       "reconfigure_battery_hoymiles": {
         "title": "Reconfigurer la batterie {battery_num} — MQTT Hoymiles",
         "description": "Saisissez l'ID MQTT Hoymiles ; Home Assistant gère le broker et Omnibattery détecte le modèle.",
-        "data": {"name": "Nom", "device_id": "ID d'appareil MQTT", "hoymiles_model": "Modèle de batterie"},
-        "data_description": {"hoymiles_model": "Utilisez la détection automatique sauf si l'appareil publie un modèle incorrect ou générique."}
+        "data": {
+          "name": "Nom",
+          "device_id": "ID d'appareil MQTT",
+          "hoymiles_model": "Modèle de batterie"
+        },
+        "data_description": {
+          "hoymiles_model": "Utilisez la détection automatique sauf si l'appareil publie un modèle incorrect ou générique."
+        }
       },
       "reconfigure_battery_esphome": {
         "title": "Reconfigurer la batterie {battery_num} — Connexion (LilyGo/ESPHome)",
@@ -669,25 +730,65 @@
       "battery_connection_sessy": {
         "title": "Configurer la batterie {battery_num} — Connexion (Sessy)",
         "description": "Saisissez les informations de connexion et les identifiants locaux imprimés sur le dongle Sessy de la batterie {battery_num}.",
-        "data": {"name": "Nom", "host": "Adresse IP", "port": "Port HTTP", "username": "Nom d’utilisateur", "password": "Mot de passe"},
-        "data_description": {"name": "Nom descriptif permettant identifier cette batterie", "host": "Adresse IP du dispositif Sessy sur le réseau local", "port": "Port HTTP (80 par défaut)", "username": "Nom d’utilisateur local imprimé sur le dongle Sessy", "password": "Mot de passe local imprimé sur le dongle Sessy"}
+        "data": {
+          "name": "Nom",
+          "host": "Adresse IP",
+          "port": "Port HTTP",
+          "username": "Nom d’utilisateur",
+          "password": "Mot de passe"
+        },
+        "data_description": {
+          "name": "Nom descriptif permettant identifier cette batterie",
+          "host": "Adresse IP du dispositif Sessy sur le réseau local",
+          "port": "Port HTTP (80 par défaut)",
+          "username": "Nom d’utilisateur local imprimé sur le dongle Sessy",
+          "password": "Mot de passe local imprimé sur le dongle Sessy"
+        }
       },
       "battery_connection_aecc": {
         "title": "Configurer la batterie {battery_num} — Connexion (AECC)",
         "description": "Saisissez la connexion TCP locale et l'identité de l'appareil pour la batterie {battery_num}. Déconnectez les autres clients si la batterie n'accepte qu'une connexion TCP.",
-        "data": {"name": "Nom", "host": "Adresse IP", "port": "Port TCP", "manufacturer": "Fabricant", "model": "Modèle"},
-        "data_description": {"name": "Nom descriptif de cette batterie", "host": "Adresse IP locale de la batterie", "port": "Port TCP AECC local (8080 par défaut)", "manufacturer": "Marque de l'appareil, par exemple Sunpura", "model": "Modèle de l'appareil, par exemple S2400"}
+        "data": {
+          "name": "Nom",
+          "host": "Adresse IP",
+          "port": "Port TCP",
+          "manufacturer": "Fabricant",
+          "model": "Modèle"
+        },
+        "data_description": {
+          "name": "Nom descriptif de cette batterie",
+          "host": "Adresse IP locale de la batterie",
+          "port": "Port TCP AECC local (8080 par défaut)",
+          "manufacturer": "Marque de l'appareil, par exemple Sunpura",
+          "model": "Modèle de l'appareil, par exemple S2400"
+        }
       },
       "battery_connection_huawei": {
         "title": "Configure battery {battery_num} — Connection (Huawei)",
         "description": "Omnibattery reads this battery over Modbus and sends its set-points through the Huawei Solar integration, so it needs both: a Modbus endpoint and the battery device. Point the Modbus address at a Modbus proxy rather than straight at the inverter — the Huawei Solar integration already holds a connection to it.\n\nA Huawei inverter accepts only ONE Modbus connection at a time. If anything else talks to it besides Omnibattery — the Huawei Solar integration, evcc, another system — you need a Modbus proxy in front that fans the connection out to several clients, for example {proxy_url}. Enter the proxy's address and port instead of the inverter's. The slave id is searched for automatically when the one entered does not answer.",
-        "data": {"name": "Name", "host": "IP Address", "port": "Modbus Port", "slave_id": "Modbus slave id (leave empty to search)", "huawei_battery_device": "Huawei Solar battery device", "huawei_direct_write": "Direct Modbus writes"},
-        "data_description": {"name": "Descriptive name to identify this battery", "host": "Address of the Modbus proxy or inverter Omnibattery reads from", "port": "Modbus TCP port (default 502)", "slave_id": "Unit id of the inverter — not of the energy manager or a charger. Leave it empty and setup goes looking: it tries the usual ids, identifies each inverter by its model register and takes the one with a battery attached. If several answer — Huawei inverters can be cascaded — a selection step follows. The search takes about 15 seconds.", "huawei_battery_device": "Only needed when direct Modbus writes are off, in which case set-points go through the Huawei Solar integration's services. With direct writes, leave it empty.", "huawei_direct_write": "Write set-points as Modbus registers instead of calling the Huawei Solar integration's services. Same register sequence, but without the detour through the service layer or the wait on that integration's communication lock. Off by default — enable it once the proven path is working."}
+        "data": {
+          "name": "Name",
+          "host": "IP Address",
+          "port": "Modbus Port",
+          "slave_id": "Modbus slave id (leave empty to search)",
+          "huawei_battery_device": "Huawei Solar battery device",
+          "huawei_direct_write": "Direct Modbus writes"
+        },
+        "data_description": {
+          "name": "Descriptive name to identify this battery",
+          "host": "Address of the Modbus proxy or inverter Omnibattery reads from",
+          "port": "Modbus TCP port (default 502)",
+          "slave_id": "Unit id of the inverter — not of the energy manager or a charger. Leave it empty and setup goes looking: it tries the usual ids, identifies each inverter by its model register and takes the one with a battery attached. If several answer — Huawei inverters can be cascaded — a selection step follows. The search takes about 15 seconds.",
+          "huawei_battery_device": "Only needed when direct Modbus writes are off, in which case set-points go through the Huawei Solar integration's services. With direct writes, leave it empty.",
+          "huawei_direct_write": "Write set-points as Modbus registers instead of calling the Huawei Solar integration's services. Same register sequence, but without the detour through the service layer or the wait on that integration's communication lock. Off by default — enable it once the proven path is working."
+        }
       },
       "battery_connection_huawei_slave": {
         "title": "Configure battery {battery_num} — Choose inverter",
         "description": "{count} inverters with a battery answered on this Modbus endpoint. Huawei inverters can be cascaded — pick the one this battery belongs to. For a second battery, add another entry with the other slave id.",
-        "data": {"slave_id": "Inverter"}
+        "data": {
+          "slave_id": "Inverter"
+        }
       },
       "battery_connection_anker": {
         "title": "Configure battery {battery_num} — Connection (Anker)",
@@ -704,6 +805,58 @@
           "port": "Modbus TCP port (default 502)",
           "slave_id": "Modbus slave/unit id (default 1)"
         }
+      },
+      "reconfigure_battery_indevolt": {
+        "title": "Reconfigurer la batterie {battery_num} — Connexion (Indevolt)",
+        "description": "Mettez à jour les paramètres de connexion de la batterie Indevolt {battery_num}. Les autres réglages sont conservés.",
+        "data": {
+          "name": "Nom",
+          "host": "Adresse IP",
+          "port": "Port HTTP"
+        },
+        "data_description": {
+          "name": "Nom descriptif pour identifier cette batterie",
+          "host": "Adresse IP de la batterie Indevolt sur votre réseau local",
+          "port": "Port HTTP de l'API locale (8080 par défaut)"
+        }
+      },
+      "reconfigure_battery_indevolt_request_speed": {
+        "title": "Reconfigurer la batterie {battery_num} — Vitesse des requêtes (Indevolt)",
+        "description": "Une vitesse plus élevée permet à votre batterie de réagir plus tôt aux variations du compteur, ce qui peut améliorer le zéro injection. Les options :\n\n- **Prudent** (5s) est la recommandation d'Indevolt et le choix par défaut. Il convient à un compteur mis à jour toutes les 5s, le rythme habituel dans Home Assistant : avec un tel compteur, une vitesse plus élevée ne fait pas réagir la batterie plus tôt.\n- **Normal** (3s) convient à un compteur mis à jour toutes les 3s.\n- **Rapide** (2s) convient à un compteur mis à jour toutes les 2s. Avec un compteur mis à jour chaque seconde, c'est le choix sûr : la batterie reçoit alors une nouvelle commande au plus toutes les 2s.\n- **Maximum** (1s) envoie une commande jusqu'à chaque seconde et n'attend plus 1s entre les requêtes, ce qui est sous le minimum documenté par Indevolt. Il n'aide qu'avec un compteur mis à jour chaque seconde ; avec un compteur plus lent, choisissez **Rapide**. Avec **Maximum**, réglez aussi PD Intervalle Min. de Cycle sur 0 si toutes les batteries d'Omnibattery sont des Indevolt.",
+        "data": {
+          "indevolt_request_speed": "Vitesse des requêtes"
+        },
+        "data_description": {
+          "indevolt_request_speed": "Toute vitesse plus rapide que 5s est à vos risques : c'est à vous de vérifier que votre batterie, Home Assistant et votre réseau peuvent suivre. Sur la page de l'appareil, Intervalle des requêtes (effectif) doit continuer à correspondre à votre choix, et Latence de lecture (P95) et Latence d'écriture (P95) doivent rester bien en dessous de 1s.\n\nVous pouvez essayer : si la batterie répond lentement ou plus du tout, le pilote Indevolt d'Omnibattery revient automatiquement à un rythme plus calme, jusqu'à ce que le temps de réponse soit rétabli."
+        }
+      },
+      "battery_connection_indevolt": {
+        "title": "Configurer la batterie {battery_num} — Connexion (Indevolt)",
+        "description": "Saisissez l'adresse IP de la batterie Indevolt {battery_num}. Dans l'application Indevolt, activez l'API locale avec le protocole **HTTP** (pas HTTP Digest). Omnibattery ne pilote la batterie qu'en mode **Temps réel** (Realtime), que vous choisissez dans l'application Indevolt ; il ne change jamais le mode lui-même.",
+        "data": {
+          "name": "Nom",
+          "host": "Adresse IP",
+          "port": "Port HTTP"
+        },
+        "data_description": {
+          "name": "Nom descriptif pour identifier cette batterie",
+          "host": "Adresse IP de la batterie Indevolt sur votre réseau local",
+          "port": "Port HTTP de l'API locale (8080 par défaut)"
+        }
+      },
+      "indevolt_request_speed": {
+        "title": "Configurer la batterie {battery_num} — Vitesse des requêtes (Indevolt)",
+        "description": "Une vitesse plus élevée permet à votre batterie de réagir plus tôt aux variations du compteur, ce qui peut améliorer le zéro injection. Les options :\n\n- **Prudent** (5s) est la recommandation d'Indevolt et le choix par défaut. Il convient à un compteur mis à jour toutes les 5s, le rythme habituel dans Home Assistant : avec un tel compteur, une vitesse plus élevée ne fait pas réagir la batterie plus tôt.\n- **Normal** (3s) convient à un compteur mis à jour toutes les 3s.\n- **Rapide** (2s) convient à un compteur mis à jour toutes les 2s. Avec un compteur mis à jour chaque seconde, c'est le choix sûr : la batterie reçoit alors une nouvelle commande au plus toutes les 2s.\n- **Maximum** (1s) envoie une commande jusqu'à chaque seconde et n'attend plus 1s entre les requêtes, ce qui est sous le minimum documenté par Indevolt. Il n'aide qu'avec un compteur mis à jour chaque seconde ; avec un compteur plus lent, choisissez **Rapide**. Avec **Maximum**, réglez aussi PD Intervalle Min. de Cycle sur 0 si toutes les batteries d'Omnibattery sont des Indevolt.",
+        "data": {
+          "indevolt_request_speed": "Vitesse des requêtes"
+        },
+        "data_description": {
+          "indevolt_request_speed": "Toute vitesse plus rapide que 5s est à vos risques : c'est à vous de vérifier que votre batterie, Home Assistant et votre réseau peuvent suivre. Sur la page de l'appareil, Intervalle des requêtes (effectif) doit continuer à correspondre à votre choix, et Latence de lecture (P95) et Latence d'écriture (P95) doivent rester bien en dessous de 1s.\n\nVous pouvez essayer : si la batterie répond lentement ou plus du tout, le pilote Indevolt d'Omnibattery revient automatiquement à un rythme plus calme, jusqu'à ce que le temps de réponse soit rétabli."
+        }
+      },
+      "indevolt_mode_notice": {
+        "title": "Batterie {battery_num} — Mode Temps réel requis",
+        "description": "La batterie n'est pas en mode Temps réel. La configuration continue et Omnibattery surveille la batterie, mais ne la pilote qu'une fois **Temps réel** (Realtime) choisi dans l'application Indevolt. Le pilotage démarre alors automatiquement."
       }
     },
     "error": {
@@ -741,7 +894,11 @@
       "discharge_below_charge": "Le prix plancher de décharge ne peut pas être inférieur au prix maximal (de charge). Définissez-le égal ou supérieur, ou laissez-le vide pour réutiliser le seuil de charge.",
       "host_or_serial_required": "Saisissez soit une adresse IP (TCP), soit le chemin d'un port série (Modbus RTU).",
       "missing_power_sensor": "Sélectionnez un capteur de puissance, ou activez Chargeur VE sans télémétrie et sélectionnez un capteur d'activité.",
-      "missing_activity_sensor": "Sélectionnez un capteur appareil actif / charge VE pour le contrôle dynamique ou un chargeur sans télémétrie."
+      "missing_activity_sensor": "Sélectionnez un capteur appareil actif / charge VE pour le contrôle dynamique ou un chargeur sans télémétrie.",
+      "hoymiles_no_power_ctrl": "Cet ID d'appareil MQTT publie de la télémétrie mais aucun contrôle de puissance. Dans un système Hoymiles appairé, seul le maître est pilotable : ajoutez une seule fois l'ID du maître, pas celui de l'esclave.",
+      "indevolt_http_digest": "La batterie demande un mot de passe : son API locale est en HTTP Digest. Choisissez HTTP dans l'application Indevolt et réessayez.",
+      "manual_requires_single_direction": "Le mode manuel force une seule direction : cochez Autoriser la charge ou Autoriser la décharge, pas les deux.",
+      "energyzero_unavailable": "L'intégration EnergyZero n'est pas installée ou son service `energyzero.get_energy_prices` n'est pas disponible. Installez et configurez d'abord EnergyZero."
     },
     "abort": {
       "ip_updated": "L'adresse IP de la batterie a changé ; la connexion a été mise à jour toute seule.",
@@ -786,7 +943,9 @@
       "phase_assignments": {
         "title": "Affectation de phase de la batterie {battery_num}",
         "description": "Sélectionnez la phase physique à laquelle {battery_name} est raccordée, ou Non assignée si aucune phase protégée n'est utilisée.",
-        "data": {"battery_phase": "Phase physique de la batterie"}
+        "data": {
+          "battery_phase": "Phase physique de la batterie"
+        }
       },
       "init": {
         "title": "Reconfigurer Omnibattery",
@@ -929,7 +1088,7 @@
           "charge_hysteresis_percent": "Toujours active (minimum 2%). Une fois le maximum atteint, la batterie ne se recharge pas tant que le SOC ne descend pas à (SOC max − hystérésis). Ex : SOC max 100% avec 2% = pas de charge avant 98%.",
           "backup_offgrid_threshold": "Une charge hors réseau supérieure à cette valeur est traitée comme un événement de secours actif, excluant la batterie du contrôle PD. Augmenter si des charges permanentes (routeur, caméras) sont connectées au port hors réseau.",
           "full_charge_voltage_taper_enabled": "Lorsque la cible est 100%, limite la charge à 200 W à partir de 3.48 V de tension maximale de cellule. Les Venus E s'arrêtent à 3.60 V pour mesurer le déséquilibre après 60 secondes ; les Venus A/D avec des packs couplés continuent à 200 W jusqu'à la coupure du BMS.",
-          "battery_capacity_kwh": "Capacité utilisable nominale du pack de batteries. Elle sert à calculer l'énergie stockée et l'efficacité à partir du SOC. Pour Sessy, saisissez la capacité réelle ; pour les autres batteries, laissez 0 si elle est inconnue.",
+          "battery_capacity_kwh": "Capacité utilisable nominale du pack de batteries. Elle sert à calculer l'énergie stockée et l'efficacité à partir du SOC. Mettez 0 pour une détection automatique sur les modèles/packs compatibles. Saisissez une valeur positive pour remplacer la détection ou si les packs sont inconnus. Sessy requiert sa capacité réelle.",
           "battery_phase": "Phase AC physique (L1/L2/L3) à laquelle cette batterie est raccordée, ou Non assignée hors du schéma de phases protégées. Une batterie sans phase est exclue de l'enveloppe triphasée et continue à fonctionner normalement en automatique.",
           "dc_pv_connected": "Venus A/D uniquement. Activez cette option lorsque des panneaux sont raccordés aux entrées MPPT de la batterie. Désactivez-la si ces entrées sont inutilisées afin que la puissance de la batterie reste fondée sur la puissance AC sans ajouter la production MPPT.",
           "track_mac": "L'adresse MAC est l'adresse matérielle permanente de la batterie : contrairement à l'adresse IP ci-dessus, elle ne change jamais. Home Assistant s'en sert pour retrouver la batterie et mettre l'adresse IP à jour tout seul. Derrière un pont Wi-Fi vers Ethernet ou un adaptateur CPL, l'adresse visible est celle de l'adaptateur et couvre tout ce qui est derrière : le suivi ne fonctionne alors que si une seule batterie s'y trouve.",
@@ -1125,7 +1284,7 @@
           "price_sensor": "Capteur contenant les prix horaires de l'électricité (ex : sensor.nordpool_kwh_fr_eur_3_10_025)",
           "export_price_sensor": "Capteur fournissant les prix d'injection. Laisser vide pour utiliser la courbe des prix d'import, ce qui est correct lorsque l'injection est rémunérée au prix d'import (net metering).",
           "export_price_integration_type": "Disposition des attributs du capteur de prix d'export. Laisser vide pour réutiliser l'intégration d'import. Tibber n'est pas disponible ici : il repose sur un service et son cache appartient à la courbe d'import.",
-          "zonneplan_export_bonus_enabled": "Ajoute 10 % et 0,02 €/kWh aux prix d'export Zonneplan uniquement. Sans effet si l'intégration de prix d'export réellement utilisée n'est pas Zonneplan.",
+          "zonneplan_export_bonus_enabled": "Ajoute le bonus solaire Zonneplan au prix d'export TTC de l'énergie solaire : le bonus est de 0,02 €/kWh sur le prix hors taxes, puis +10 %. S'applique uniquement entre le lever et le coucher du soleil, et seulement si ce prix plus 0,02 € est positif. L'export depuis la batterie n'est jamais valorisé avec le bonus. Sans effet si l'intégration de prix d'export réellement utilisée n'est pas Zonneplan.",
           "solar_forecast_sensor": "Capteur fournissant la prévision de production solaire en kWh (ex : Solcast). Avec panneaux solaires : configurez ce capteur — le système ne chargera depuis le réseau que si la prévision est insuffisante. Sans panneaux solaires : laissez vide — le système chargera quand l'énergie de la batterie est insuffisante pour la journée. Non requis si ce capteur a déjà été configuré à l'étape initiale — il sera utilisé automatiquement."
         }
       },
@@ -1256,7 +1415,7 @@
           "pd_direction_hysteresis": "Seuil de puissance requis pour basculer entre charge et décharge. Empêche les changements rapides de direction. Plage : 0-200W, par défaut : 60W",
           "pd_min_charge_power": "Puissance minimale pour charger. En dessous de ce seuil, le contrôleur reste en veille au lieu de charger à faible puissance. 0 = désactivé.",
           "pd_min_discharge_power": "Puissance minimale pour décharger. En dessous de ce seuil, le contrôleur reste en veille au lieu de décharger à faible puissance. 0 = désactivé.",
-          "pd_target_grid_power": "Consigne de puissance réseau que le contrôleur régule. Positif = soutirage du réseau (la batterie charge), négatif = injection vers le réseau (la batterie décharge), 0 = bilan nul. La plage suit la puissance totale configurée de vos batteries, limitée par les limites de puissance système lorsqu'elles sont actives. Défaut : 0 W.",
+          "pd_target_grid_power": "Consigne de puissance réseau que le contrôleur régule. Positif = soutirage du réseau (la batterie charge), négatif = injection vers le réseau (la batterie décharge), 0 = bilan nul. La plage d'injection suit la puissance totale configurée de vos batteries, limitée par les limites de puissance système lorsqu'elles sont actives ; la plage de soutirage va jusqu'à votre puissance souscrite si elle est définie, car la maison consomme sur le même compteur. Défaut : 0 W.",
           "enable_system_power_limits": "Si active, les deux curseurs ci-dessous limitent la puissance combinee de charge/decharge de toutes les batteries actives.",
           "system_max_charge_power": "Limite optionnelle pour la puissance de charge combinee de toutes les batteries actives. 0 = desactive; les limites par batterie s'appliquent toujours.",
           "system_max_discharge_power": "Limite optionnelle pour la puissance de decharge combinee de toutes les batteries actives. 0 = desactive; les limites par batterie s'appliquent toujours."
@@ -1288,25 +1447,65 @@
       "battery_connection_sessy": {
         "title": "Configurer la batterie {battery_num} — Connexion (Sessy)",
         "description": "Modifiez les informations de connexion et les identifiants locaux du dongle de la batterie Sessy {battery_num}.",
-        "data": {"name": "Nom", "host": "Adresse IP", "port": "Port HTTP", "username": "Nom d’utilisateur", "password": "Mot de passe"},
-        "data_description": {"name": "Nom descriptif permettant identifier cette batterie", "host": "Adresse IP du dispositif Sessy sur le réseau local", "port": "Port HTTP (80 par défaut)", "username": "Nom d’utilisateur local imprimé sur le dongle Sessy", "password": "Mot de passe local imprimé sur le dongle Sessy"}
+        "data": {
+          "name": "Nom",
+          "host": "Adresse IP",
+          "port": "Port HTTP",
+          "username": "Nom d’utilisateur",
+          "password": "Mot de passe"
+        },
+        "data_description": {
+          "name": "Nom descriptif permettant identifier cette batterie",
+          "host": "Adresse IP du dispositif Sessy sur le réseau local",
+          "port": "Port HTTP (80 par défaut)",
+          "username": "Nom d’utilisateur local imprimé sur le dongle Sessy",
+          "password": "Mot de passe local imprimé sur le dongle Sessy"
+        }
       },
       "battery_connection_aecc": {
         "title": "Configurer la batterie {battery_num} — Connexion (AECC)",
         "description": "Saisissez la connexion TCP locale et l'identité de l'appareil pour la batterie {battery_num}. Déconnectez les autres clients si la batterie n'accepte qu'une connexion TCP.",
-        "data": {"name": "Nom", "host": "Adresse IP", "port": "Port TCP", "manufacturer": "Fabricant", "model": "Modèle"},
-        "data_description": {"name": "Nom descriptif de cette batterie", "host": "Adresse IP locale de la batterie", "port": "Port TCP AECC local (8080 par défaut)", "manufacturer": "Marque de l'appareil, par exemple Sunpura", "model": "Modèle de l'appareil, par exemple S2400"}
+        "data": {
+          "name": "Nom",
+          "host": "Adresse IP",
+          "port": "Port TCP",
+          "manufacturer": "Fabricant",
+          "model": "Modèle"
+        },
+        "data_description": {
+          "name": "Nom descriptif de cette batterie",
+          "host": "Adresse IP locale de la batterie",
+          "port": "Port TCP AECC local (8080 par défaut)",
+          "manufacturer": "Marque de l'appareil, par exemple Sunpura",
+          "model": "Modèle de l'appareil, par exemple S2400"
+        }
       },
       "battery_connection_huawei": {
         "title": "Configure battery {battery_num} — Connection (Huawei)",
         "description": "Modify the Modbus endpoint and the Huawei Solar battery device used for battery {battery_num}.\n\nA Huawei inverter accepts only ONE Modbus connection at a time. If anything else talks to it besides Omnibattery — the Huawei Solar integration, evcc, another system — you need a Modbus proxy in front that fans the connection out to several clients, for example {proxy_url}. Enter the proxy's address and port instead of the inverter's. The slave id is searched for automatically when the one entered does not answer.",
-        "data": {"name": "Name", "host": "IP Address", "port": "Modbus Port", "slave_id": "Modbus slave id (leave empty to search)", "huawei_battery_device": "Huawei Solar battery device", "huawei_direct_write": "Direct Modbus writes"},
-        "data_description": {"name": "Descriptive name to identify this battery", "host": "Address of the Modbus proxy or inverter Omnibattery reads from", "port": "Modbus TCP port (default 502)", "slave_id": "Unit id of the inverter — not of the energy manager or a charger. Leave it empty and setup goes looking: it tries the usual ids, identifies each inverter by its model register and takes the one with a battery attached. If several answer — Huawei inverters can be cascaded — a selection step follows. The search takes about 15 seconds.", "huawei_battery_device": "Only needed when direct Modbus writes are off, in which case set-points go through the Huawei Solar integration's services. With direct writes, leave it empty.", "huawei_direct_write": "Write set-points as Modbus registers instead of calling the Huawei Solar integration's services. Same register sequence, but without the detour through the service layer or the wait on that integration's communication lock. Off by default — enable it once the proven path is working."}
+        "data": {
+          "name": "Name",
+          "host": "IP Address",
+          "port": "Modbus Port",
+          "slave_id": "Modbus slave id (leave empty to search)",
+          "huawei_battery_device": "Huawei Solar battery device",
+          "huawei_direct_write": "Direct Modbus writes"
+        },
+        "data_description": {
+          "name": "Descriptive name to identify this battery",
+          "host": "Address of the Modbus proxy or inverter Omnibattery reads from",
+          "port": "Modbus TCP port (default 502)",
+          "slave_id": "Unit id of the inverter — not of the energy manager or a charger. Leave it empty and setup goes looking: it tries the usual ids, identifies each inverter by its model register and takes the one with a battery attached. If several answer — Huawei inverters can be cascaded — a selection step follows. The search takes about 15 seconds.",
+          "huawei_battery_device": "Only needed when direct Modbus writes are off, in which case set-points go through the Huawei Solar integration's services. With direct writes, leave it empty.",
+          "huawei_direct_write": "Write set-points as Modbus registers instead of calling the Huawei Solar integration's services. Same register sequence, but without the detour through the service layer or the wait on that integration's communication lock. Off by default — enable it once the proven path is working."
+        }
       },
       "battery_connection_huawei_slave": {
         "title": "Configure battery {battery_num} — Choose inverter",
         "description": "{count} inverters with a battery answered on this Modbus endpoint. Huawei inverters can be cascaded — pick the one this battery belongs to. For a second battery, add another entry with the other slave id.",
-        "data": {"slave_id": "Inverter"}
+        "data": {
+          "slave_id": "Inverter"
+        }
       },
       "battery_connection_anker": {
         "title": "Configure battery {battery_num} — Connection (Anker)",
@@ -1323,6 +1522,34 @@
           "port": "Modbus TCP port (default 502)",
           "slave_id": "Modbus slave/unit id (default 1)"
         }
+      },
+      "battery_connection_indevolt": {
+        "title": "Configurer la batterie {battery_num} — Connexion (Indevolt)",
+        "description": "Modifiez les paramètres de connexion de la batterie Indevolt {battery_num}.",
+        "data": {
+          "name": "Nom",
+          "host": "Adresse IP",
+          "port": "Port HTTP"
+        },
+        "data_description": {
+          "name": "Nom descriptif pour identifier cette batterie",
+          "host": "Adresse IP de la batterie Indevolt sur votre réseau local",
+          "port": "Port HTTP de l'API locale (8080 par défaut)"
+        }
+      },
+      "indevolt_request_speed": {
+        "title": "Configurer la batterie {battery_num} — Vitesse des requêtes (Indevolt)",
+        "description": "Une vitesse plus élevée permet à votre batterie de réagir plus tôt aux variations du compteur, ce qui peut améliorer le zéro injection. Les options :\n\n- **Prudent** (5s) est la recommandation d'Indevolt et le choix par défaut. Il convient à un compteur mis à jour toutes les 5s, le rythme habituel dans Home Assistant : avec un tel compteur, une vitesse plus élevée ne fait pas réagir la batterie plus tôt.\n- **Normal** (3s) convient à un compteur mis à jour toutes les 3s.\n- **Rapide** (2s) convient à un compteur mis à jour toutes les 2s. Avec un compteur mis à jour chaque seconde, c'est le choix sûr : la batterie reçoit alors une nouvelle commande au plus toutes les 2s.\n- **Maximum** (1s) envoie une commande jusqu'à chaque seconde et n'attend plus 1s entre les requêtes, ce qui est sous le minimum documenté par Indevolt. Il n'aide qu'avec un compteur mis à jour chaque seconde ; avec un compteur plus lent, choisissez **Rapide**. Avec **Maximum**, réglez aussi PD Intervalle Min. de Cycle sur 0 si toutes les batteries d'Omnibattery sont des Indevolt.",
+        "data": {
+          "indevolt_request_speed": "Vitesse des requêtes"
+        },
+        "data_description": {
+          "indevolt_request_speed": "Toute vitesse plus rapide que 5s est à vos risques : c'est à vous de vérifier que votre batterie, Home Assistant et votre réseau peuvent suivre. Sur la page de l'appareil, Intervalle des requêtes (effectif) doit continuer à correspondre à votre choix, et Latence de lecture (P95) et Latence d'écriture (P95) doivent rester bien en dessous de 1s.\n\nVous pouvez essayer : si la batterie répond lentement ou plus du tout, le pilote Indevolt d'Omnibattery revient automatiquement à un rythme plus calme, jusqu'à ce que le temps de réponse soit rétabli."
+        }
+      },
+      "indevolt_mode_notice": {
+        "title": "Batterie {battery_num} — Mode Temps réel requis",
+        "description": "La batterie n'est pas en mode Temps réel. La configuration continue et Omnibattery surveille la batterie, mais ne la pilote qu'une fois **Temps réel** (Realtime) choisi dans l'application Indevolt. Le pilotage démarre alors automatiquement."
       }
     },
     "error": {
@@ -1360,7 +1587,11 @@
       "discharge_below_charge": "Le prix plancher de décharge ne peut pas être inférieur au prix maximal (de charge). Définissez-le égal ou supérieur, ou laissez-le vide pour réutiliser le seuil de charge.",
       "host_or_serial_required": "Saisissez soit une adresse IP (TCP), soit le chemin d'un port série (Modbus RTU).",
       "missing_power_sensor": "Sélectionnez un capteur de puissance, ou activez Chargeur VE sans télémétrie et sélectionnez un capteur d'activité.",
-      "missing_activity_sensor": "Sélectionnez un capteur appareil actif / charge VE pour le contrôle dynamique ou un chargeur sans télémétrie."
+      "missing_activity_sensor": "Sélectionnez un capteur appareil actif / charge VE pour le contrôle dynamique ou un chargeur sans télémétrie.",
+      "hoymiles_no_power_ctrl": "Cet ID d'appareil MQTT publie de la télémétrie mais aucun contrôle de puissance. Dans un système Hoymiles appairé, seul le maître est pilotable : ajoutez une seule fois l'ID du maître, pas celui de l'esclave.",
+      "indevolt_http_digest": "La batterie demande un mot de passe : son API locale est en HTTP Digest. Choisissez HTTP dans l'application Indevolt et réessayez.",
+      "manual_requires_single_direction": "Le mode manuel force une seule direction : cochez Autoriser la charge ou Autoriser la décharge, pas les deux.",
+      "energyzero_unavailable": "L'intégration EnergyZero n'est pas installée ou son service `energyzero.get_energy_prices` n'est pas disponible. Installez et configurez d'abord EnergyZero."
     }
   },
   "selector": {
@@ -1374,7 +1605,12 @@
       }
     },
     "battery_phase": {
-      "options": {"unassigned": "Non assignée", "l1": "L1", "l2": "L2", "l3": "L3"}
+      "options": {
+        "unassigned": "Non assignée",
+        "l1": "L1",
+        "l2": "L2",
+        "l3": "L3"
+      }
     },
     "weekday": {
       "options": {
@@ -1405,7 +1641,7 @@
         "realtime_price": "Prix en temps réel (seuil instantané)"
       }
     },
-      "price_integration_type": {
+    "price_integration_type": {
       "options": {
         "nordpool": "Nordpool",
         "pvpc": "PVPC (Espagne – ESIOS REE)",
@@ -1413,7 +1649,18 @@
         "epex": "EPEX Spot (p. ex. aWATTar)",
         "entsoe": "ENTSO-e (Plateforme de Transparence)",
         "zonneplan": "Zonneplan",
-        "tibber": "Tibber (basé sur un service)"
+        "tibber": "Tibber (basé sur un service)",
+        "frank_energie": "Frank Energie",
+        "energyzero": "EnergyZero",
+        "be_electricity_prices": "BE Electricity Prices (Belgique, tout compris)"
+      }
+    },
+    "indevolt_request_speed": {
+      "options": {
+        "maximum": "Maximum : 1s",
+        "fast": "Rapide : 2s",
+        "normal": "Normal : 3s",
+        "conservative": "Prudent : 5s (par défaut, recommandé par Indevolt)"
       }
     }
   },
@@ -1526,6 +1773,15 @@
       },
       "lamp_switch": {
         "name": "LED d'état"
+      },
+      "max_price_threshold_enabled": {
+        "name": "Plafond de prix de charge manuel"
+      },
+      "discharge_price_threshold_enabled": {
+        "name": "Plancher de prix de décharge manuel"
+      },
+      "predictive_charging_notifications": {
+        "name": "Notifications de Charge Prédictive"
       }
     },
     "time": {
@@ -2038,6 +2294,308 @@
       },
       "input_limit": {
         "name": "Limite d'Entrée"
+      },
+      "energy_mode": {
+        "name": "Mode de fonctionnement"
+      },
+      "control_status": {
+        "name": "État du pilotage",
+        "state": {
+          "active": "Actif",
+          "starting": "Prise de contrôle",
+          "realtime_mode_required": "En pause : pas en mode Realtime",
+          "not_configured": "Surveillance seule",
+          "telemetry_stale": "En pause : pas de données récentes",
+          "soc_calibration": "En pause : calibrage du SOC",
+          "handover_failed": "En pause : prise de contrôle échouée",
+          "unknown_model": "Surveillance seule : modèle inconnu"
+        }
+      },
+      "native_min_soc": {
+        "name": "Réserve de batterie"
+      },
+      "realtime_power": {
+        "name": "Puissance de consigne temps réel"
+      },
+      "realtime_target_soc": {
+        "name": "SOC cible temps réel"
+      },
+      "grid_charging_allowed": {
+        "name": "Charge depuis le réseau"
+      },
+      "inverter_battery_temperature": {
+        "name": "Température de la batterie de l'onduleur"
+      },
+      "transformer_temperature": {
+        "name": "Température du transformateur"
+      },
+      "request_interval": {
+        "name": "Intervalle des requêtes (effectif)"
+      },
+      "ac_input_power": {
+        "name": "Puissance d'entrée CA"
+      },
+      "ac_output_power": {
+        "name": "Puissance de sortie CA"
+      },
+      "bypass_power": {
+        "name": "Puissance de bypass"
+      },
+      "indevolt_meter_power": {
+        "name": "Puissance du compteur Indevolt"
+      },
+      "solar_output_power": {
+        "name": "Puissance de sortie solaire"
+      },
+      "total_ac_input_energy": {
+        "name": "Énergie d'entrée CA totale"
+      },
+      "total_ac_output_energy": {
+        "name": "Énergie de sortie CA totale"
+      },
+      "off_grid_output_energy": {
+        "name": "Énergie de sortie hors réseau"
+      },
+      "bypass_input_energy": {
+        "name": "Énergie d'entrée bypass"
+      },
+      "daily_solar_energy": {
+        "name": "Énergie solaire journalière"
+      },
+      "total_solar_energy": {
+        "name": "Énergie solaire totale"
+      },
+      "feed_in_limit": {
+        "name": "Limite d'injection"
+      },
+      "grid_voltage": {
+        "name": "Tension du réseau"
+      },
+      "grid_frequency": {
+        "name": "Fréquence du réseau"
+      },
+      "remaining_charging_time": {
+        "name": "Temps de charge restant"
+      },
+      "remaining_discharging_time": {
+        "name": "Temps de décharge restant"
+      },
+      "realtime_command": {
+        "name": "Commande temps réel",
+        "state": {
+          "standby": "Veille",
+          "charging": "Charge",
+          "discharging": "Décharge"
+        }
+      },
+      "device_mode": {
+        "name": "Mode de l'appareil",
+        "state": {
+          "cluster_main": "Cluster (principal)",
+          "cluster_sub": "Cluster (secondaire)",
+          "standalone": "Autonome"
+        }
+      },
+      "operating_status": {
+        "name": "État de fonctionnement",
+        "state": {
+          "powered_off": "Éteint",
+          "sleep": "Veille",
+          "starting": "Démarrage",
+          "mppt_operating": "MPPT en fonctionnement",
+          "current_limiting": "Limitation de courant",
+          "shutting_down": "Arrêt en cours",
+          "inverter_fault": "Défaut de l'onduleur",
+          "standby": "En attente",
+          "grid_charging": "Charge depuis le réseau",
+          "grid_discharging": "Décharge vers le réseau",
+          "off_grid_charging": "Charge hors réseau",
+          "off_grid_discharging": "Décharge hors réseau",
+          "low_battery_charging": "Charge batterie faible",
+          "deep_sleep": "Veille profonde",
+          "scheduled_full_charge": "Charge complète programmée",
+          "off_grid_deep_sleep": "Veille profonde hors réseau"
+        }
+      },
+      "full_charge_interval": {
+        "name": "Intervalle de charge complète forcée"
+      },
+      "full_charge_time": {
+        "name": "Heure de charge complète forcée"
+      },
+      "highest_cell_voltage": {
+        "name": "Tension de cellule la plus haute"
+      },
+      "lowest_cell_voltage": {
+        "name": "Tension de cellule la plus basse"
+      },
+      "pv1_power": {
+        "name": "Puissance PV1"
+      },
+      "pv1_current": {
+        "name": "Courant PV1"
+      },
+      "pv2_power": {
+        "name": "Puissance PV2"
+      },
+      "pv2_current": {
+        "name": "Courant PV2"
+      },
+      "pv3_power": {
+        "name": "Puissance PV3"
+      },
+      "pv3_current": {
+        "name": "Courant PV3"
+      },
+      "pv4_power": {
+        "name": "Puissance PV4"
+      },
+      "pv4_current": {
+        "name": "Courant PV4"
+      },
+      "inverter_battery_soc": {
+        "name": "SOC de la batterie de l'onduleur"
+      },
+      "inverter_battery_cycles": {
+        "name": "Cycles de la batterie de l'onduleur"
+      },
+      "inverter_battery_mos_temperature": {
+        "name": "Température MOS de la batterie de l'onduleur"
+      },
+      "inverter_battery_voltage": {
+        "name": "Tension de la batterie de l'onduleur"
+      },
+      "inverter_battery_current": {
+        "name": "Courant de la batterie de l'onduleur"
+      },
+      "inverter_battery_serial_number": {
+        "name": "Numéro de série de la batterie de l'onduleur"
+      },
+      "expansion_battery_1_soc": {
+        "name": "SOC de la batterie d'extension 1"
+      },
+      "expansion_battery_1_cycles": {
+        "name": "Cycles de la batterie d'extension 1"
+      },
+      "expansion_battery_1_mos_temperature": {
+        "name": "Température MOS de la batterie d'extension 1"
+      },
+      "expansion_battery_1_voltage": {
+        "name": "Tension de la batterie d'extension 1"
+      },
+      "expansion_battery_1_current": {
+        "name": "Courant de la batterie d'extension 1"
+      },
+      "expansion_battery_1_serial_number": {
+        "name": "Numéro de série de la batterie d'extension 1"
+      },
+      "expansion_battery_2_soc": {
+        "name": "SOC de la batterie d'extension 2"
+      },
+      "expansion_battery_2_cycles": {
+        "name": "Cycles de la batterie d'extension 2"
+      },
+      "expansion_battery_2_mos_temperature": {
+        "name": "Température MOS de la batterie d'extension 2"
+      },
+      "expansion_battery_2_voltage": {
+        "name": "Tension de la batterie d'extension 2"
+      },
+      "expansion_battery_2_current": {
+        "name": "Courant de la batterie d'extension 2"
+      },
+      "expansion_battery_2_serial_number": {
+        "name": "Numéro de série de la batterie d'extension 2"
+      },
+      "expansion_battery_3_soc": {
+        "name": "SOC de la batterie d'extension 3"
+      },
+      "expansion_battery_3_cycles": {
+        "name": "Cycles de la batterie d'extension 3"
+      },
+      "expansion_battery_3_mos_temperature": {
+        "name": "Température MOS de la batterie d'extension 3"
+      },
+      "expansion_battery_3_voltage": {
+        "name": "Tension de la batterie d'extension 3"
+      },
+      "expansion_battery_3_current": {
+        "name": "Courant de la batterie d'extension 3"
+      },
+      "expansion_battery_3_serial_number": {
+        "name": "Numéro de série de la batterie d'extension 3"
+      },
+      "expansion_battery_4_soc": {
+        "name": "SOC de la batterie d'extension 4"
+      },
+      "expansion_battery_4_cycles": {
+        "name": "Cycles de la batterie d'extension 4"
+      },
+      "expansion_battery_4_mos_temperature": {
+        "name": "Température MOS de la batterie d'extension 4"
+      },
+      "expansion_battery_4_voltage": {
+        "name": "Tension de la batterie d'extension 4"
+      },
+      "expansion_battery_4_current": {
+        "name": "Courant de la batterie d'extension 4"
+      },
+      "expansion_battery_4_serial_number": {
+        "name": "Numéro de série de la batterie d'extension 4"
+      },
+      "expansion_battery_5_soc": {
+        "name": "SOC de la batterie d'extension 5"
+      },
+      "expansion_battery_5_cycles": {
+        "name": "Cycles de la batterie d'extension 5"
+      },
+      "expansion_battery_5_mos_temperature": {
+        "name": "Température MOS de la batterie d'extension 5"
+      },
+      "expansion_battery_5_voltage": {
+        "name": "Tension de la batterie d'extension 5"
+      },
+      "expansion_battery_5_current": {
+        "name": "Courant de la batterie d'extension 5"
+      },
+      "expansion_battery_5_serial_number": {
+        "name": "Numéro de série de la batterie d'extension 5"
+      },
+      "request_speed": {
+        "name": "Vitesse des requêtes",
+        "state": {
+          "maximum": "Maximum (1s)",
+          "fast": "Rapide (2s)",
+          "normal": "Normal (3s)",
+          "conservative": "Prudent (5s)"
+        }
+      },
+      "read_latency": {
+        "name": "Latence de lecture (P95)"
+      },
+      "write_latency": {
+        "name": "Latence d'écriture (P95)"
+      },
+      "request_failures": {
+        "name": "Requêtes échouées"
+      },
+      "flash_writes": {
+        "name": "Écritures flash"
+      },
+      "expansion_battery_1_temperature": {
+        "name": "Température de la batterie d'extension 1"
+      },
+      "expansion_battery_2_temperature": {
+        "name": "Température de la batterie d'extension 2"
+      },
+      "expansion_battery_3_temperature": {
+        "name": "Température de la batterie d'extension 3"
+      },
+      "expansion_battery_4_temperature": {
+        "name": "Température de la batterie d'extension 4"
+      },
+      "expansion_battery_5_temperature": {
+        "name": "Température de la batterie d'extension 5"
       }
     },
     "binary_sensor": {
@@ -2142,6 +2700,9 @@
       },
       "charge_hysteresis": {
         "name": "Hystérésis de Charge"
+      },
+      "indevolt_meter_connected": {
+        "name": "Compteur Indevolt connecté"
       }
     },
     "select": {
@@ -2214,6 +2775,14 @@
           "normal": "Normal",
           "economy": "Économique",
           "off": "Arrêt"
+        }
+      },
+      "grid_reverse": {
+        "name": "Export d'énergie",
+        "state": {
+          "disabled": "Désactivé",
+          "allowed": "Autorisé",
+          "forbidden": "Interdit"
         }
       }
     },

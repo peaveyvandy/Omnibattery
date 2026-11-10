@@ -21,6 +21,8 @@ Drivers:
     services (SUN2000 + LUNA2000).
   - ``aecc``: local TCP JSON commands and signed register-slot control
     (Sunpura S2400 and compatible AECC devices).
+  - ``indevolt``: local HTTP, paced scheduler, realtime RAM tuple only
+    (SolidFlex / PowerFlex).
 
 See ``docs/plans/driver_abstraction.md`` for the phased extraction plan.
 """
@@ -41,6 +43,7 @@ from .sessy import SessyLocalDriver
 from .hoymiles import HoymilesMqttDriver
 from .huawei import HuaweiSolarDriver
 from .aecc import AeccTcpDriver
+from .indevolt import IndevoltDriver
 
 __all__ = [
     "DELIVERED_AC_POWER_KEY",
@@ -57,4 +60,5 @@ __all__ = [
     "HoymilesMqttDriver",
     "HuaweiSolarDriver",
     "AeccTcpDriver",
+    "IndevoltDriver",
 ]

@@ -8,6 +8,10 @@ This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4
 
 - **AECC local TCP driver** for Sunpura S2400 and compatible devices, including setup documentation and protocol tests.
 
+### Changed
+
+- Ignore unavailable or stale excluded-device power readings; block discharge when an included device with a nonzero exclusion cannot be measured.
+
 ## [2.0.0b4] - 2026-11-30
 
 ### Added

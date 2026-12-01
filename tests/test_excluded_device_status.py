@@ -11,6 +11,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from homeassistant.util import dt as dt_util
+
 from custom_components.omnibattery.infra.external_loads import ExternalLoads
 from custom_components.omnibattery.sensor import EXCLUDED_DEVICE_STATES, ExcludedDeviceStatusSensor
 
@@ -25,7 +27,13 @@ def _loads(device, power_w, *, solar_w=None, home_w=None):
     def get(entity_id):
         if entity_id not in states or states[entity_id] is None:
             return None
-        return SimpleNamespace(state=str(states[entity_id]), attributes={"unit_of_measurement": "W"})
+        now = dt_util.utcnow()
+        return SimpleNamespace(
+            state=str(states[entity_id]),
+            attributes={"unit_of_measurement": "W"},
+            last_updated=now,
+            last_reported=now,
+        )
 
     hass = SimpleNamespace(states=SimpleNamespace(get=get))
     entry = SimpleNamespace(data={"excluded_devices": [{"power_sensor": "sensor.device_power", **device}]})
@@ -162,7 +170,10 @@ def test_a_device_switched_off_while_the_cycle_returns_early_reads_idle():
     assert loads.device_state(0)[0] == "excluded"
 
     loads._hass.states.get = lambda entity_id: SimpleNamespace(
-        state="0", attributes={"unit_of_measurement": "W"}
+        state="0",
+        attributes={"unit_of_measurement": "W"},
+        last_updated=dt_util.utcnow(),
+        last_reported=dt_util.utcnow(),
     )
     state, attrs = loads.device_state(0)
     assert state == "idle"

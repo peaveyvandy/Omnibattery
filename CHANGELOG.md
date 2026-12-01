@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0b4+aecc.1] - 2026-12-01
+
+This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.
+
+### Added
+
+- **AECC local TCP driver** for Sunpura S2400 and compatible devices, including setup documentation and protocol tests.
+
 ## [2.0.0b4] - 2026-11-30
 
 ### Added

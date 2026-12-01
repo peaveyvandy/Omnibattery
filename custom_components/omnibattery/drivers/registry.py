@@ -11,6 +11,7 @@ from collections.abc import Mapping
 
 from .anker import AnkerModbusDriver
 from .apsystems_ezhi import ApsystemsEzhiDriver
+from .aecc import AeccTcpDriver
 from .base import BatteryDriver, DriverTraits
 from .esphome import EsphomeEntityDriver
 from .generic_ha import GenericHaEntityDriver
@@ -32,6 +33,7 @@ DRIVERS: dict[str, type[BatteryDriver]] = {
     "indevolt": IndevoltDriver,
     "hoymiles": HoymilesMqttDriver,
     "huawei": HuaweiSolarDriver,
+    "aecc": AeccTcpDriver,
     "generic_ha": GenericHaEntityDriver,
     "apsystems_ezhi": ApsystemsEzhiDriver,
 }

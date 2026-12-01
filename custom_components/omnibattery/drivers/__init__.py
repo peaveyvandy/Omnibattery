@@ -19,6 +19,8 @@ Drivers:
   - ``hoymiles``: HA MQTT based, push telemetry (MS-A2).
   - ``huawei``: native Modbus-TCP telemetry, set-points via huawei_solar
     services (SUN2000 + LUNA2000).
+  - ``aecc``: local TCP JSON commands and signed register-slot control
+    (Sunpura S2400 and compatible AECC devices).
   - ``indevolt``: local HTTP, paced scheduler, realtime RAM tuple only
     (SolidFlex / PowerFlex).
   - ``generic_ha``: HA-entity based, push, read-only (a battery another
@@ -44,6 +46,7 @@ from .anker import AnkerModbusDriver
 from .sessy import SessyLocalDriver
 from .hoymiles import HoymilesMqttDriver
 from .huawei import HuaweiSolarDriver
+from .aecc import AeccTcpDriver
 from .indevolt import IndevoltDriver
 from .generic_ha import GenericHaEntityDriver
 
@@ -62,5 +65,6 @@ __all__ = [
     "HoymilesMqttDriver",
     "HuaweiSolarDriver",
     "GenericHaEntityDriver",
+    "AeccTcpDriver",
     "IndevoltDriver",
 ]

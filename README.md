@@ -2,6 +2,8 @@
 
 ![Logo](assets/logo-github.png)
 
+> **AECC driver fork release:** This `peaveyvandy/Omnibattery` release is based on upstream Omnibattery `v2.0.0b4` and adds local TCP support for Sunpura S2400 and compatible AECC-protocol batteries. It is an unofficial community fork, not an upstream Omnibattery release or endorsement.
+
 **Omnibattery** is your one stop Home Assistant integration designed to monitor and control pluggable solar batteries, as of today, the following ones are supported:
 
 - Marstek Venus E and C (v2 and v3), Venus D and Venus A via Modbus TCP, or Venus E v2 through a LilyGo RS485 board running ESPHome
@@ -12,11 +14,12 @@
 - Indevolt SolidFlex 1200, 2000, 3000 and 3600, and PowerFlex 1200, 2000 and 3000 (Local HTTP API)
 - Huawei SUN2000 inverters with LUNA2000 batteries via Modbus TCP
 - APsystems EZHI (Local HTTP API, thanks @funonwheels!)
+- Sunpura S2400 and compatible AECC-protocol batteries via local TCP ([setup notes](site-docs/configuration/batteries/aecc.md))
 - Any other battery another Home Assistant integration already reads, monitored only (no power control)
 
 ## Key Features
 
-- **Mix and match different battery brands**: Marstek, Zendure, Anker Solix, Sessy, Hoymiles MQTT, Indevolt, Huawei, APsystems and more to come!
+- **Mix and match different battery brands**: Marstek, Zendure, Anker Solix, Sessy, Hoymiles MQTT, Indevolt, Huawei, APsystems, AECC and more to come!
 - **Zero Export/Import PD Controller**: Keeps grid exchange near zero using a Proportional-Derivative algorithm.
 - **Integrated dashboard**: All the controls and adjustments from a single place. Graphs and power flow diagram included!
 - **One-Click PD Profiles + Quality Sensor**: Pick a tuning profile (Very smooth → Very aggressive) instead of tuning gains by hand; a control-quality sensor reports whether the result is stable, oscillating or sluggish.
@@ -70,7 +73,7 @@ Full documentation (configuration, features, entities, troubleshooting) is avail
 
 **HACS (Recommended)**
 
-[![Open your Home Assistant instance and add a custom repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ffunes&repository=Omnibattery&category=integration)
+[![Open your Home Assistant instance and add this fork as a custom repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=peaveyvandy&repository=Omnibattery&category=integration)
 
 Search for "Omnibattery", install, and restart Home Assistant.
 

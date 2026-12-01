@@ -835,7 +835,9 @@ class MarstekVenusDataUpdateCoordinator(DataUpdateCoordinator):
         info = {
             "identifiers": {(DOMAIN, f"{self.device_key}")},
             "name": self.name,
-            "manufacturer": self.driver.MANUFACTURER,
+            "manufacturer": (
+                getattr(self.driver, "manufacturer", None) or self.driver.MANUFACTURER
+            ),
             "model": self.driver.model_label or self.driver.DEFAULT_MODEL,
         }
         # The registry shows this on the device page, and the panel prefers it

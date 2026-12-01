@@ -16,6 +16,7 @@ Choose the route that matches your battery and the way it is connected to Home A
 | Huawei SUN2000 with LUNA2000 | A Modbus TCP endpoint and either Huawei Solar or direct Modbus writes | **Huawei SUN2000 + LUNA2000** | [Huawei](huawei.md) |
 | APsystems EZHI | Local Mode enabled in the AP EasyPower app | **APsystems EZHI** | [APsystems EZHI](apsystems-ezhi.md) |
 | Any other battery that another Home Assistant integration already reads | Its state-of-charge and power sensors, and its capacity in kWh | **Other battery via Home Assistant entities** | [Other batteries](generic-ha.md) |
+| Sunpura S2400 and compatible AECC-protocol devices | Local TCP access, usually port `8080`; use only one connected client | **AECC local TCP (Sunpura S2400)** | [AECC local TCP](aecc.md) |
 
 ![Battery brand selector](../../assets/screenshots/configuration/battery-brand-form.png){ width="650" style="display: block; margin: 0 auto;" }
 

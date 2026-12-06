@@ -677,6 +677,114 @@ async def test_schema_diagnostic_logging_is_key_only_opt_in_and_bounded(
     assert driver._request.await_count == 15
 
 
+def test_voltage_current_candidates_match_only_finite_values():
+    response = {
+        "Storage_list": [{
+            "BatteryVoltage": 52.4,
+            "Grid_Current": -1.5,
+            "DeviceCurrent": 999,
+            "CurrentUser": "user-secret",
+            "BatteryCurrent": True,
+            "PVVoltage": float("nan"),
+        }],
+        "SSumInfoList": {
+            "InverterVoltage": "51.25",
+            "GridCurrent": float("inf"),
+            "OutputCurrent": 10**10000,
+        },
+    }
+
+    assert aecc_module._voltage_current_candidates(response) == [
+        ("batteryvoltage", 52.4),
+        ("gridcurrent", -1.5),
+        ("invertervoltage", 51.25),
+    ]
+
+
+def test_voltage_current_candidate_traversal_is_bounded(monkeypatch):
+    response = {
+        "Storage_list": [{
+            "BatteryVoltage": 52.4,
+            "Nested": {"GridCurrent": 2.0},
+            "GridVoltage": 230,
+        }],
+        "SSumInfoList": {},
+    }
+
+    monkeypatch.setattr(
+        aecc_module, "_SCHEMA_DIAGNOSTIC_MAX_TRAVERSAL_DEPTH", 1
+    )
+    assert aecc_module._voltage_current_candidates(response) == [
+        ("batteryvoltage", 52.4),
+        ("gridvoltage", 230.0),
+    ]
+
+    monkeypatch.setattr(
+        aecc_module, "_SCHEMA_DIAGNOSTIC_MAX_TRAVERSAL_DEPTH", 3
+    )
+    monkeypatch.setattr(
+        aecc_module, "_SCHEMA_DIAGNOSTIC_MAX_TRAVERSAL_ITEMS", 3
+    )
+    assert aecc_module._voltage_current_candidates(response) == [
+        ("batteryvoltage", 52.4),
+    ]
+
+    monkeypatch.setattr(
+        aecc_module, "_SCHEMA_DIAGNOSTIC_MAX_TRAVERSAL_ITEMS", 128
+    )
+    monkeypatch.setattr(aecc_module, "_SCHEMA_DIAGNOSTIC_MAX_CANDIDATES", 1)
+    assert aecc_module._voltage_current_candidates(response) == [
+        ("batteryvoltage", 52.4),
+    ]
+
+
+def test_voltage_current_diagnostic_is_debug_only_and_privacy_filtered(caplog):
+    driver = AeccTcpDriver("battery.local")
+    response = {
+        "Storage_list": [{
+            "BatteryVoltage": 52.4,
+            "DeviceCurrent": 1234567,
+            "SerialNumber": "serial-secret",
+            "Password": "password-secret",
+            "Nested": {
+                "GridCurrent": -1.5,
+                "DeviceId": "device-secret",
+            },
+        }],
+        "SSumInfoList": {"BatterySoc": 48, "TotalPVPower": 500},
+    }
+    diagnostic_logger = f"{aecc_module.__name__}.schema_diagnostics"
+    caplog.set_level(logging.INFO, logger=diagnostic_logger)
+
+    driver._log_schema_diagnostic_sample(response)
+    assert not [
+        record for record in caplog.records
+        if record.name == diagnostic_logger
+    ]
+    assert driver._schema_diagnostic_sample_count == 0
+
+    caplog.set_level(logging.DEBUG, logger=diagnostic_logger)
+    driver._log_schema_diagnostic_sample(response)
+    sample = next(
+        record.getMessage()
+        for record in caplog.records
+        if record.name == diagnostic_logger
+    )
+    candidate_output = sample.split("voltage_current=", maxsplit=1)[1]
+    assert "('batteryvoltage', 52.4)" in candidate_output
+    assert "('gridcurrent', -1.5)" in candidate_output
+    assert "devicecurrent" not in candidate_output
+    assert "1234567" not in sample
+    for private_value in (
+        "serial-secret",
+        "password-secret",
+        "device-secret",
+        "SerialNumber",
+        "DeviceId",
+    ):
+        assert private_value not in sample
+
+
 def test_capabilities_allow_for_observed_aecc_response_latency():
     capabilities = AeccTcpDriver("battery.local").capabilities
 

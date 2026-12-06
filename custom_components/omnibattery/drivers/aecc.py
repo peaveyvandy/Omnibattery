@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import math
+import re
 import struct
 import time
 from typing import Any, Optional
@@ -56,7 +57,15 @@ _POWER_DIAGNOSTIC_LOGGER = logging.getLogger(f"{__name__}.power_diagnostics")
 _SCHEMA_DIAGNOSTIC_LOG_INTERVAL_S = 60.0
 _SCHEMA_DIAGNOSTIC_MAX_SAMPLES = 10
 _SCHEMA_DIAGNOSTIC_MAX_STORAGE_UNITS = 4
+_SCHEMA_DIAGNOSTIC_MAX_TRAVERSAL_DEPTH = 3
+_SCHEMA_DIAGNOSTIC_MAX_TRAVERSAL_ITEMS = 128
+_SCHEMA_DIAGNOSTIC_MAX_CANDIDATES = 16
 _SCHEMA_DIAGNOSTIC_LOGGER = logging.getLogger(f"{__name__}.schema_diagnostics")
+_SCHEMA_DIAGNOSTIC_CANDIDATE_NAME = re.compile(
+    r"^(?:(?:battery|pack|cell|pv|solar|grid|ac|dc|inverter|"
+    r"phase[123]|line[123]|l[123]|charge|discharge|input|output))*"
+    r"(?:voltage|current)(?:[123])?$"
+)
 _MODBUS_BLOCK_START = 65030
 _MODBUS_BLOCK_COUNT = 23
 _MODBUS_EXTRA_BLOCKS = {
@@ -126,7 +135,7 @@ def _number(value: Any) -> Optional[float]:
         return None
     try:
         result = float(value)
-    except (TypeError, ValueError):
+    except (OverflowError, TypeError, ValueError):
         return None
     return result if math.isfinite(result) else None
 
@@ -168,6 +177,64 @@ def _schema_field_names(value: dict) -> list[str]:
             continue
         fields.append(field)
     return sorted(fields)
+
+
+def _voltage_current_candidate_name(field: Any) -> str | None:
+    if not isinstance(field, str):
+        return None
+    normalized = "".join(char for char in field.casefold() if char.isalnum())
+    if _SCHEMA_DIAGNOSTIC_CANDIDATE_NAME.fullmatch(normalized) is None:
+        return None
+    return normalized
+
+
+def _voltage_current_candidates(response: dict[str, Any]) -> list[tuple[str, float]]:
+    """Extract only bounded, finite voltage/current values from energy sections."""
+    candidates: list[tuple[str, float]] = []
+    items_seen = 0
+
+    def visit(value: Any, depth: int) -> None:
+        nonlocal items_seen
+        if (
+            depth > _SCHEMA_DIAGNOSTIC_MAX_TRAVERSAL_DEPTH
+            or items_seen >= _SCHEMA_DIAGNOSTIC_MAX_TRAVERSAL_ITEMS
+            or len(candidates) >= _SCHEMA_DIAGNOSTIC_MAX_CANDIDATES
+        ):
+            return
+
+        if isinstance(value, dict):
+            for field, child in value.items():
+                if (
+                    items_seen >= _SCHEMA_DIAGNOSTIC_MAX_TRAVERSAL_ITEMS
+                    or len(candidates) >= _SCHEMA_DIAGNOSTIC_MAX_CANDIDATES
+                ):
+                    break
+                items_seen += 1
+                candidate_name = _voltage_current_candidate_name(field)
+                if candidate_name is not None:
+                    number = _number(child)
+                    if number is not None:
+                        candidates.append((candidate_name, number))
+                if isinstance(child, (dict, list)):
+                    visit(child, depth + 1)
+        elif isinstance(value, list):
+            for child in value:
+                if (
+                    items_seen >= _SCHEMA_DIAGNOSTIC_MAX_TRAVERSAL_ITEMS
+                    or len(candidates) >= _SCHEMA_DIAGNOSTIC_MAX_CANDIDATES
+                ):
+                    break
+                items_seen += 1
+                if isinstance(child, (dict, list)):
+                    visit(child, depth + 1)
+
+    storage = response.get("Storage_list")
+    if isinstance(storage, list):
+        visit(storage[:_SCHEMA_DIAGNOSTIC_MAX_STORAGE_UNITS], 0)
+    summary = response.get("SSumInfoList")
+    if isinstance(summary, dict):
+        visit(summary, 0)
+    return candidates
 
 
 def _register_value(parameters: dict, address: str) -> Any:
@@ -498,16 +565,18 @@ class AeccTcpDriver(BatteryDriver):
         summary_schema = (
             _schema_field_names(summary) if isinstance(summary, dict) else []
         )
+        candidates = _voltage_current_candidates(response)
 
         self._schema_diagnostic_sample_count += 1
         self._last_schema_diagnostic_sample_mono = now
         _SCHEMA_DIAGNOSTIC_LOGGER.debug(
             "AECC bounded EnergyParameter schema sample %d/%d: "
-            "Storage_list=%s SSumInfoList=%s",
+            "Storage_list=%s SSumInfoList=%s voltage_current=%s",
             self._schema_diagnostic_sample_count,
             _SCHEMA_DIAGNOSTIC_MAX_SAMPLES,
             storage_schema,
             summary_schema,
+            candidates,
         )
 
     async def read_telemetry(self, keys: Optional[list[str]] = None) -> TelemetrySnapshot:

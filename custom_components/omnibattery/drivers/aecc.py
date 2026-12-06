@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import math
+import struct
 from typing import Any, Optional
 
 from .base import (
@@ -36,6 +37,9 @@ _CONNECT_TIMEOUT_S = 5
 _REQUEST_TIMEOUT_S = 10
 _MAX_RESPONSE_BYTES = 1_048_576
 _BATTERY_POWER_IDLE_THRESHOLD_W = 10.0
+_MODBUS_BLOCK_START = 65030
+_MODBUS_BLOCK_COUNT = 23
+_MODBUS_TIMEOUT_S = 3.0
 
 _REG_EMS_ENABLE = "3000"
 _REG_SCHEDULE_MODE = "3020"
@@ -52,12 +56,20 @@ _POWER_KEYS = frozenset({
     "solar_power",
     DELIVERED_AC_POWER_KEY,
 })
+_MODBUS_KEYS = frozenset({
+    "modbus_device_status",
+    "modbus_alarm_flags",
+    "modbus_nominal_power",
+})
 
 SENSOR_DEFINITIONS = [
     {"key": "battery_soc", "name": "Battery SOC", "unit": "%", "device_class": "battery", "state_class": "measurement", "scale": 1, "precision": 0, "scan_interval": "high", "enabled_by_default": True},
     {"key": "battery_power", "name": "Battery Power", "unit": "W", "device_class": "power", "state_class": "measurement", "scale": 1, "precision": 0, "scan_interval": "high", "enabled_by_default": True},
     {"key": "solar_power", "name": "Solar Power", "unit": "W", "device_class": "power", "state_class": "measurement", "scale": 1, "precision": 0, "scan_interval": "high", "enabled_by_default": True},
     {"key": "power_setpoint", "name": "Power Setpoint", "unit": "W", "device_class": "power", "state_class": "measurement", "scale": 1, "precision": 0, "scan_interval": "medium", "enabled_by_default": False},
+    {"key": "modbus_device_status", "name": "Modbus Device Status", "category": "diagnostic", "icon": "mdi:information-outline", "scale": 1, "precision": 0, "scan_interval": "low", "enabled_by_default": False},
+    {"key": "modbus_alarm_flags", "name": "Modbus Alarm Flags", "category": "diagnostic", "icon": "mdi:flag-outline", "scale": 1, "precision": 0, "scan_interval": "low", "enabled_by_default": False},
+    {"key": "modbus_nominal_power", "name": "Modbus Nominal Power", "unit": "W", "category": "diagnostic", "icon": "mdi:flash-outline", "scale": 1, "precision": 0, "scan_interval": "low", "enabled_by_default": False},
 ]
 
 
@@ -73,6 +85,23 @@ def _number(value: Any) -> Optional[float]:
 
 def _register_value(parameters: dict, address: str) -> Any:
     return parameters.get(address, parameters.get(int(address)))
+
+
+def _decode_modbus_telemetry(words: list[int]) -> dict[str, int]:
+    if len(words) != _MODBUS_BLOCK_COUNT:
+        raise ValueError("AECC Modbus response had an unexpected register count")
+
+    nominal_power = words[65035 - _MODBUS_BLOCK_START]
+    if nominal_power >= 0x8000:
+        nominal_power -= 0x10000
+    return {
+        "modbus_device_status": words[65039 - _MODBUS_BLOCK_START],
+        "modbus_alarm_flags": (
+            words[65051 - _MODBUS_BLOCK_START]
+            | words[65052 - _MODBUS_BLOCK_START] << 16
+        ),
+        "modbus_nominal_power": nominal_power,
+    }
 
 
 class AeccTcpDriver(BatteryDriver):
@@ -149,6 +178,9 @@ class AeccTcpDriver(BatteryDriver):
         self._has_storage = False
         self._max_soc_pct = 100
         self._min_soc_pct = 10
+        self._modbus_probe_done = False
+        self._modbus_supported: bool | None = None
+        self._modbus_cache: dict[str, int] | None = None
         self._read_groups = [
             ReadGroup("high", tuple(_POWER_KEYS)),
             ReadGroup("medium", tuple(_CONTROL_KEYS)),
@@ -168,6 +200,8 @@ class AeccTcpDriver(BatteryDriver):
 
     @property
     def read_groups(self) -> list[ReadGroup]:
+        if self._modbus_supported:
+            return self._read_groups + [ReadGroup("low", tuple(_MODBUS_KEYS))]
         return self._read_groups
 
     @property
@@ -204,11 +238,25 @@ class AeccTcpDriver(BatteryDriver):
 
     async def connect(self) -> bool:
         result = await self._request("EnergyParameter")
-        self._connected = bool(
+        json_connected = bool(
             result
             and (result.get("Storage_list") or result.get("SSumInfoList"))
         )
-        return self._connected
+        self._connected = json_connected
+        if json_connected and not self._modbus_probe_done:
+            self._modbus_probe_done = True
+            telemetry = await self._read_modbus_telemetry()
+            self._modbus_supported = telemetry is not None
+            self._modbus_cache = telemetry
+            try:
+                async with self._io_lock:
+                    await self._get_reader_writer_unlocked()
+            except (OSError, TimeoutError) as exc:
+                _LOGGER.debug(
+                    "AECC JSON connection could not be restored after Modbus probe: %s",
+                    exc,
+                )
+        return json_connected
 
     async def close(self) -> None:
         async with self._io_lock:
@@ -218,7 +266,11 @@ class AeccTcpDriver(BatteryDriver):
         self._shutting_down = value
 
     async def read_telemetry(self, keys: Optional[list[str]] = None) -> TelemetrySnapshot:
-        requested = set(keys) if keys is not None else set(_POWER_KEYS | _CONTROL_KEYS)
+        requested = (
+            set(keys)
+            if keys is not None
+            else set(_POWER_KEYS | _CONTROL_KEYS | _MODBUS_KEYS)
+        )
         snapshot: dict[str, Any] = {}
 
         if requested & _POWER_KEYS:
@@ -322,6 +374,20 @@ class AeccTcpDriver(BatteryDriver):
                 net_power = self._decode_slot(_register_value(params, _REG_CONTROL_TIME1))
                 if net_power is not None:
                     snapshot["power_setpoint"] = net_power
+
+        if requested & _MODBUS_KEYS and self._modbus_supported:
+            telemetry = self._modbus_cache
+            self._modbus_cache = None
+            if telemetry is None:
+                telemetry = await self._read_modbus_telemetry()
+            if telemetry is None:
+                self._modbus_supported = False
+            else:
+                snapshot.update(
+                    (key, value)
+                    for key, value in telemetry.items()
+                    if key in requested
+                )
 
         return snapshot
 
@@ -533,14 +599,94 @@ class AeccTcpDriver(BatteryDriver):
                     raise ConnectionResetError("AECC battery closed the TCP connection")
                 self._rx_buffer += chunk
 
+    async def _read_modbus_telemetry(self) -> dict[str, int] | None:
+        async with self._io_lock:
+            # The battery accepts only one client. Close the JSON stream before
+            # opening the short-lived Modbus stream, then leave JSON reconnects
+            # to the next normal request.
+            await self._close_unlocked()
+            writer: asyncio.StreamWriter | None = None
+            try:
+                async with asyncio.timeout(_MODBUS_TIMEOUT_S):
+                    reader, writer = await asyncio.open_connection(self.host, self.port)
+                    transaction_id = 1
+                    writer.write(
+                        struct.pack(
+                            ">HHHBBHH",
+                            transaction_id,
+                            0,
+                            6,
+                            1,
+                            3,
+                            _MODBUS_BLOCK_START,
+                            _MODBUS_BLOCK_COUNT,
+                        )
+                    )
+                    await writer.drain()
+                    header = await reader.readexactly(6)
+                    reply_id, protocol_id, length = struct.unpack(">HHH", header)
+                    if (
+                        reply_id != transaction_id
+                        or protocol_id != 0
+                        or length < 3
+                        or length > 3 + 2 * _MODBUS_BLOCK_COUNT
+                    ):
+                        raise ValueError("Invalid AECC Modbus response header")
+                    body = await reader.readexactly(length)
+                    if body[0] != 1:
+                        raise ValueError("Unexpected AECC Modbus unit id")
+                    if body[1] == 0x83:
+                        _LOGGER.debug(
+                            "AECC Modbus telemetry block was refused (exception %s)",
+                            body[2],
+                        )
+                        return None
+                    if (
+                        body[1] != 3
+                        or body[2] != 2 * _MODBUS_BLOCK_COUNT
+                        or length != 3 + 2 * _MODBUS_BLOCK_COUNT
+                    ):
+                        raise ValueError("Invalid AECC Modbus register response")
+                    words = list(
+                        struct.unpack(
+                            f">{_MODBUS_BLOCK_COUNT}H",
+                            body[3 : 3 + 2 * _MODBUS_BLOCK_COUNT],
+                        )
+                    )
+                    return _decode_modbus_telemetry(words)
+            except (
+                OSError,
+                TimeoutError,
+                asyncio.IncompleteReadError,
+                UnicodeDecodeError,
+                ValueError,
+                struct.error,
+            ) as exc:
+                _LOGGER.debug("AECC Modbus telemetry probe/read failed: %s", exc)
+                return None
+            finally:
+                if writer is not None:
+                    writer.close()
+                    try:
+                        await writer.wait_closed()
+                    except OSError as exc:
+                        if not self._shutting_down:
+                            _LOGGER.debug(
+                                "AECC Modbus TCP close at %s:%s failed: %s",
+                                self.host,
+                                self.port,
+                                exc,
+                            )
+
     async def _close_unlocked(self) -> None:
         writer = self._writer
         self._reader = None
         self._writer = None
         self._rx_reader = None
         self._rx_buffer = b""
-        if writer is not None and not writer.is_closing():
-            writer.close()
+        if writer is not None:
+            if not writer.is_closing():
+                writer.close()
             try:
                 await writer.wait_closed()
             except OSError as exc:

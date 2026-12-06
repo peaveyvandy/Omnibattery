@@ -3,12 +3,16 @@
 import asyncio
 import json
 import logging
+import struct
 from unittest.mock import AsyncMock
 
 import pytest
 
 from custom_components.omnibattery.config_flow import MarstekVenusConfigFlow
-from custom_components.omnibattery.drivers.aecc import AeccTcpDriver
+from custom_components.omnibattery.drivers.aecc import (
+    AeccTcpDriver,
+    _decode_modbus_telemetry,
+)
 
 
 class _FakeWriter:
@@ -37,6 +41,87 @@ def _feed_response(payload, reader, response):
     reader.feed_data(
         (json.dumps({"SerialNumber": payload["SerialNumber"], **response}) + "\n").encode()
     )
+
+
+class _TrackingWriter:
+    def __init__(self, reader, tracker, respond):
+        self.reader = reader
+        self.tracker = tracker
+        self.respond = respond
+        self.closed = False
+
+    def write(self, data):
+        self.respond(data, self.reader)
+
+    async def drain(self):
+        return None
+
+    def is_closing(self):
+        return self.closed
+
+    def close(self):
+        self.closed = True
+
+    async def wait_closed(self):
+        if self.tracker["active"] > 0:
+            self.tracker["active"] -= 1
+
+
+def _install_aecc_tcp_server(monkeypatch, modbus_reply):
+    tracker = {
+        "active": 0,
+        "max_active": 0,
+        "json_commands": [],
+        "modbus_requests": [],
+    }
+
+    def respond(data, reader):
+        if data.startswith(b"{"):
+            payload = json.loads(data)
+            tracker["json_commands"].append(payload)
+            command = payload.get("Get") or payload.get("Set")
+            if command == "EnergyParameter":
+                response = {
+                    "Storage_list": [{"BatterySoc": 42}],
+                    "SSumInfoList": {"AverageBatteryAverageSOC": 42},
+                }
+            else:
+                response = {"Response": "OK"}
+            _feed_response(payload, reader, response)
+            return
+
+        transaction_id, protocol_id, _length, unit_id, function, start, count = (
+            struct.unpack(">HHHBBHH", data)
+        )
+        tracker["modbus_requests"].append(
+            (protocol_id, unit_id, function, start, count)
+        )
+        if modbus_reply == "timeout":
+            return
+        if modbus_reply == "exception":
+            body = struct.pack(">BBB", unit_id, function | 0x80, 2)
+        elif modbus_reply == "malformed":
+            body = struct.pack(">BBBHH", unit_id, function, 2, 0, 1)
+        else:
+            words = [0] * count
+            words[5] = 1200
+            words[9] = 0
+            words[21] = 2
+            words[22] = 1
+            body = struct.pack(">BBB", unit_id, function, 2 * count)
+            body += struct.pack(f">{count}H", *words)
+        reader.feed_data(
+            struct.pack(">HHH", transaction_id, 0, len(body)) + body
+        )
+
+    async def open_connection(_host, _port):
+        reader = asyncio.StreamReader()
+        tracker["active"] += 1
+        tracker["max_active"] = max(tracker["max_active"], tracker["active"])
+        return reader, _TrackingWriter(reader, tracker, respond)
+
+    monkeypatch.setattr(asyncio, "open_connection", open_connection)
+    return tracker
 
 
 @pytest.mark.asyncio
@@ -83,6 +168,113 @@ async def test_connect_and_telemetry_decode_aecc_json(monkeypatch):
     }
     await driver.close()
     assert driver.connected is False
+
+
+def test_modbus_fixture_decodes_only_mapped_diagnostic_values():
+    words = [0] * 23
+    words[5] = 1200
+    words[9] = 1
+    words[21] = 0x0002
+    words[22] = 0x0001
+
+    assert _decode_modbus_telemetry(words) == {
+        "modbus_device_status": 1,
+        "modbus_alarm_flags": 0x00010002,
+        "modbus_nominal_power": 1200,
+    }
+
+
+@pytest.mark.asyncio
+async def test_modbus_switch_closes_json_before_open_and_never_uses_write_function(
+    monkeypatch,
+):
+    tracker = _install_aecc_tcp_server(monkeypatch, "valid")
+    driver = AeccTcpDriver("battery.local")
+
+    assert await driver.connect() is True
+    assert driver._modbus_supported is True
+    assert any(group.scan_interval == "low" for group in driver.read_groups)
+    assert await driver.read_telemetry(["modbus_nominal_power"]) == {
+        "modbus_nominal_power": 1200,
+    }
+    assert driver._writer is not None
+    driver._writer.closed = True
+    assert await driver.read_telemetry(["modbus_nominal_power"]) == {
+        "modbus_nominal_power": 1200,
+    }
+    _, _, setpoint = await asyncio.gather(
+        driver.read_telemetry(["modbus_nominal_power"]),
+        driver.read_telemetry(["battery_soc"]),
+        driver.apply_setpoint(500, read_back=False),
+    )
+
+    assert tracker["max_active"] == 1
+    assert tracker["modbus_requests"]
+    assert all(
+        request == (0, 1, 3, 65030, 23)
+        for request in tracker["modbus_requests"]
+    )
+    assert setpoint.ok is True
+    assert any(payload.get("Set") for payload in tracker["json_commands"])
+    await driver.close()
+
+
+@pytest.mark.asyncio
+async def test_unsupported_modbus_keeps_json_polling_and_control_working(monkeypatch):
+    tracker = _install_aecc_tcp_server(monkeypatch, "exception")
+    driver = AeccTcpDriver("battery.local")
+
+    assert await driver.connect() is True
+    assert driver._modbus_supported is False
+    assert all(group.scan_interval != "low" for group in driver.read_groups)
+    optional_definitions = {
+        definition["key"]: definition for definition in driver.sensor_definitions
+        if definition["key"].startswith("modbus_")
+    }
+    assert set(optional_definitions) == {
+        "modbus_device_status",
+        "modbus_alarm_flags",
+        "modbus_nominal_power",
+    }
+    assert all(
+        definition["enabled_by_default"] is False
+        for definition in optional_definitions.values()
+    )
+    assert await driver.read_telemetry(["battery_soc"]) == {"battery_soc": 42}
+    assert await driver.read_telemetry(["modbus_device_status"]) == {}
+    result = await driver.apply_setpoint(500, read_back=False)
+
+    assert result.ok is True
+    assert len(tracker["modbus_requests"]) == 1
+    assert any(
+        payload.get("Set") == "Energycontrolparameters"
+        for payload in tracker["json_commands"]
+    )
+    assert tracker["max_active"] == 1
+    await driver.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("modbus_reply", ["malformed", "timeout"])
+async def test_failed_modbus_probe_cleans_transport_and_does_not_retry(
+    monkeypatch, modbus_reply
+):
+    tracker = _install_aecc_tcp_server(monkeypatch, modbus_reply)
+    monkeypatch.setattr(
+        "custom_components.omnibattery.drivers.aecc._MODBUS_TIMEOUT_S", 0.01
+    )
+    driver = AeccTcpDriver("battery.local")
+
+    assert await driver.connect() is True
+    assert driver._modbus_supported is False
+    assert driver._reader is not None
+    assert driver._writer is not None
+    assert driver._rx_buffer == b""
+    assert driver.connected is True
+    assert await driver.read_telemetry(["battery_soc"]) == {"battery_soc": 42}
+    assert len(tracker["modbus_requests"]) == 1
+    assert tracker["max_active"] == 1
+    await driver.close()
 
 
 @pytest.mark.asyncio
@@ -332,7 +524,8 @@ async def test_tcp_connection_failure_can_be_retried(monkeypatch):
 
     assert await driver.connect() is False
     assert await driver.connect() is True
-    assert attempts == 2
+    assert attempts == 4  # JSON reconnect, Modbus probe, then JSON socket restoration.
+    assert driver.connected is True
     await driver.close()
 
 

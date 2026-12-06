@@ -2170,6 +2170,15 @@
       "battery_soc": {
         "name": "Battery SOC"
       },
+      "modbus_device_status": {
+        "name": "AECC Modbus Device Status"
+      },
+      "modbus_alarm_flags": {
+        "name": "AECC Modbus Alarm Flags"
+      },
+      "modbus_nominal_power": {
+        "name": "AECC Modbus Nominal Power"
+      },
       "battery_soh": {
         "name": "Battery State of Health (SoH)"
       },

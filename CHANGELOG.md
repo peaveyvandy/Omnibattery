@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0b4+aecc.2] - 2026-12-06
+
+This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.
+
+### Added
+
+- **Optional read-only AECC Modbus diagnostics**: when the device answers the one-time probe, expose device status, alarm flags, and nominal power at a low polling cadence. The driver serializes the Modbus and JSON protocols over one connection at a time; unsupported devices continue using JSON polling and controls unchanged. Sunpura-specific support remains unverified.
+
 ## [2.0.0b4+aecc.1] - 2026-12-01
 
 This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.

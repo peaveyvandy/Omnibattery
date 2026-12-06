@@ -2182,6 +2182,15 @@
       "battery_soc": {
         "name": "Batterij SOC"
       },
+      "modbus_device_status": {
+        "name": "AECC Modbus-apparaatstatus"
+      },
+      "modbus_alarm_flags": {
+        "name": "AECC Modbus-alarmvlaggen"
+      },
+      "modbus_nominal_power": {
+        "name": "AECC Modbus-nominaalvermogen"
+      },
       "battery_soh": {
         "name": "Gezondheidsstatus batterij (SoH)"
       },

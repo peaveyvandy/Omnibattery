@@ -103,6 +103,10 @@ const I18N = {
     healthCells: "Health & cells",
     mTemp: "Temperature", mVoltage: "Voltage", mSoh: "State of health (SoH)", mCellMax: "Cell max", mCellMin: "Cell min",
     mCellDelta: "Δ cell @100%", mCycles: "Cycles", mEfficiency: "Efficiency", mHysteresis: "Hysteresis",
+    aeccDiagnostics: "AECC Modbus diagnostics",
+    diagAvailableChargePower: "Available charge power", diagNominalBatteryPower: "Nominal battery power",
+    diagPvRadiatorTemperature: "PV radiator temperature", diagInverterTemperature: "Inverter temperature",
+    diagTransformerTemperature: "Transformer temperature",
     solarMppt: "Solar (MPPT)", controls: "Controls", deviceInfo: "Device information",
     acOutput: "AC output", acInput: "AC input", toHomeGrid: "To home / grid", fromAcBus: "From AC bus",
     inverterMode: "Inverter · {state}",
@@ -196,6 +200,10 @@ const I18N = {
     healthCells: "Salud y celdas",
     mTemp: "Temperatura", mVoltage: "Voltaje", mSoh: "Estado de salud (SoH)", mCellMax: "Celda máx", mCellMin: "Celda mín",
     mCellDelta: "Δ celda @100%", mCycles: "Ciclos", mEfficiency: "Eficiencia", mHysteresis: "Histéresis",
+    aeccDiagnostics: "Diagnósticos Modbus AECC",
+    diagAvailableChargePower: "Potencia de carga disponible", diagNominalBatteryPower: "Potencia nominal de la batería",
+    diagPvRadiatorTemperature: "Temperatura del radiador fotovoltaico", diagInverterTemperature: "Temperatura del inversor",
+    diagTransformerTemperature: "Temperatura del transformador",
     solarMppt: "Solar (MPPT)", controls: "Controles", deviceInfo: "Información del dispositivo",
     acOutput: "Salida AC", acInput: "Entrada AC", toHomeGrid: "A casa / red", fromAcBus: "Desde bus AC",
     inverterMode: "Inversor · {state}",
@@ -290,6 +298,10 @@ const I18N = {
     healthCells: "Salut i cel·les",
     mTemp: "Temperatura", mVoltage: "Voltatge", mSoh: "Estat de salut (SoH)", mCellMax: "Cel·la màx", mCellMin: "Cel·la mín",
     mCellDelta: "Δ cel·la @100%", mCycles: "Cicles", mEfficiency: "Eficiència", mHysteresis: "Histèresi",
+    aeccDiagnostics: "Diagnòstics Modbus AECC",
+    diagAvailableChargePower: "Potència de càrrega disponible", diagNominalBatteryPower: "Potència nominal de la bateria",
+    diagPvRadiatorTemperature: "Temperatura del radiador fotovoltaic", diagInverterTemperature: "Temperatura de l'inversor",
+    diagTransformerTemperature: "Temperatura del transformador",
     solarMppt: "Solar (MPPT)", controls: "Controls", deviceInfo: "Informació del dispositiu",
     acOutput: "Sortida CA", acInput: "Entrada CA", toHomeGrid: "A casa / xarxa", fromAcBus: "Des del bus CA",
     inverterMode: "Inversor · {state}",
@@ -379,6 +391,10 @@ const I18N = {
     healthCells: "Zustand & Zellen",
     mTemp: "Temperatur", mVoltage: "Spannung", mSoh: "Gesundheitszustand (SoH)", mCellMax: "Zelle max", mCellMin: "Zelle min",
     mCellDelta: "Δ Zelle @100%", mCycles: "Zyklen", mEfficiency: "Effizienz", mHysteresis: "Hysterese",
+    aeccDiagnostics: "AECC-Modbus-Diagnose",
+    diagAvailableChargePower: "Verfügbare Ladeleistung", diagNominalBatteryPower: "Nennleistung der Batterie",
+    diagPvRadiatorTemperature: "PV-Radiatortemperatur", diagInverterTemperature: "Wechselrichtertemperatur",
+    diagTransformerTemperature: "Transformatortemperatur",
     solarMppt: "Solar (MPPT)", controls: "Steuerung", deviceInfo: "Geräteinformationen",
     acOutput: "AC-Ausgang", acInput: "AC-Eingang", toHomeGrid: "Zu Haus / Netz", fromAcBus: "Vom AC-Bus",
     inverterMode: "Wechselrichter · {state}",
@@ -468,6 +484,10 @@ const I18N = {
     healthCells: "Santé et cellules",
     mTemp: "Température", mVoltage: "Tension", mSoh: "État de santé (SoH)", mCellMax: "Cellule max", mCellMin: "Cellule min",
     mCellDelta: "Δ cellule @100%", mCycles: "Cycles", mEfficiency: "Efficacité", mHysteresis: "Hystérésis",
+    aeccDiagnostics: "Diagnostic Modbus AECC",
+    diagAvailableChargePower: "Puissance de charge disponible", diagNominalBatteryPower: "Puissance nominale de la batterie",
+    diagPvRadiatorTemperature: "Température du radiateur PV", diagInverterTemperature: "Température de l'onduleur",
+    diagTransformerTemperature: "Température du transformateur",
     solarMppt: "Solaire (MPPT)", controls: "Contrôles", deviceInfo: "Informations sur l'appareil",
     acOutput: "Sortie CA", acInput: "Entrée CA", toHomeGrid: "Vers maison / réseau", fromAcBus: "Depuis bus CA",
     inverterMode: "Onduleur · {state}",
@@ -557,6 +577,10 @@ const I18N = {
     healthCells: "Gezondheid & cellen",
     mTemp: "Temperatuur", mVoltage: "Spanning", mSoh: "Gezondheidsstatus (SoH)", mCellMax: "Cel max", mCellMin: "Cel min",
     mCellDelta: "Δ cel @100%", mCycles: "Cycli", mEfficiency: "Efficiëntie", mHysteresis: "Hysterese",
+    aeccDiagnostics: "AECC Modbus-diagnostiek",
+    diagAvailableChargePower: "Beschikbaar laadvermogen", diagNominalBatteryPower: "Nominaal batterijvermogen",
+    diagPvRadiatorTemperature: "PV-radiatortemperatuur", diagInverterTemperature: "Omvormertemperatuur",
+    diagTransformerTemperature: "Transformatortemperatuur",
     solarMppt: "Solar (MPPT)", controls: "Bediening", deviceInfo: "Apparaatinformatie",
     acOutput: "AC-uitgang", acInput: "AC-ingang", toHomeGrid: "Naar huis / net", fromAcBus: "Vanaf AC-bus",
     inverterMode: "Omvormer · {state}",
@@ -883,6 +907,11 @@ const K = {
   inverseMaxPower: "inverse_max_power", // Zendure discharge cap (shares the bcMaxDischarge label)
   batteryVoltage: "battery_voltage",
   internalTemp: "internal_temperature",
+  aeccAvailableChargePower: "modbus_available_charge_power",
+  aeccNominalBatteryPower: "modbus_nominal_battery_power",
+  aeccPvRadiatorTemperature: "modbus_pv_radiator_temperature",
+  aeccInverterTemperature: "modbus_inverter_temperature",
+  aeccTransformerTemperature: "modbus_transformer_temperature",
   cellMax: "max_cell_voltage",
   cellMin: "min_cell_voltage",
   cellDelta: "cell_delta", // measured imbalance (mV) from the balance monitor
@@ -963,10 +992,21 @@ const K = {
 
 const MPPT_KEYS = ["mppt1_power", "mppt2_power", "mppt3_power", "mppt4_power"];
 
-// translation_keys that change which health-metric rows a battery card renders.
+const AECC_DIAGNOSTIC_METRICS = [
+  ["aeccAvailableChargePower", "diagAvailableChargePower", K.aeccAvailableChargePower],
+  ["aeccNominalBatteryPower", "diagNominalBatteryPower", K.aeccNominalBatteryPower],
+  ["aeccPvRadiatorTemperature", "diagPvRadiatorTemperature", K.aeccPvRadiatorTemperature],
+  ["aeccInverterTemperature", "diagInverterTemperature", K.aeccInverterTemperature],
+  ["aeccTransformerTemperature", "diagTransformerTemperature", K.aeccTransformerTemperature],
+];
+const AECC_DIAGNOSTIC_KEYS = new Set(AECC_DIAGNOSTIC_METRICS.map(([, , key]) => key));
+
+// translation_keys that change which battery-card metric rows render.
 const BAT_CARD_LAYOUT_KEYS = [
   K.batterySoh, K.batteryVoltage, K.cellMax, K.cellMin, K.cellDelta,
   K.cycles, K.cyclesCalc, K.rte, K.chargeHysteresisActive,
+  K.solarPower,
+  ...AECC_DIAGNOSTIC_KEYS,
 ];
 
 // Diagnostic rows shown in the SOC card's second section (2-column grid).
@@ -6261,9 +6301,15 @@ class MarstekVenusPanel extends HTMLElement {
         })(),
         stored: this._num(byTk[K.storedEnergy]),
         capacity: this._num(byTk[K.batteryTotalEnergy]),
+        solarPowerW: this._watts(byTk[K.solarPower]),
         inverter,
         controlStatus: byTk[K.controlStatus] || null,
         temp: this._num(byTk[K.internalTemp]),
+        aeccAvailableChargePower: this._watts(byTk[K.aeccAvailableChargePower]),
+        aeccNominalBatteryPower: this._watts(byTk[K.aeccNominalBatteryPower]),
+        aeccPvRadiatorTemperature: this._num(byTk[K.aeccPvRadiatorTemperature]),
+        aeccInverterTemperature: this._num(byTk[K.aeccInverterTemperature]),
+        aeccTransformerTemperature: this._num(byTk[K.aeccTransformerTemperature]),
         soh: this._num(byTk[K.batterySoh]),
         voltage: this._num(byTk[K.batteryVoltage]),
         cellMax: cmax,
@@ -6315,8 +6361,25 @@ class MarstekVenusPanel extends HTMLElement {
     return list;
   }
 
+  _aeccDiagnosticMetrics(b) {
+    return AECC_DIAGNOSTIC_METRICS.filter(([, , key]) => {
+      const id = b.entIds[key];
+      const entity = id && this._hass.entities[id];
+      if (!entity) return false;
+      if (entity.disabled_by != null) return false;
+      if (entity.disabled_by === null) return true;
+      // Older registry payloads may omit disabled_by; absent HA state is the safe fallback.
+      return Boolean(this._hass.states[id]);
+    });
+  }
+
   _batteryCardSig(b) {
-    const keys = BAT_CARD_LAYOUT_KEYS.filter((k) => b.entIds[k]).sort().join(",");
+    const enabledAeccDiagnostics = new Set(
+      this._aeccDiagnosticMetrics(b).map(([, , key]) => key)
+    );
+    const keys = BAT_CARD_LAYOUT_KEYS.filter(
+      (k) => b.entIds[k] && (!AECC_DIAGNOSTIC_KEYS.has(k) || enabledAeccDiagnostics.has(k))
+    ).sort().join(",");
     return `${b.dev}:${keys}`;
   }
 
@@ -6391,11 +6454,11 @@ class MarstekVenusPanel extends HTMLElement {
       `<div class="muted bat-flow-label">${this._t("battery")}</div>` +
       `<div><span class="num bat-flow-value bat-cell-val">—</span><span class="dim bat-flow-unit bat-cell-unit"></span></div>` +
       `<div class="muted bat-flow-sub bat-cell-sub">—</div></div>` +
-      `<div class="bat-mppt-total"><span class="muted">${this._t("solarMppt")}</span><span class="num bat-mppt-total-val">—</span></div>` +
       `</div>` +
       `<div class="socbar bat-pwr-track" style="height:6px;margin-top:8px"><span class="bat-pwr-bar"></span></div>` +
       `<div class="dim bat-pwr-avail">—</div>` +
       `<div class="dim bat-cap">— / — kWh</div>` +
+      `<div class="bat-solar-total" style="display:none"><span class="muted">${this._t("solar")}</span><span class="num bat-solar-val">—</span></div>` +
       // off-grid power, pinned to the right edge at the AC-power line; shown only
       // when the backup function switch is on (see _patchBatteryCard).
       `<div class="bat-offgrid" style="display:none">` +
@@ -6411,7 +6474,7 @@ class MarstekVenusPanel extends HTMLElement {
     this._linkMoreInfo(pw.querySelector(".bat-pwr"), b.entIds[K.acPower] || b.entIds[K.batteryPower]);
     this._linkMoreInfo(pw.querySelector(".bat-ac-flow"), b.entIds[K.acPower]);
     this._linkMoreInfo(pw.querySelector(".bat-cell-flow"), b.entIds[K.batteryCellPower]);
-    this._linkMoreInfo(pw.querySelector(".bat-mppt-total"), b.entIds[K.solarPower]);
+    this._linkMoreInfo(pw.querySelector(".bat-solar-total"), b.entIds[K.solarPower]);
     this._linkMoreInfo(pw.querySelector(".bat-cap"), b.entIds[K.storedEnergy]);
     card.appendChild(top);
 
@@ -6422,13 +6485,13 @@ class MarstekVenusPanel extends HTMLElement {
     const hgrid = document.createElement("div");
     hgrid.className = "bat-metrics";
     const M = {};
-    const addMetric = (id, label, tk) => {
+    const addMetric = (id, label, tk, grid = hgrid) => {
       const c = document.createElement("div");
       c.className = "metric";
       c.innerHTML = `<span class="m-k muted">${label}</span><span class="m-v num">—</span>`;
       // click the metric -> open HA's more-info dialog (shows the history graph)
       if (tk) this._linkMoreInfo(c, b.entIds[tk]);
-      hgrid.appendChild(c);
+      grid.appendChild(c);
       M[id] = c.querySelector(".m-v");
     };
     if (b.entIds[K.batterySoh]) addMetric("soh", this._t("mSoh"), K.batterySoh);
@@ -6442,6 +6505,21 @@ class MarstekVenusPanel extends HTMLElement {
     addMetric("hyst", this._t("mHysteresis"), K.chargeHysteresisActive); // col2 row4: right of Efficiency, below Cycles
     health.appendChild(hgrid);
     card.appendChild(health);
+
+    // AECC-only optional Modbus telemetry stays separate from common battery metrics.
+    const aeccDiagnostics = this._aeccDiagnosticMetrics(b);
+    if (aeccDiagnostics.length) {
+      const diagnostics = document.createElement("details");
+      diagnostics.className = "bat-info bat-diagnostics";
+      diagnostics.innerHTML =
+        `<summary><ha-icon icon="mdi:chart-box-outline"></ha-icon>${this._t("aeccDiagnostics")}</summary>` +
+        `<div class="bat-metrics bat-diag-grid"></div>`;
+      const dgrid = diagnostics.querySelector(".bat-diag-grid");
+      for (const [id, labelKey, tk] of aeccDiagnostics) {
+        addMetric(id, this._t(labelKey), tk, dgrid);
+      }
+      card.appendChild(diagnostics);
+    }
 
     // ----- energía hoy -----
     const en = document.createElement("div");
@@ -6508,7 +6586,8 @@ class MarstekVenusPanel extends HTMLElement {
       cellVal: pw.querySelector(".bat-cell-val"),
       cellUnit: pw.querySelector(".bat-cell-unit"),
       cellSub: pw.querySelector(".bat-cell-sub"),
-      mpptTotal: pw.querySelector(".bat-mppt-total-val"),
+      solarWrap: pw.querySelector(".bat-solar-total"),
+      solarVal: pw.querySelector(".bat-solar-val"),
       ogWrap: pw.querySelector(".bat-offgrid"),
       ogVal: pw.querySelector(".bat-og-val"),
       ogUnit: pw.querySelector(".bat-og-unit"),
@@ -6648,7 +6727,13 @@ class MarstekVenusPanel extends HTMLElement {
       r.cellUnit.textContent = f.u ? " " + f.u : "";
       r.cellSub.textContent = lbl;
       r.cellVal.style.color = pcol;
-      r.mpptTotal.textContent = this._fmtPowerStr(b.mpptTotalW);
+    }
+    if (b.entIds[K.solarPower]) {
+      const solar = this._fmtPower(b.solarPowerW);
+      r.solarVal.textContent = solar.u ? `${solar.v} ${solar.u}` : solar.v;
+      r.solarWrap.style.display = "";
+    } else {
+      r.solarWrap.style.display = "none";
     }
     let tcap = charging ? b.maxCharge : discharging ? b.maxDischarge : b.maxCharge || b.maxDischarge;
     if (!tcap) tcap = 2500;
@@ -6702,6 +6787,28 @@ class MarstekVenusPanel extends HTMLElement {
     } else {
       M.hyst.textContent = b.hysteresisActive ? this._t("active") : this._t("inactive");
       M.hyst.style.color = b.hysteresisActive ? "oklch(0.82 0.14 75)" : "";
+    }
+    const availableCharge = this._fmtPower(b.aeccAvailableChargePower);
+    if (M.aeccAvailableChargePower) {
+      M.aeccAvailableChargePower.textContent =
+        availableCharge.u ? `${availableCharge.v} ${availableCharge.u}` : availableCharge.v;
+    }
+    const nominalBattery = this._fmtPower(b.aeccNominalBatteryPower);
+    if (M.aeccNominalBatteryPower) {
+      M.aeccNominalBatteryPower.textContent =
+        nominalBattery.u ? `${nominalBattery.v} ${nominalBattery.u}` : nominalBattery.v;
+    }
+    if (M.aeccPvRadiatorTemperature) {
+      M.aeccPvRadiatorTemperature.textContent =
+        b.aeccPvRadiatorTemperature != null ? `${this._nf(b.aeccPvRadiatorTemperature, 1)} °C` : "—";
+    }
+    if (M.aeccInverterTemperature) {
+      M.aeccInverterTemperature.textContent =
+        b.aeccInverterTemperature != null ? `${this._nf(b.aeccInverterTemperature, 1)} °C` : "—";
+    }
+    if (M.aeccTransformerTemperature) {
+      M.aeccTransformerTemperature.textContent =
+        b.aeccTransformerTemperature != null ? `${this._nf(b.aeccTransformerTemperature, 1)} °C` : "—";
     }
 
     // energía hoy
@@ -8538,8 +8645,8 @@ class MarstekVenusPanel extends HTMLElement {
       .bat-flow-value { font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.25; }
       .bat-flow-unit { font-size: 12px; }
       .bat-flow-sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .bat-mppt-total { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; font-size: 12px; }
-      .bat-mppt-total-val { font-size: 13px; }
+      .bat-solar-total { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; margin-top: 6px; font-size: 12px; }
+      .bat-solar-val { font-size: 13px; }
       .bat-power.has-mppt .bat-cap { margin-top: 8px; }
       /* off-grid power: right edge, aligned with the AC-power line */
       .bat-offgrid { position: absolute; top: 0; right: 0; text-align: right; }
@@ -8559,7 +8666,7 @@ class MarstekVenusPanel extends HTMLElement {
       .clickable { cursor: pointer; }
       .metric.clickable:hover .m-v { color: var(--accent); }
       .bat-pwr.clickable:hover .bat-pwr-val { color: var(--accent); }
-      .bat-flow.clickable:hover .bat-flow-value, .bat-mppt-total.clickable:hover .bat-mppt-total-val { color: var(--accent); }
+      .bat-flow.clickable:hover .bat-flow-value, .bat-solar-total.clickable:hover .bat-solar-val { color: var(--accent); }
       .bat-cap.clickable:hover { color: var(--ink); }
       .ctl-val.ctl-sensor.clickable:hover { color: var(--accent); }
       .daily-row.clickable:hover .daily-head .muted { color: var(--ink); }

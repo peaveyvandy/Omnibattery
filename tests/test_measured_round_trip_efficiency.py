@@ -52,6 +52,18 @@ def test_battery_side_counters_do_not_feed_the_arbitrage():
     assert measured_battery_efficiency(battery) == pytest.approx(0.93)
 
 
+def test_synthetic_non_independent_power_planes_do_not_feed_the_arbitrage():
+    battery = lifetime(1000, 900)
+    battery.capabilities = SimpleNamespace(
+        has_mppt_pv=False,
+        has_solar_telemetry=True,
+        independent_power_planes=False,
+        lifetime_counters_ac=False,
+    )
+
+    assert measured_battery_efficiency(battery) is None
+
+
 def ctrl(coordinators, configured=None):
     return SimpleNamespace(round_trip_efficiency=configured, coordinators=coordinators)
 

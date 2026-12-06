@@ -58,6 +58,10 @@ DELIVERED_AC_POWER_KEY = "ac_delivered_power"
 # sensor uses it as the DC plane when present.
 BATTERY_DC_POWER_KEY = "battery_dc_power"
 
+# Optional quality flag set when ``battery_power`` is estimated from another
+# telemetry plane rather than measured at the cell terminal.
+BATTERY_POWER_ESTIMATED_KEY = "battery_power_estimated"
+
 # --- canonical keys ----------------------------------------------------------
 # Logical keys the platforms treat specially. They are the vocabulary the first
 # drivers (Marstek registers) gave to the entities, and a driver that wants the

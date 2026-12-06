@@ -139,6 +139,120 @@ def test_dc_power_key_is_the_dc_plane_when_published():
     assert sensor._discharge_ac_kwh == pytest.approx(0.045, abs=1e-3)
 
 
+def test_estimated_battery_power_is_excluded_from_dual_plane_efficiency():
+    sensor = object.__new__(MarstekVenusEfficiencySensor)
+    sensor._integrate_mode = True
+    sensor._charge_ac_kwh = sensor._charge_dc_kwh = 0.0
+    sensor._discharge_ac_kwh = sensor._discharge_dc_kwh = 0.0
+    sensor._last_mono = 100.0
+    sensor.coordinator = SimpleNamespace(
+        data={
+            "battery_power": 500.0,
+            "ac_power": -500.0,
+            "solar_power": 0.0,
+            "battery_power_estimated": True,
+        },
+        capabilities=SimpleNamespace(has_mppt_pv=False),
+    )
+
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.setattr(
+            "custom_components.omnibattery.sensors.calculated_sensors.time.monotonic",
+            lambda: 110.0,
+        )
+        sensor._accumulate()
+
+    assert sensor._charge_ac_kwh == 0.0
+    assert sensor._charge_dc_kwh == 0.0
+    assert sensor._discharge_ac_kwh == 0.0
+    assert sensor._discharge_dc_kwh == 0.0
+
+
+def test_missing_solar_telemetry_skips_efficiency_interval():
+    sensor = object.__new__(MarstekVenusEfficiencySensor)
+    sensor._integrate_mode = True
+    sensor._charge_ac_kwh = sensor._charge_dc_kwh = 0.0
+    sensor._discharge_ac_kwh = sensor._discharge_dc_kwh = 0.0
+    sensor._last_mono = 100.0
+    sensor.coordinator = SimpleNamespace(
+        data={"battery_power": -500.0, "ac_power": 450.0},
+        capabilities=SimpleNamespace(has_mppt_pv=False),
+    )
+
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.setattr(
+            "custom_components.omnibattery.sensors.calculated_sensors.time.monotonic",
+            lambda: 110.0,
+        )
+        sensor._accumulate()
+
+    assert sensor._discharge_ac_kwh == 0.0
+    assert sensor._discharge_dc_kwh == 0.0
+
+
+def test_valid_independent_solar_power_planes_are_integrated():
+    coordinator = SimpleNamespace(
+        name="Independent PV",
+        device_key="independent_pv",
+        capabilities=SimpleNamespace(
+            has_mppt_pv=False,
+            has_solar_telemetry=True,
+            independent_power_planes=True,
+        ),
+        data={
+            "battery_power": -500.0,
+            "ac_delivered_power": -450.0,
+            "solar_power": 0.0,
+        },
+    )
+    sensor = MarstekVenusEfficiencySensor(coordinator, {
+        "key": "round_trip_efficiency_total",
+        "dependency_keys": {
+            "charge": "total_charging_energy",
+            "discharge": "total_discharging_energy",
+        },
+    })
+
+    ticks = iter([1000.0, 1010.0])
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.setattr(
+            "custom_components.omnibattery.sensors.calculated_sensors.time.monotonic",
+            lambda: next(ticks),
+        )
+        sensor._accumulate()
+        sensor._accumulate()
+
+    assert sensor._integrate_mode is True
+    assert sensor._discharge_dc_kwh == pytest.approx(0.001389, abs=1e-6)
+    assert sensor._discharge_ac_kwh == pytest.approx(0.00125, abs=1e-6)
+
+
+def test_non_independent_planes_without_ac_lifetime_counters_read_unknown():
+    coordinator = SimpleNamespace(
+        name="AECC",
+        device_key="aecc",
+        capabilities=SimpleNamespace(
+            has_solar_telemetry=True,
+            independent_power_planes=False,
+            lifetime_counters_ac=False,
+        ),
+        data={
+            "total_charging_energy": 100.0,
+            "total_discharging_energy": 90.0,
+        },
+    )
+    sensor = MarstekVenusEfficiencySensor(coordinator, {
+        "key": "round_trip_efficiency_total",
+        "dependency_keys": {
+            "charge": "total_charging_energy",
+            "discharge": "total_discharging_energy",
+        },
+    })
+
+    assert sensor._integrate_mode is False
+    assert sensor.native_value is None
+
+
 @pytest.mark.parametrize("model", [
     ZENDURE_MODEL_SOLARFLOW_800_PLUS,
     ZENDURE_MODEL_4000MIX_PRO,

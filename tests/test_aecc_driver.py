@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from custom_components.omnibattery.config_flow import MarstekVenusConfigFlow
+from custom_components.omnibattery.drivers import aecc as aecc_module
 from custom_components.omnibattery.drivers.aecc import (
     AeccTcpDriver,
     _decode_modbus_lifetime_energy,
@@ -182,6 +183,7 @@ async def test_connect_and_telemetry_decode_aecc_json(monkeypatch):
         "solar_power": 350,
         "ac_delivered_power": 600,
         "power_setpoint": 0,
+        "battery_power_estimated": False,
     }
     await driver.close()
     assert driver.connected is False
@@ -434,6 +436,7 @@ async def test_ac_delivery_fills_missing_battery_charge_power():
 
     assert snapshot["battery_power"] == 408
     assert snapshot["ac_delivered_power"] == 408
+    assert snapshot["battery_power_estimated"] is True
 
 
 @pytest.mark.asyncio
@@ -453,6 +456,7 @@ async def test_ac_delivery_replaces_near_zero_reported_battery_power():
 
     assert snapshot["battery_power"] == 408
     assert snapshot["ac_delivered_power"] == 408
+    assert snapshot["battery_power_estimated"] is True
 
 
 @pytest.mark.asyncio
@@ -491,6 +495,7 @@ async def test_nonzero_battery_power_is_preserved_over_ac_estimate():
 
     assert snapshot["battery_power"] == pytest.approx(123.4)
     assert snapshot["ac_delivered_power"] == 408
+    assert snapshot["battery_power_estimated"] is False
 
 
 @pytest.mark.asyncio
@@ -513,6 +518,74 @@ async def test_near_zero_battery_telemetry_logs_ac_fallback_inputs(caplog):
     assert "fallback_applied=False" in caplog.text
 
 
+@pytest.mark.asyncio
+async def test_power_diagnostic_logging_is_opt_in_allowlisted_and_bounded(
+    caplog, monkeypatch
+):
+    driver = AeccTcpDriver("battery.local")
+    driver._request = AsyncMock(return_value={
+        "Storage_list": [{
+            "BatteryChargingPower": 1250,
+            "BatteryDischargingPower": 17,
+            "SerialNumber": "must-not-be-logged",
+            "Password": "must-not-be-logged",
+        }],
+        "SSumInfoList": {
+            "TotalBatteryOutputPower": 25,
+            "TotalPVPower": 5,
+            "TotalGridOutputPower": -25,
+            "TotalBackUpPower": 1,
+            "DeviceId": "must-not-be-logged",
+        },
+    })
+    diagnostic_logger = f"{aecc_module.__name__}.power_diagnostics"
+    requested = ["battery_power", "solar_power", "ac_delivered_power"]
+    caplog.set_level(logging.INFO, logger=diagnostic_logger)
+
+    await driver.read_telemetry(requested)
+
+    assert not [
+        record for record in caplog.records
+        if record.name == diagnostic_logger
+    ]
+
+    caplog.set_level(logging.DEBUG, logger=diagnostic_logger)
+    await driver.read_telemetry(requested)
+    await driver.read_telemetry(requested)
+
+    samples = [
+        record for record in caplog.records
+        if record.name == diagnostic_logger
+    ]
+    assert len(samples) == 1
+    first_sample = samples[0].getMessage()
+    assert "BatteryChargingPower': 1250.0" in first_sample
+    assert "BatteryDischargingPower': 17.0" in first_sample
+    assert "TotalBatteryOutputPower': 25.0" in first_sample
+    assert "TotalPVPower': 5.0" in first_sample
+    assert "TotalGridOutputPower': -25.0" in first_sample
+    assert "TotalBackUpPower': 1.0" in first_sample
+    assert "battery_power': 100.0" in first_sample
+    assert "solar_power': 5.0" in first_sample
+    assert "ac_delivered_power': 20.0" in first_sample
+    assert "battery_power_estimated': False" in first_sample
+    assert "must-not-be-logged" not in first_sample
+    assert "SerialNumber" not in first_sample
+    assert "Password" not in first_sample
+    assert "DeviceId" not in first_sample
+
+    monkeypatch.setattr(aecc_module, "_POWER_DIAGNOSTIC_LOG_INTERVAL_S", 0.0)
+    for _ in range(12):
+        await driver.read_telemetry(requested)
+
+    samples = [
+        record for record in caplog.records
+        if record.name == diagnostic_logger
+    ]
+    assert len(samples) == 10
+    assert "10/10" in samples[-1].getMessage()
+
+
 def test_capabilities_allow_for_observed_aecc_response_latency():
     capabilities = AeccTcpDriver("battery.local").capabilities
 
@@ -520,6 +593,8 @@ def test_capabilities_allow_for_observed_aecc_response_latency():
     assert capabilities.readback_latency_s == 45.0
     assert capabilities.engage_grace_s == 45.0
     assert capabilities.setpoint_confirm_reliable is False
+    assert capabilities.independent_power_planes is False
+    assert capabilities.lifetime_counters_ac is False
 
 
 @pytest.mark.asyncio

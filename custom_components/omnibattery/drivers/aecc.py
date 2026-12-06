@@ -12,9 +12,11 @@ import json
 import logging
 import math
 import struct
+import time
 from typing import Any, Optional
 
 from .base import (
+    BATTERY_POWER_ESTIMATED_KEY,
     DELIVERED_AC_POWER_KEY,
     BatteryDriver,
     DriverCapabilities,
@@ -37,6 +39,20 @@ _CONNECT_TIMEOUT_S = 5
 _REQUEST_TIMEOUT_S = 10
 _MAX_RESPONSE_BYTES = 1_048_576
 _BATTERY_POWER_IDLE_THRESHOLD_W = 10.0
+_POWER_DIAGNOSTIC_LOG_INTERVAL_S = 60.0
+_POWER_DIAGNOSTIC_MAX_SAMPLES = 10
+_POWER_DIAGNOSTIC_MAX_STORAGE_UNITS = 4
+_POWER_DIAGNOSTIC_STORAGE_FIELDS = (
+    "BatteryChargingPower",
+    "BatteryDischargingPower",
+)
+_POWER_DIAGNOSTIC_SUMMARY_FIELDS = (
+    "TotalBatteryOutputPower",
+    "TotalPVPower",
+    "TotalGridOutputPower",
+    "TotalBackUpPower",
+)
+_POWER_DIAGNOSTIC_LOGGER = logging.getLogger(f"{__name__}.power_diagnostics")
 _MODBUS_BLOCK_START = 65030
 _MODBUS_BLOCK_COUNT = 23
 _MODBUS_EXTRA_BLOCKS = {
@@ -232,6 +248,11 @@ class AeccTcpDriver(BatteryDriver):
             has_nominal_capacity=False,
             has_daily_energy_counters=False,
             has_solar_telemetry=True,
+            # AECC's aggregate AC estimate and fallback battery power are not
+            # independent measurements; its synthetic energy totals are not
+            # lifetime AC counters either.
+            independent_power_planes=False,
+            lifetime_counters_ac=False,
             setpoint_confirm_reliable=False,
             actuator_latency_s=_ACTUATOR_LATENCY_S,
             readback_latency_s=_READBACK_LATENCY_S,
@@ -252,6 +273,8 @@ class AeccTcpDriver(BatteryDriver):
         self._modbus_supported: bool | None = None
         self._modbus_cache: dict[str, int] | None = None
         self._modbus_extra_supported: dict[str, bool] = {}
+        self._last_power_diagnostic_sample_mono: float | None = None
+        self._power_diagnostic_sample_count = 0
         self._read_groups = [
             ReadGroup("high", tuple(_POWER_KEYS)),
             ReadGroup("medium", tuple(_CONTROL_KEYS)),
@@ -336,6 +359,70 @@ class AeccTcpDriver(BatteryDriver):
     def set_shutting_down(self, value: bool) -> None:
         self._shutting_down = value
 
+    def _log_power_diagnostic_sample(
+        self,
+        response: dict[str, Any],
+        snapshot: dict[str, Any],
+        battery_power_estimated: bool,
+    ) -> None:
+        """Log an opt-in, allowlisted sample at a low, bounded rate."""
+        if (
+            not _POWER_DIAGNOSTIC_LOGGER.isEnabledFor(logging.DEBUG)
+            or self._power_diagnostic_sample_count >= _POWER_DIAGNOSTIC_MAX_SAMPLES
+        ):
+            return
+
+        now = time.monotonic()
+        last = self._last_power_diagnostic_sample_mono
+        if last is not None and now - last < _POWER_DIAGNOSTIC_LOG_INTERVAL_S:
+            return
+
+        storage = response.get("Storage_list")
+        raw_storage_power = []
+        if isinstance(storage, list):
+            for unit in storage[:_POWER_DIAGNOSTIC_MAX_STORAGE_UNITS]:
+                if not isinstance(unit, dict):
+                    continue
+                fields = {}
+                for field in _POWER_DIAGNOSTIC_STORAGE_FIELDS:
+                    value = _number(unit.get(field))
+                    if value is not None:
+                        fields[field] = value
+                if fields:
+                    raw_storage_power.append(fields)
+
+        summary = response.get("SSumInfoList")
+        raw_summary_power = {}
+        if isinstance(summary, dict):
+            raw_summary_power = {
+                field: value
+                for field in _POWER_DIAGNOSTIC_SUMMARY_FIELDS
+                if (value := _number(summary.get(field))) is not None
+            }
+
+        mapped = {
+            key: snapshot[key]
+            for key in ("battery_power", "solar_power", DELIVERED_AC_POWER_KEY)
+            if key in snapshot
+        }
+        if "battery_power" in snapshot:
+            mapped[BATTERY_POWER_ESTIMATED_KEY] = battery_power_estimated
+        if not raw_storage_power and not raw_summary_power:
+            return
+
+        self._power_diagnostic_sample_count += 1
+        self._last_power_diagnostic_sample_mono = now
+        _POWER_DIAGNOSTIC_LOGGER.debug(
+            "AECC bounded EnergyParameter power sample %d/%d: raw=%s mapped=%s",
+            self._power_diagnostic_sample_count,
+            _POWER_DIAGNOSTIC_MAX_SAMPLES,
+            {
+                "Storage_list": raw_storage_power,
+                "SSumInfoList": raw_summary_power,
+            },
+            mapped,
+        )
+
     async def read_telemetry(self, keys: Optional[list[str]] = None) -> TelemetrySnapshot:
         requested = (
             set(keys)
@@ -343,6 +430,7 @@ class AeccTcpDriver(BatteryDriver):
             else set(_POWER_KEYS | _CONTROL_KEYS | _MODBUS_KEYS)
         )
         snapshot: dict[str, Any] = {}
+        battery_power_estimated = False
 
         if requested & _POWER_KEYS:
             response = await self._request("EnergyParameter")
@@ -430,6 +518,16 @@ class AeccTcpDriver(BatteryDriver):
                         # AC-side power is an estimate; conversion losses mean
                         # it can differ from power reaching the cells.
                         snapshot["battery_power"] = ac_delivered
+                        battery_power_estimated = True
+
+                if requested & {
+                    "battery_power",
+                    "solar_power",
+                    DELIVERED_AC_POWER_KEY,
+                }:
+                    self._log_power_diagnostic_sample(
+                        response, snapshot, battery_power_estimated
+                    )
 
         if requested & _CONTROL_KEYS:
             response = await self._request(
@@ -484,6 +582,8 @@ class AeccTcpDriver(BatteryDriver):
                         if key in requested
                     )
 
+        if "battery_power" in snapshot:
+            snapshot[BATTERY_POWER_ESTIMATED_KEY] = battery_power_estimated
         return snapshot
 
     async def apply_setpoint(

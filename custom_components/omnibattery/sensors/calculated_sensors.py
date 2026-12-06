@@ -19,7 +19,12 @@ from ..energy import (
     BACKUP_DAILY_DISCHARGING_ENERGY_KEY,
     effective_total_discharging_energy,
 )
-from ..drivers.base import BATTERY_DC_POWER_KEY, DELIVERED_AC_POWER_KEY, mppt_power_keys
+from ..drivers.base import (
+    BATTERY_DC_POWER_KEY,
+    BATTERY_POWER_ESTIMATED_KEY,
+    DELIVERED_AC_POWER_KEY,
+    mppt_power_keys,
+)
 from ..infra.coordinator import MarstekVenusDataUpdateCoordinator
 from ..infra.entity_naming import english_entity_id
 from ..tracking.backfill import local_day_bounds
@@ -93,7 +98,7 @@ class MarstekVenusEfficiencySensor(CoordinatorEntity, RestoreEntity, SensorEntit
                 getattr(capabilities, "has_mppt_pv", False)
                 or getattr(capabilities, "has_solar_telemetry", False)
             )
-            and getattr(capabilities, "independent_power_planes", True)
+            and getattr(capabilities, "independent_power_planes", False)
         )
         # Energy on each plane, split by direction (kWh), MPPT=0 windows only.
         self._charge_ac_kwh = 0.0      # AC drawn while charging the cells
@@ -133,6 +138,10 @@ class MarstekVenusEfficiencySensor(CoordinatorEntity, RestoreEntity, SensorEntit
             charge_eff = charge_eff if charge_eff is not None else discharge_eff
             discharge_eff = discharge_eff if discharge_eff is not None else charge_eff
             return round(min(charge_eff * discharge_eff * 100, 100.0), 2)
+
+        capabilities = getattr(self.coordinator, "capabilities", None)
+        if not getattr(capabilities, "lifetime_counters_ac", True):
+            return None
 
         if self.coordinator.data is None:
             return None
@@ -207,6 +216,18 @@ class MarstekVenusEfficiencySensor(CoordinatorEntity, RestoreEntity, SensorEntit
         data = self.coordinator.data
         if not data:
             return
+        now = time.monotonic()
+        last = self._last_mono
+        self._last_mono = now
+        # First sample (fresh start or post-restart): seed the timer, accumulate
+        # nothing — monotonic resets across restarts, so this also skips downtime.
+        if last is None:
+            return
+        # The control-facing battery_power may be estimated from the AC plane.
+        # Keep the timer current but never treat that estimate as a cell reading.
+        if data.get(BATTERY_POWER_ESTIMATED_KEY, False):
+            return
+
         battery = data.get("battery_power")  # DC terminal, + charge / - discharge
         dc = data.get(BATTERY_DC_POWER_KEY)  # drivers whose battery_power is AC-side
         if dc is not None:
@@ -223,21 +244,18 @@ class MarstekVenusEfficiencySensor(CoordinatorEntity, RestoreEntity, SensorEntit
         if getattr(
             getattr(self.coordinator, "capabilities", None), "has_mppt_pv", False
         ):
-            solar = sum(
-                v
-                for k in mppt_power_keys(self.coordinator)
-                if (v := data.get(k)) is not None
-            )
+            keys = mppt_power_keys(self.coordinator)
+            if not keys:
+                return
+            solar_values = [data.get(key) for key in keys]
+            if any(value is None for value in solar_values):
+                return
+            solar = sum(solar_values)
         else:
-            solar = data.get("solar_power") or 0.0
-
-        now = time.monotonic()
-        last = self._last_mono
-        self._last_mono = now
-        # First sample (fresh start or post-restart): seed the timer, accumulate
-        # nothing — monotonic resets across restarts, so this also skips downtime.
-        if last is None:
+            solar = data.get("solar_power")
+        if solar is None:
             return
+
         # PV feeding the cells, or either plane near idle: skip but keep the timer
         # current so the next valid sample doesn't integrate the skipped span.
         if solar > _MPPT_ZERO_W or abs(battery) < _MIN_POWER_W or abs(ac) < _MIN_POWER_W:

@@ -39,6 +39,11 @@ _MAX_RESPONSE_BYTES = 1_048_576
 _BATTERY_POWER_IDLE_THRESHOLD_W = 10.0
 _MODBUS_BLOCK_START = 65030
 _MODBUS_BLOCK_COUNT = 23
+_MODBUS_EXTRA_BLOCKS = {
+    "temperatures": (30073, 3),
+    "lifetime_energy": (52050, 4),
+    "lifetime_grid_energy": (52080, 2),
+}
 _MODBUS_TIMEOUT_S = 3.0
 
 _REG_EMS_ENABLE = "3000"
@@ -56,11 +61,26 @@ _POWER_KEYS = frozenset({
     "solar_power",
     DELIVERED_AC_POWER_KEY,
 })
-_MODBUS_KEYS = frozenset({
+_MODBUS_CORE_KEYS = frozenset({
     "modbus_device_status",
     "modbus_alarm_flags",
     "modbus_nominal_power",
+    "modbus_available_charge_power",
+    "modbus_nominal_battery_power",
 })
+_MODBUS_EXTRA_KEYS = {
+    "temperatures": frozenset({
+        "modbus_pv_radiator_temperature",
+        "modbus_inverter_temperature",
+        "modbus_transformer_temperature",
+    }),
+    "lifetime_energy": frozenset({
+        "modbus_lifetime_charged_energy",
+        "modbus_lifetime_discharged_energy",
+    }),
+    "lifetime_grid_energy": frozenset({"modbus_lifetime_grid_energy"}),
+}
+_MODBUS_KEYS = _MODBUS_CORE_KEYS.union(*_MODBUS_EXTRA_KEYS.values())
 
 SENSOR_DEFINITIONS = [
     {"key": "battery_soc", "name": "Battery SOC", "unit": "%", "device_class": "battery", "state_class": "measurement", "scale": 1, "precision": 0, "scan_interval": "high", "enabled_by_default": True},
@@ -70,6 +90,14 @@ SENSOR_DEFINITIONS = [
     {"key": "modbus_device_status", "name": "Modbus Device Status", "category": "diagnostic", "icon": "mdi:information-outline", "scale": 1, "precision": 0, "scan_interval": "low", "enabled_by_default": False},
     {"key": "modbus_alarm_flags", "name": "Modbus Alarm Flags", "category": "diagnostic", "icon": "mdi:flag-outline", "scale": 1, "precision": 0, "scan_interval": "low", "enabled_by_default": False},
     {"key": "modbus_nominal_power", "name": "Modbus Nominal Power", "unit": "W", "category": "diagnostic", "icon": "mdi:flash-outline", "scale": 1, "precision": 0, "scan_interval": "low", "enabled_by_default": False},
+    {"key": "modbus_available_charge_power", "name": "Modbus Available Charge Power", "unit": "W", "device_class": "power", "category": "diagnostic", "icon": "mdi:battery-arrow-up-outline", "scale": 1, "precision": 0, "scan_interval": "low", "enabled_by_default": False},
+    {"key": "modbus_nominal_battery_power", "name": "Modbus Nominal Battery Power", "unit": "W", "device_class": "power", "category": "diagnostic", "icon": "mdi:flash-outline", "scale": 1, "precision": 0, "scan_interval": "low", "enabled_by_default": False},
+    {"key": "modbus_pv_radiator_temperature", "name": "Modbus PV Radiator Temperature", "unit": "°C", "device_class": "temperature", "state_class": "measurement", "category": "diagnostic", "icon": "mdi:thermometer", "scale": 1, "precision": 1, "scan_interval": "low", "enabled_by_default": False},
+    {"key": "modbus_inverter_temperature", "name": "Modbus Inverter Temperature", "unit": "°C", "device_class": "temperature", "state_class": "measurement", "category": "diagnostic", "icon": "mdi:thermometer", "scale": 1, "precision": 1, "scan_interval": "low", "enabled_by_default": False},
+    {"key": "modbus_transformer_temperature", "name": "Modbus Transformer Temperature", "unit": "°C", "device_class": "temperature", "state_class": "measurement", "category": "diagnostic", "icon": "mdi:thermometer", "scale": 1, "precision": 1, "scan_interval": "low", "enabled_by_default": False},
+    {"key": "modbus_lifetime_charged_energy", "name": "Modbus Lifetime Charged Energy", "unit": "kWh", "device_class": "energy", "state_class": "total_increasing", "category": "diagnostic", "icon": "mdi:battery-arrow-up-outline", "scale": 1, "precision": 1, "scan_interval": "low", "enabled_by_default": False},
+    {"key": "modbus_lifetime_discharged_energy", "name": "Modbus Lifetime Discharged Energy", "unit": "kWh", "device_class": "energy", "state_class": "total_increasing", "category": "diagnostic", "icon": "mdi:battery-arrow-down-outline", "scale": 1, "precision": 1, "scan_interval": "low", "enabled_by_default": False},
+    {"key": "modbus_lifetime_grid_energy", "name": "Modbus Lifetime Grid Energy", "unit": "kWh", "device_class": "energy", "state_class": "total_increasing", "category": "diagnostic", "icon": "mdi:transmission-tower-export", "scale": 1, "precision": 1, "scan_interval": "low", "enabled_by_default": False},
 ]
 
 
@@ -87,20 +115,62 @@ def _register_value(parameters: dict, address: str) -> Any:
     return parameters.get(address, parameters.get(int(address)))
 
 
+def _signed_register(word: int) -> int:
+    return word - 0x10000 if word >= 0x8000 else word
+
+
 def _decode_modbus_telemetry(words: list[int]) -> dict[str, int]:
     if len(words) != _MODBUS_BLOCK_COUNT:
         raise ValueError("AECC Modbus response had an unexpected register count")
 
-    nominal_power = words[65035 - _MODBUS_BLOCK_START]
-    if nominal_power >= 0x8000:
-        nominal_power -= 0x10000
     return {
         "modbus_device_status": words[65039 - _MODBUS_BLOCK_START],
         "modbus_alarm_flags": (
             words[65051 - _MODBUS_BLOCK_START]
             | words[65052 - _MODBUS_BLOCK_START] << 16
         ),
-        "modbus_nominal_power": nominal_power,
+        "modbus_nominal_power": _signed_register(words[65035 - _MODBUS_BLOCK_START]),
+        "modbus_available_charge_power": _signed_register(
+            words[65033 - _MODBUS_BLOCK_START]
+        ),
+        "modbus_nominal_battery_power": _signed_register(
+            words[65037 - _MODBUS_BLOCK_START]
+        ),
+    }
+
+
+def _decode_modbus_temperatures(words: list[int]) -> dict[str, float]:
+    if len(words) != 3:
+        raise ValueError("AECC Modbus temperature block had an unexpected register count")
+    keys = (
+        "modbus_pv_radiator_temperature",
+        "modbus_inverter_temperature",
+        "modbus_transformer_temperature",
+    )
+    return {
+        key: _signed_register(value) * 0.1
+        for key, value in zip(keys, words, strict=True)
+    }
+
+
+def _decode_modbus_lifetime_energy(words: list[int]) -> dict[str, float]:
+    if len(words) != 4:
+        raise ValueError("AECC Modbus lifetime energy block had an unexpected register count")
+    charged = words[0] | words[1] << 16
+    discharged = words[2] | words[3] << 16
+    return {
+        "modbus_lifetime_charged_energy": round(charged * 0.1, 1),
+        "modbus_lifetime_discharged_energy": round(discharged * 0.1, 1),
+    }
+
+
+def _decode_modbus_lifetime_grid_energy(words: list[int]) -> dict[str, float]:
+    if len(words) != 2:
+        raise ValueError("AECC Modbus lifetime grid energy block had an unexpected register count")
+    return {
+        "modbus_lifetime_grid_energy": round(
+            (words[0] | words[1] << 16) * 0.1, 1
+        )
     }
 
 
@@ -181,6 +251,7 @@ class AeccTcpDriver(BatteryDriver):
         self._modbus_probe_done = False
         self._modbus_supported: bool | None = None
         self._modbus_cache: dict[str, int] | None = None
+        self._modbus_extra_supported: dict[str, bool] = {}
         self._read_groups = [
             ReadGroup("high", tuple(_POWER_KEYS)),
             ReadGroup("medium", tuple(_CONTROL_KEYS)),
@@ -376,18 +447,42 @@ class AeccTcpDriver(BatteryDriver):
                     snapshot["power_setpoint"] = net_power
 
         if requested & _MODBUS_KEYS and self._modbus_supported:
-            telemetry = self._modbus_cache
-            self._modbus_cache = None
-            if telemetry is None:
-                telemetry = await self._read_modbus_telemetry()
-            if telemetry is None:
-                self._modbus_supported = False
-            else:
-                snapshot.update(
-                    (key, value)
-                    for key, value in telemetry.items()
-                    if key in requested
-                )
+            if requested & _MODBUS_CORE_KEYS:
+                telemetry = self._modbus_cache
+                self._modbus_cache = None
+                if telemetry is None:
+                    telemetry = await self._read_modbus_telemetry()
+                if telemetry is None:
+                    self._modbus_supported = False
+                else:
+                    snapshot.update(
+                        (key, value)
+                        for key, value in telemetry.items()
+                        if key in requested
+                    )
+
+            if self._modbus_supported:
+                decoders = {
+                    "temperatures": _decode_modbus_temperatures,
+                    "lifetime_energy": _decode_modbus_lifetime_energy,
+                    "lifetime_grid_energy": _decode_modbus_lifetime_grid_energy,
+                }
+                for block, keys in _MODBUS_EXTRA_KEYS.items():
+                    if not requested.intersection(keys):
+                        continue
+                    if self._modbus_extra_supported.get(block) is False:
+                        continue
+                    start, count = _MODBUS_EXTRA_BLOCKS[block]
+                    words = await self._read_modbus_registers(start, count)
+                    if words is None:
+                        self._modbus_extra_supported[block] = False
+                        continue
+                    self._modbus_extra_supported[block] = True
+                    snapshot.update(
+                        (key, value)
+                        for key, value in decoders[block](words).items()
+                        if key in requested
+                    )
 
         return snapshot
 
@@ -600,6 +695,16 @@ class AeccTcpDriver(BatteryDriver):
                 self._rx_buffer += chunk
 
     async def _read_modbus_telemetry(self) -> dict[str, int] | None:
+        words = await self._read_modbus_registers(
+            _MODBUS_BLOCK_START, _MODBUS_BLOCK_COUNT
+        )
+        if words is None:
+            return None
+        return _decode_modbus_telemetry(words)
+
+    async def _read_modbus_registers(
+        self, start: int, count: int
+    ) -> list[int] | None:
         async with self._io_lock:
             # The battery accepts only one client. Close the JSON stream before
             # opening the short-lived Modbus stream, then leave JSON reconnects
@@ -618,8 +723,8 @@ class AeccTcpDriver(BatteryDriver):
                             6,
                             1,
                             3,
-                            _MODBUS_BLOCK_START,
-                            _MODBUS_BLOCK_COUNT,
+                            start,
+                            count,
                         )
                     )
                     await writer.drain()
@@ -629,7 +734,7 @@ class AeccTcpDriver(BatteryDriver):
                         reply_id != transaction_id
                         or protocol_id != 0
                         or length < 3
-                        or length > 3 + 2 * _MODBUS_BLOCK_COUNT
+                        or length > 3 + 2 * count
                     ):
                         raise ValueError("Invalid AECC Modbus response header")
                     body = await reader.readexactly(length)
@@ -643,17 +748,16 @@ class AeccTcpDriver(BatteryDriver):
                         return None
                     if (
                         body[1] != 3
-                        or body[2] != 2 * _MODBUS_BLOCK_COUNT
-                        or length != 3 + 2 * _MODBUS_BLOCK_COUNT
+                        or body[2] != 2 * count
+                        or length != 3 + 2 * count
                     ):
                         raise ValueError("Invalid AECC Modbus register response")
-                    words = list(
+                    return list(
                         struct.unpack(
-                            f">{_MODBUS_BLOCK_COUNT}H",
-                            body[3 : 3 + 2 * _MODBUS_BLOCK_COUNT],
+                            f">{count}H",
+                            body[3 : 3 + 2 * count],
                         )
                     )
-                    return _decode_modbus_telemetry(words)
             except (
                 OSError,
                 TimeoutError,

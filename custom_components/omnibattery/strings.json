@@ -2177,6 +2177,30 @@
       "modbus_nominal_power": {
         "name": "AECC Modbus Nominal Power"
       },
+      "modbus_available_charge_power": {
+        "name": "AECC Modbus Available Charge Power"
+      },
+      "modbus_nominal_battery_power": {
+        "name": "AECC Modbus Nominal Battery Power"
+      },
+      "modbus_pv_radiator_temperature": {
+        "name": "AECC Modbus PV Radiator Temperature"
+      },
+      "modbus_inverter_temperature": {
+        "name": "AECC Modbus Inverter Temperature"
+      },
+      "modbus_transformer_temperature": {
+        "name": "AECC Modbus Transformer Temperature"
+      },
+      "modbus_lifetime_charged_energy": {
+        "name": "AECC Modbus Lifetime Charged Energy"
+      },
+      "modbus_lifetime_discharged_energy": {
+        "name": "AECC Modbus Lifetime Discharged Energy"
+      },
+      "modbus_lifetime_grid_energy": {
+        "name": "AECC Modbus Lifetime Grid Energy"
+      },
       "battery_soh": {
         "name": "Battery State of Health (SoH)"
       },

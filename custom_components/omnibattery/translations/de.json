@@ -2191,6 +2191,30 @@
       "modbus_nominal_power": {
         "name": "AECC-Modbus-Nennleistung"
       },
+      "modbus_available_charge_power": {
+        "name": "AECC-Modbus-verfügbare Ladeleistung"
+      },
+      "modbus_nominal_battery_power": {
+        "name": "AECC-Modbus-Batterie-Nennleistung"
+      },
+      "modbus_pv_radiator_temperature": {
+        "name": "AECC-Modbus-PV-Kühlkörpertemperatur"
+      },
+      "modbus_inverter_temperature": {
+        "name": "AECC-Modbus-Wechselrichtertemperatur"
+      },
+      "modbus_transformer_temperature": {
+        "name": "AECC-Modbus-Transformatortemperatur"
+      },
+      "modbus_lifetime_charged_energy": {
+        "name": "AECC-Modbus-Ladeenergie gesamt"
+      },
+      "modbus_lifetime_discharged_energy": {
+        "name": "AECC-Modbus-Entladeenergie gesamt"
+      },
+      "modbus_lifetime_grid_energy": {
+        "name": "AECC-Modbus-Netzeinspeisung gesamt"
+      },
       "battery_soh": {
         "name": "Batterie-Gesundheitszustand (SoH)"
       },

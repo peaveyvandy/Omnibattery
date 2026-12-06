@@ -2191,6 +2191,30 @@
       "modbus_nominal_power": {
         "name": "Potencia nominal Modbus AECC"
       },
+      "modbus_available_charge_power": {
+        "name": "Potencia de carga disponible Modbus AECC"
+      },
+      "modbus_nominal_battery_power": {
+        "name": "Potencia nominal de la batería Modbus AECC"
+      },
+      "modbus_pv_radiator_temperature": {
+        "name": "Temperatura del radiador fotovoltaico Modbus AECC"
+      },
+      "modbus_inverter_temperature": {
+        "name": "Temperatura del inversor Modbus AECC"
+      },
+      "modbus_transformer_temperature": {
+        "name": "Temperatura del transformador Modbus AECC"
+      },
+      "modbus_lifetime_charged_energy": {
+        "name": "Energía cargada acumulada Modbus AECC"
+      },
+      "modbus_lifetime_discharged_energy": {
+        "name": "Energía descargada acumulada Modbus AECC"
+      },
+      "modbus_lifetime_grid_energy": {
+        "name": "Energía exportada a la red acumulada Modbus AECC"
+      },
       "battery_soh": {
         "name": "Estado de salud de la batería (SoH)"
       },

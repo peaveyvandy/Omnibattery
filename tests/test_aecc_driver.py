@@ -11,6 +11,9 @@ import pytest
 from custom_components.omnibattery.config_flow import MarstekVenusConfigFlow
 from custom_components.omnibattery.drivers.aecc import (
     AeccTcpDriver,
+    _decode_modbus_lifetime_energy,
+    _decode_modbus_lifetime_grid_energy,
+    _decode_modbus_temperatures,
     _decode_modbus_telemetry,
 )
 
@@ -96,18 +99,32 @@ def _install_aecc_tcp_server(monkeypatch, modbus_reply):
         tracker["modbus_requests"].append(
             (protocol_id, unit_id, function, start, count)
         )
-        if modbus_reply == "timeout":
+        reply = (
+            modbus_reply.get(start, "valid")
+            if isinstance(modbus_reply, dict)
+            else modbus_reply
+        )
+        if reply == "timeout":
             return
-        if modbus_reply == "exception":
+        if reply == "exception":
             body = struct.pack(">BBB", unit_id, function | 0x80, 2)
-        elif modbus_reply == "malformed":
+        elif reply == "malformed":
             body = struct.pack(">BBBHH", unit_id, function, 2, 0, 1)
         else:
             words = [0] * count
-            words[5] = 1200
-            words[9] = 0
-            words[21] = 2
-            words[22] = 1
+            if start == 65030:
+                words[3] = 0xFF06
+                words[5] = 1200
+                words[7] = 2400
+                words[9] = 0
+                words[21] = 2
+                words[22] = 1
+            elif start == 30073:
+                words[:] = [250, 0xFF9C, 300]
+            elif start == 52050:
+                words[:] = [10, 2, 20, 1]
+            elif start == 52080:
+                words[:] = [30, 3]
             body = struct.pack(">BBB", unit_id, function, 2 * count)
             body += struct.pack(f">{count}H", *words)
         reader.feed_data(
@@ -173,6 +190,8 @@ async def test_connect_and_telemetry_decode_aecc_json(monkeypatch):
 def test_modbus_fixture_decodes_only_mapped_diagnostic_values():
     words = [0] * 23
     words[5] = 1200
+    words[3] = 0xFF06
+    words[7] = 0xFC18
     words[9] = 1
     words[21] = 0x0002
     words[22] = 0x0001
@@ -181,6 +200,23 @@ def test_modbus_fixture_decodes_only_mapped_diagnostic_values():
         "modbus_device_status": 1,
         "modbus_alarm_flags": 0x00010002,
         "modbus_nominal_power": 1200,
+        "modbus_available_charge_power": -250,
+        "modbus_nominal_battery_power": -1000,
+    }
+
+
+def test_modbus_fixture_decodes_signed_scaled_temperatures_and_lifetime_energy():
+    assert _decode_modbus_temperatures([250, 0xFF9C, 300]) == {
+        "modbus_pv_radiator_temperature": 25.0,
+        "modbus_inverter_temperature": -10.0,
+        "modbus_transformer_temperature": 30.0,
+    }
+    assert _decode_modbus_lifetime_energy([10, 2, 20, 1]) == {
+        "modbus_lifetime_charged_energy": 13108.2,
+        "modbus_lifetime_discharged_energy": 6555.6,
+    }
+    assert _decode_modbus_lifetime_grid_energy([30, 3]) == {
+        "modbus_lifetime_grid_energy": 19663.8,
     }
 
 
@@ -214,6 +250,7 @@ async def test_modbus_switch_closes_json_before_open_and_never_uses_write_functi
         request == (0, 1, 3, 65030, 23)
         for request in tracker["modbus_requests"]
     )
+    assert all(request[2] == 3 for request in tracker["modbus_requests"])
     assert setpoint.ok is True
     assert any(payload.get("Set") for payload in tracker["json_commands"])
     await driver.close()
@@ -235,6 +272,14 @@ async def test_unsupported_modbus_keeps_json_polling_and_control_working(monkeyp
         "modbus_device_status",
         "modbus_alarm_flags",
         "modbus_nominal_power",
+        "modbus_available_charge_power",
+        "modbus_nominal_battery_power",
+        "modbus_pv_radiator_temperature",
+        "modbus_inverter_temperature",
+        "modbus_transformer_temperature",
+        "modbus_lifetime_charged_energy",
+        "modbus_lifetime_discharged_energy",
+        "modbus_lifetime_grid_energy",
     }
     assert all(
         definition["enabled_by_default"] is False
@@ -250,6 +295,80 @@ async def test_unsupported_modbus_keeps_json_polling_and_control_working(monkeyp
         payload.get("Set") == "Energycontrolparameters"
         for payload in tracker["json_commands"]
     )
+    assert tracker["max_active"] == 1
+    await driver.close()
+
+
+@pytest.mark.asyncio
+async def test_optional_modbus_blocks_use_exact_reads_and_keep_connection_exclusive(
+    monkeypatch,
+):
+    tracker = _install_aecc_tcp_server(monkeypatch, "valid")
+    driver = AeccTcpDriver("battery.local")
+
+    assert await driver.connect() is True
+    extra_keys = [
+        "modbus_pv_radiator_temperature",
+        "modbus_inverter_temperature",
+        "modbus_transformer_temperature",
+        "modbus_lifetime_charged_energy",
+        "modbus_lifetime_discharged_energy",
+        "modbus_lifetime_grid_energy",
+    ]
+    extras, soc, setpoint = await asyncio.gather(
+        driver.read_telemetry(extra_keys),
+        driver.read_telemetry(["battery_soc"]),
+        driver.apply_setpoint(500, read_back=False),
+    )
+
+    assert extras == {
+        "modbus_pv_radiator_temperature": 25.0,
+        "modbus_inverter_temperature": -10.0,
+        "modbus_transformer_temperature": 30.0,
+        "modbus_lifetime_charged_energy": 13108.2,
+        "modbus_lifetime_discharged_energy": 6555.6,
+        "modbus_lifetime_grid_energy": 19663.8,
+    }
+    assert soc == {"battery_soc": 42}
+    assert setpoint.ok is True
+    assert await driver.read_telemetry(["modbus_inverter_temperature"]) == {
+        "modbus_inverter_temperature": -10.0,
+    }
+    assert tracker["max_active"] == 1
+    assert {(request[3], request[4]) for request in tracker["modbus_requests"]} == {
+        (65030, 23),
+        (30073, 3),
+        (52050, 4),
+        (52080, 2),
+    }
+    assert all(request[2] == 3 for request in tracker["modbus_requests"])
+    await driver.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("modbus_reply", ["exception", "malformed", "timeout"])
+async def test_optional_modbus_failure_preserves_json_telemetry_and_control(
+    monkeypatch, modbus_reply
+):
+    tracker = _install_aecc_tcp_server(
+        monkeypatch, {30073: modbus_reply}
+    )
+    if modbus_reply == "timeout":
+        monkeypatch.setattr(
+            "custom_components.omnibattery.drivers.aecc._MODBUS_TIMEOUT_S", 0.01
+        )
+    driver = AeccTcpDriver("battery.local")
+
+    assert await driver.connect() is True
+    assert driver._modbus_supported is True
+    assert await driver.read_telemetry(["modbus_inverter_temperature"]) == {}
+    assert driver._modbus_supported is True
+    assert driver._modbus_extra_supported["temperatures"] is False
+    assert await driver.read_telemetry(["battery_soc"]) == {"battery_soc": 42}
+    result = await driver.apply_setpoint(500, read_back=False)
+
+    assert result.ok is True
+    assert [request[3] for request in tracker["modbus_requests"]].count(30073) == 1
     assert tracker["max_active"] == 1
     await driver.close()
 

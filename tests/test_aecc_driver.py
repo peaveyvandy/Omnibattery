@@ -586,6 +586,88 @@ async def test_power_diagnostic_logging_is_opt_in_allowlisted_and_bounded(
     assert "10/10" in samples[-1].getMessage()
 
 
+@pytest.mark.asyncio
+async def test_schema_diagnostic_logging_is_key_only_opt_in_and_bounded(
+    caplog, monkeypatch
+):
+    driver = AeccTcpDriver("battery.local")
+    driver._request = AsyncMock(return_value={
+        "Storage_list": [{
+            "BatterySoc": 48.5,
+            "BatteryChargingPower": 987,
+            "SerialNumber": "serial-secret",
+            "DeviceIdentifier": "device-identifier-secret",
+            "DeviceSN": "device-serial-secret",
+            "id": "generic-id-secret",
+            "UnitId": "unit-id-secret",
+            "BatteryId": "battery-id-secret",
+            "Password": "value-secret",
+        }],
+        "SSumInfoList": {
+            "TotalPVPower": 500,
+            "DeviceId": "device-secret",
+            "MacAddress": "mac-secret",
+        },
+    })
+    diagnostic_logger = f"{aecc_module.__name__}.schema_diagnostics"
+    caplog.set_level(logging.INFO, logger=diagnostic_logger)
+
+    await driver.read_telemetry(["battery_power"])
+    assert not [
+        record for record in caplog.records
+        if record.name == diagnostic_logger
+    ]
+
+    caplog.set_level(logging.DEBUG, logger=diagnostic_logger)
+    await driver.read_telemetry(["battery_power"])
+    await driver.read_telemetry(["battery_power"])
+
+    samples = [
+        record for record in caplog.records
+        if record.name == diagnostic_logger
+    ]
+    assert len(samples) == 1
+    first_sample = samples[0].getMessage()
+    assert "BatterySoc" in first_sample
+    assert "BatteryChargingPower" in first_sample
+    assert "TotalPVPower" in first_sample
+    for private_value in (
+        "48.5",
+        "987",
+        "500",
+        "serial-secret",
+        "device-secret",
+        "device-serial-secret",
+        "device-identifier-secret",
+        "generic-id-secret",
+        "unit-id-secret",
+        "battery-id-secret",
+        "mac-secret",
+        "SerialNumber",
+        "DeviceIdentifier",
+        "DeviceId",
+        "DeviceSN",
+        "id",
+        "UnitId",
+        "BatteryId",
+        "MacAddress",
+        "value-secret",
+    ):
+        assert private_value not in first_sample
+
+    monkeypatch.setattr(aecc_module, "_SCHEMA_DIAGNOSTIC_LOG_INTERVAL_S", 0.0)
+    for _ in range(12):
+        await driver.read_telemetry(["battery_power"])
+
+    samples = [
+        record for record in caplog.records
+        if record.name == diagnostic_logger
+    ]
+    assert len(samples) == aecc_module._SCHEMA_DIAGNOSTIC_MAX_SAMPLES
+    assert "10/10" in samples[-1].getMessage()
+    assert driver._request.await_count == 15
+
+
 def test_capabilities_allow_for_observed_aecc_response_latency():
     capabilities = AeccTcpDriver("battery.local").capabilities
 

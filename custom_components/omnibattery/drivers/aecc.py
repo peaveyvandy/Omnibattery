@@ -53,6 +53,10 @@ _POWER_DIAGNOSTIC_SUMMARY_FIELDS = (
     "TotalBackUpPower",
 )
 _POWER_DIAGNOSTIC_LOGGER = logging.getLogger(f"{__name__}.power_diagnostics")
+_SCHEMA_DIAGNOSTIC_LOG_INTERVAL_S = 60.0
+_SCHEMA_DIAGNOSTIC_MAX_SAMPLES = 10
+_SCHEMA_DIAGNOSTIC_MAX_STORAGE_UNITS = 4
+_SCHEMA_DIAGNOSTIC_LOGGER = logging.getLogger(f"{__name__}.schema_diagnostics")
 _MODBUS_BLOCK_START = 65030
 _MODBUS_BLOCK_COUNT = 23
 _MODBUS_EXTRA_BLOCKS = {
@@ -125,6 +129,39 @@ def _number(value: Any) -> Optional[float]:
     except (TypeError, ValueError):
         return None
     return result if math.isfinite(result) else None
+
+
+def _schema_field_names(value: dict) -> list[str]:
+    """Return field names without exposing serial or device identifiers."""
+    fields = []
+    for field in value:
+        if not isinstance(field, str):
+            continue
+        normalized = "".join(char for char in field.casefold() if char.isalnum())
+        if (
+            "serial" in normalized
+            or any(
+                identifier in normalized
+                for identifier in (
+                    "identifier",
+                    "unitid",
+                    "batteryid",
+                    "deviceid",
+                    "devid",
+                    "devicesn",
+                    "devsn",
+                    "devicemac",
+                    "macaddress",
+                    "macaddr",
+                    "uuid",
+                    "imei",
+                )
+            )
+            or normalized in {"id", "mac", "sn"}
+        ):
+            continue
+        fields.append(field)
+    return sorted(fields)
 
 
 def _register_value(parameters: dict, address: str) -> Any:
@@ -275,6 +312,8 @@ class AeccTcpDriver(BatteryDriver):
         self._modbus_extra_supported: dict[str, bool] = {}
         self._last_power_diagnostic_sample_mono: float | None = None
         self._power_diagnostic_sample_count = 0
+        self._last_schema_diagnostic_sample_mono: float | None = None
+        self._schema_diagnostic_sample_count = 0
         self._read_groups = [
             ReadGroup("high", tuple(_POWER_KEYS)),
             ReadGroup("medium", tuple(_CONTROL_KEYS)),
@@ -423,6 +462,48 @@ class AeccTcpDriver(BatteryDriver):
             mapped,
         )
 
+    def _log_schema_diagnostic_sample(self, response: dict[str, Any]) -> None:
+        """Log only field names from a bounded sample of normal energy reports."""
+        if (
+            not _SCHEMA_DIAGNOSTIC_LOGGER.isEnabledFor(logging.DEBUG)
+            or self._schema_diagnostic_sample_count >= _SCHEMA_DIAGNOSTIC_MAX_SAMPLES
+        ):
+            return
+
+        now = time.monotonic()
+        last = self._last_schema_diagnostic_sample_mono
+        if last is not None and now - last < _SCHEMA_DIAGNOSTIC_LOG_INTERVAL_S:
+            return
+
+        storage = response.get("Storage_list")
+        summary = response.get("SSumInfoList")
+        if not isinstance(storage, list) and not isinstance(summary, dict):
+            return
+
+        storage_schema = (
+            [
+                _schema_field_names(unit)
+                for unit in storage[:_SCHEMA_DIAGNOSTIC_MAX_STORAGE_UNITS]
+                if isinstance(unit, dict)
+            ]
+            if isinstance(storage, list)
+            else []
+        )
+        summary_schema = (
+            _schema_field_names(summary) if isinstance(summary, dict) else []
+        )
+
+        self._schema_diagnostic_sample_count += 1
+        self._last_schema_diagnostic_sample_mono = now
+        _SCHEMA_DIAGNOSTIC_LOGGER.debug(
+            "AECC bounded EnergyParameter schema sample %d/%d: "
+            "Storage_list=%s SSumInfoList=%s",
+            self._schema_diagnostic_sample_count,
+            _SCHEMA_DIAGNOSTIC_MAX_SAMPLES,
+            storage_schema,
+            summary_schema,
+        )
+
     async def read_telemetry(self, keys: Optional[list[str]] = None) -> TelemetrySnapshot:
         requested = (
             set(keys)
@@ -438,6 +519,7 @@ class AeccTcpDriver(BatteryDriver):
                 storage = response.get("Storage_list")
                 if isinstance(storage, list):
                     self._has_storage = bool(storage)
+                self._log_schema_diagnostic_sample(response)
                 summary = response.get("SSumInfoList")
                 summary = summary if isinstance(summary, dict) else {}
                 storage = storage if isinstance(storage, list) else []

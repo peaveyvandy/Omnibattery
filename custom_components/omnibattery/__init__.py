@@ -11266,6 +11266,7 @@ class ChargeDischargeController:
             # prove itself against the zero-cross settle window. Issue #117 was the
             # settle timer being cleared underneath that latch, not the latch itself.
             _LOGGER.debug("ChargeDischargeController: No available batteries, setting all to 0.")
+            self._power_distribution._clear_latency_increase_pending()
             for coordinator in self.coordinators:
                 await self._set_battery_power(coordinator, 0, 0)
             self.previous_power = 0
@@ -11288,6 +11289,21 @@ class ChargeDischargeController:
         selected_batteries = self._power_distribution._select_batteries_for_operation(abs(new_power), available_batteries, is_charging)
         requested_distributed_power = new_power
         power_allocation = self._power_distribution._distribute_power_by_limits(abs(new_power), selected_batteries, is_charging)
+        if self.no_pd_mode_enabled or feedforward_fired:
+            # Direct tracking and the confirmed-step deadbeat retain their
+            # existing response; stale pending PD increases must not leak into
+            # either path.
+            self._power_distribution._clear_latency_increase_pending()
+        else:
+            power_allocation = (
+                self._power_distribution._apply_latency_increase_persistence(
+                    power_allocation,
+                    is_charging,
+                    allow_increases=(
+                        has_new_control_sample and not stale_safety_recalc
+                    ),
+                )
+            )
         assigned_power = sum(power_allocation.values())
         # Each battery's share is rounded to 5 W, so up to 2.5 W per battery can
         # go missing without any phase cap; a real cap always cuts whole 5 W steps.

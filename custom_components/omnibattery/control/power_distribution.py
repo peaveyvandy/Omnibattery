@@ -58,6 +58,7 @@ class PowerDistribution:
         # Wall-clock split-load holds (private to PD load sharing).
         self._charge_selection_hold_until = {}
         self._discharge_selection_hold_until = {}
+        self._latency_increase_pending: dict[Any, float] = {}
 
     def _is_battery_manual_owned(self, coordinator) -> bool:
         """Return whether a battery is outside automatic ownership."""
@@ -204,6 +205,69 @@ class PowerDistribution:
                 is_charging,
                 self._ordered_batteries_for_operation(all_available, is_charging),
             )
+
+        return allocation
+
+    def _clear_latency_increase_pending(self) -> None:
+        """Forget queued normal-PD increases when another path takes control."""
+        self._latency_increase_pending.clear()
+
+    def _apply_latency_increase_persistence(
+        self,
+        allocation: dict,
+        is_charging: bool,
+        *,
+        allow_increases: bool = True,
+    ) -> dict:
+        """Coalesce repeated same-direction increases for each actuator.
+
+        A battery already moving in the requested direction keeps its current
+        command while same-direction increases are being coalesced for its own
+        actuator latency. The latest allocation is sent once that window elapses
+        if an increase is still requested. Initial engagement, decreases, idle,
+        and direction changes pass through at once; this is a write-frequency
+        guard, not a safety hold or a fleet-wide delay.
+
+        ``allow_increases`` is false when the meter sample is stale or unchanged:
+        pending increases are cancelled and cannot mature on repeated control
+        cycles without fresh evidence.
+        """
+        pending = self._latency_increase_pending
+        for coordinator in self._controller.coordinators:
+            if coordinator not in allocation:
+                pending.pop(coordinator, None)
+
+        now = time.monotonic()
+        command_attr = (
+            "commanded_charge_power" if is_charging else "commanded_discharge_power"
+        )
+        for coordinator, requested in allocation.items():
+            current = float(getattr(coordinator, command_attr, 0) or 0)
+            requested = float(requested or 0)
+            if requested <= 0 or current <= 0 or requested <= current:
+                pending.pop(coordinator, None)
+                continue
+            if not allow_increases:
+                pending.pop(coordinator, None)
+                allocation[coordinator] = current
+                continue
+
+            capabilities = getattr(coordinator, "capabilities", None)
+            latency_s = max(
+                0.0, float(getattr(capabilities, "actuator_latency_s", 0.0) or 0.0)
+            )
+            if latency_s <= 0:
+                pending.pop(coordinator, None)
+                continue
+
+            started_at = pending.get(coordinator)
+            if started_at is None:
+                pending[coordinator] = now
+                allocation[coordinator] = current
+            elif now - started_at >= latency_s:
+                pending.pop(coordinator, None)
+            else:
+                allocation[coordinator] = current
 
         return allocation
 

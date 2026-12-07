@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0b4+aecc.9] - 2026-12-07
+
+This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.
+
+### Fixed
+
+- **PD/P1 control with slow batteries**: normal PD coalesces same-direction setpoint increases for each selected battery according to its actuator latency, instead of repeatedly updating a slow actuator on every meter sample. Initial engagement, decreases, zero commands, safety limits, and confirmed-step feedforward keep their existing response; faster batteries are not delayed by a slow battery.
+
 ## [2.0.0b4+aecc.2] - 2026-12-06
 
 This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.

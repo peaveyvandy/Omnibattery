@@ -169,6 +169,8 @@ def _main_controller(state_holder, pd_calls):
             _distribute_power_by_limits=lambda power, batteries, is_charging=None: {
                 battery: power / len(batteries) for battery in batteries
             },
+            _apply_latency_increase_persistence=lambda allocation, _is_charging, **_kwargs: allocation,
+            _clear_latency_increase_pending=lambda: None,
         ),
         _log_power_command_plan=lambda **_kwargs: None,
         _set_battery_power=_async_noop,
@@ -230,6 +232,48 @@ def test_repeated_publication_does_not_reapply_pd_but_real_change_runs_once():
     asyncio.run(controller._run_control_cycle(now=first_report + timedelta(seconds=10)))
     assert len(pd_calls) == 2
     assert controller.previous_power == previous_power
+
+
+def test_normal_pd_cycle_applies_per_battery_latency_gate():
+    first_report = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    state_holder = {"state": _state(100, first_report)}
+    controller = _main_controller(state_holder, [])
+    gate_calls = []
+    controller._power_distribution._apply_latency_increase_persistence = (
+        lambda allocation, is_charging, *, allow_increases: (
+            gate_calls.append((dict(allocation), is_charging, allow_increases))
+            or allocation
+        )
+    )
+
+    asyncio.run(controller._run_control_cycle(now=first_report + timedelta(seconds=1)))
+
+    assert len(gate_calls) == 1
+    assert gate_calls[0][1:] == (False, True)
+
+
+def test_confirmed_feedforward_bypasses_latency_gate():
+    first_report = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    state_holder = {"state": _state(100, first_report)}
+    controller = _main_controller(state_holder, [])
+    controller._check_feedforward_step = lambda _error: True
+    controller._compute_no_pd_new_power = lambda _error: -700.0
+    gate_calls = []
+    clear_calls = []
+    controller._power_distribution._apply_latency_increase_persistence = (
+        lambda allocation, is_charging, *, allow_increases: (
+            gate_calls.append((dict(allocation), is_charging, allow_increases))
+            or allocation
+        )
+    )
+    controller._power_distribution._clear_latency_increase_pending = (
+        lambda: clear_calls.append(True)
+    )
+
+    asyncio.run(controller._run_control_cycle(now=first_report + timedelta(seconds=1)))
+
+    assert gate_calls == []
+    assert clear_calls == [True]
 
 
 def test_full_battery_with_a_charge_episode_clears_the_tracker():

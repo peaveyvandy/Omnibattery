@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0b4+aecc.11] - 2026-12-08
+
+This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.
+
+### Fixed
+
+- **AECC predictive deficit charging follows the remaining slot energy and time**: the requested charge rate is recalculated from the slot quota, respects the 25-second actuator and 45-second readback latency, and keeps the contracted import limit as a separate safety ceiling.
+
 ## [2.0.0b4+aecc.10] - 2026-12-08
 
 This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.

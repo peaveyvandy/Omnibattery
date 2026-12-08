@@ -6823,6 +6823,191 @@ class ChargeDischargeController:
         """Return the import ceiling used while a predictive slot is active."""
         return ChargeDischargeController._grid_charge_cap_w(self)
 
+    def _predictive_energy_paced_charge_w(self) -> Optional[float]:
+        """Return the AECC charge rate needed to deliver the active slot quota.
+
+        Slot quotas are battery-side energy, so the estimate includes the
+        planner's conservative charge-efficiency factor. ``None`` leaves the
+        existing predictive controller unchanged.
+        """
+        if (
+            getattr(self, "predictive_charging_mode", None)
+            != PREDICTIVE_MODE_DYNAMIC_PRICING
+            or getattr(self, "_active_dynamic_slot_purpose", None)
+            not in {SLOT_PURPOSE_DEFICIT, SLOT_PURPOSE_COMBINED}
+        ):
+            return None
+
+        coordinators = getattr(self, "coordinators", ()) or ()
+        if not coordinators or any(
+            getattr(coordinator, "brand", None) != "aecc"
+            for coordinator in coordinators
+        ):
+            return None
+
+        schedule = getattr(self, "_dynamic_pricing_schedule", None)
+        if schedule is None:
+            return 0.0
+
+        now = _pricing_clock_now(self)
+        selected_slots = getattr(schedule, "selected_slots", ()) or ()
+        slot = next(
+            (item for item in selected_slots if item.start <= now < item.end),
+            None,
+        )
+        if slot is None:
+            return 0.0
+
+        targets = getattr(schedule, "slot_energy_targets_kwh", {}) or {}
+        if slot not in targets:
+            return 0.0
+        try:
+            remaining_kwh = max(
+                0.0,
+                float(targets[slot] or 0.0)
+                - ChargeDischargeController._charged_in_slot(self, slot),
+            )
+        except (TypeError, ValueError):
+            return 0.0
+        if remaining_kwh <= 0.0:
+            return 0.0
+
+        latency_s = 0.0
+        for coordinator in coordinators:
+            capabilities = getattr(coordinator, "capabilities", None)
+            if capabilities is None:
+                continue
+            readback_s = getattr(capabilities, "readback_latency_s", None)
+            if readback_s is None:
+                readback_s = getattr(capabilities, "actuator_latency_s", 0.0)
+            actuator_s = getattr(capabilities, "actuator_latency_s", 0.0)
+            try:
+                latency_s = max(
+                    latency_s,
+                    float(readback_s or 0.0),
+                    float(actuator_s or 0.0),
+                )
+            except (TypeError, ValueError):
+                continue
+
+        from .const import CHARGE_EFFICIENCY
+
+        remaining_s = max(0.0, (slot.end - now).total_seconds())
+        usable_s = max(1.0, remaining_s - latency_s)
+        return remaining_kwh * 3_600_000.0 / (usable_s * CHARGE_EFFICIENCY)
+
+    async def _handle_predictive_energy_paced_charge(
+        self,
+        *,
+        sensor_filtered: float,
+        has_new_control_sample: bool,
+        has_fresh_publication: bool,
+        sensor_within_stale_tolerance: bool,
+        available_batteries: list,
+        max_battery_charge: float,
+        requested_charge_w: float,
+    ) -> None:
+        """Dispatch a slot quota without treating delayed AECC telemetry as live."""
+        latency_s = 0.0
+        for coordinator in available_batteries:
+            capabilities = getattr(coordinator, "capabilities", None)
+            if capabilities is None:
+                continue
+            readback_s = getattr(capabilities, "readback_latency_s", None)
+            if readback_s is None:
+                readback_s = getattr(capabilities, "actuator_latency_s", 0.0)
+            try:
+                latency_s = max(
+                    latency_s,
+                    float(readback_s or 0.0),
+                    float(getattr(capabilities, "actuator_latency_s", 0.0) or 0.0),
+                )
+            except (TypeError, ValueError):
+                continue
+
+        now = time.monotonic()
+        last_dispatch = getattr(self, "_predictive_energy_dispatch_monotonic", None)
+        last_command = getattr(self, "_predictive_energy_dispatch_w", None)
+        settled = (
+            last_dispatch is not None
+            and now - last_dispatch >= latency_s
+        )
+        ceiling = self._predictive_charge_ceiling()
+
+        # A current meter value above the contracted limit is sufficient reason
+        # to stop adding import, even while battery feedback is still settling.
+        over_ceiling = (
+            last_dispatch is not None
+            and ceiling > 0.0
+            and sensor_filtered > ceiling
+        )
+        if over_ceiling:
+            requested_charge_w = 0.0
+            settled = True
+        elif last_dispatch is not None and not settled:
+            return
+
+        if settled and ceiling > 0.0 and self._predictive_hard_limit_confirmed(
+            sensor_filtered=sensor_filtered,
+            target_power=ceiling,
+            has_fresh_publication=has_fresh_publication,
+            sensor_within_stale_tolerance=sensor_within_stale_tolerance,
+        ):
+            await self._suspend_predictive_grid_charging_for_demand(
+                grid_power=sensor_filtered,
+                target_power=ceiling,
+                reason="confirmed_hard_limit",
+            )
+            return
+        if not has_new_control_sample and not over_ceiling:
+            return
+
+        requested = min(
+            max(0.0, float(requested_charge_w)),
+            max(0.0, float(max_battery_charge)),
+        )
+        if ceiling > 0.0:
+            measured = self._measured_battery_power() if settled else None
+            house_load = (
+                sensor_filtered - measured
+                if measured is not None
+                else sensor_filtered
+            )
+            if last_dispatch is None and last_command is None:
+                # On first ownership, telemetry may still describe the old
+                # command. Assume that load and the prior order are additive.
+                house_load += max(0.0, -float(getattr(self, "previous_power", 0.0)))
+            requested = min(requested, max(0.0, ceiling - house_load))
+
+        selected = self._power_distribution._select_batteries_for_operation(
+            requested, available_batteries, is_charging=True
+        )
+        allocation = self._power_distribution._distribute_power_by_limits(
+            requested, selected, is_charging=True
+        )
+        allocated = sum(allocation.values())
+        allocated_batteries = {
+            coordinator for coordinator, power in allocation.items() if power > 0
+        }
+        for coordinator, power in allocation.items():
+            if power > 0:
+                await self._set_battery_power(coordinator, power, 0)
+        for coordinator in self.coordinators:
+            if coordinator not in allocated_batteries:
+                await self._set_battery_power(coordinator, 0, 0)
+
+        self.previous_power = -allocated
+        self.previous_sensor = sensor_filtered
+        self._grid_charging_initialized = True
+        self.first_execution = False
+        if (
+            last_dispatch is None
+            or last_command is None
+            or abs(allocated - float(last_command)) > 1.0
+        ):
+            self._predictive_energy_dispatch_w = allocated
+            self._predictive_energy_dispatch_monotonic = now
+
     def _predictive_min_charge_power(
         self, available_batteries: list, max_battery_charge: float
     ) -> float:
@@ -7247,8 +7432,10 @@ class ChargeDischargeController:
         # evaluated.  This prevents a battery that already reached its
         # opportunistic target from receiving even the first control-cycle
         # command while another battery still needs charge.
+        paced_charge_w = ChargeDischargeController._predictive_energy_paced_charge_w(self)
         if (
-            not self._grid_charging_initialized
+            paced_charge_w is not None
+            or not self._grid_charging_initialized
             or self._predictive_charge_target_soc is None
         ):
             self._predictive_charge_target_soc = self._compute_predictive_target_soc()
@@ -7279,6 +7466,13 @@ class ChargeDischargeController:
                 )
                 self._grid_charging_initialized = False
                 return
+            if paced_charge_w is not None:
+                for coordinator in self.coordinators:
+                    if not ChargeDischargeController._is_battery_manual_owned(coordinator):
+                        await self._set_battery_power(coordinator, 0, 0)
+                self.previous_power = 0.0
+                self._predictive_energy_dispatch_w = 0.0
+                self._predictive_energy_dispatch_monotonic = time.monotonic()
             _LOGGER.info(
                 "Predictive charging complete: all batteries reached their active SOC target"
             )
@@ -7286,7 +7480,7 @@ class ChargeDischargeController:
             self._grid_charging_initialized = False
             self.first_execution = True
             return
-        
+
         # Calculate max available charging power from batteries
         max_battery_charge = self._effective_system_capacity(
             available_batteries,
@@ -7296,17 +7490,30 @@ class ChargeDischargeController:
             available_batteries,
             max_battery_charge,
         )
-        
+
+        if paced_charge_w is not None:
+            await ChargeDischargeController._handle_predictive_energy_paced_charge(
+                self,
+                sensor_filtered=sensor_filtered,
+                has_new_control_sample=has_new_control_sample,
+                has_fresh_publication=has_fresh_publication,
+                sensor_within_stale_tolerance=sensor_within_stale_tolerance,
+                available_batteries=available_batteries,
+                max_battery_charge=max_battery_charge,
+                requested_charge_w=paced_charge_w,
+            )
+            return
+
         # Capacity protection supplies the predictive regulation target. A normal
         # target overshoot is handled by the incremental PD; only a confirmed
         # hard overload below enters the demand-protection state machine.
         # ERROR: target - sensor_actual (INVERTED for predictive mode)
         # Positive error = importing LESS than target → increase charging
         # Negative error = importing MORE than target → reduce charging
-        
+
         target_power = self._predictive_charge_ceiling()
         error = target_power - sensor_filtered  # INVERTED: target - sensor
-        
+
         # PD Control with modified target
         if not self._grid_charging_initialized:
             # Initialize for grid charging mode (first time entering). A

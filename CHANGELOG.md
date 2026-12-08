@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0b4+aecc.10] - 2026-12-08
+
+This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.
+
+### Fixed
+
+- **Transient AECC charge-power dips no longer count as non-delivery**: after confirmed charging, low samples are ignored only within the driver's 45-second readback window. Sustained near-zero delivery still follows the existing non-responsive exclusion path.
+
 ## [2.0.0b4+aecc.9] - 2026-12-07
 
 This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.

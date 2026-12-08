@@ -993,6 +993,9 @@ class ChargeDischargeController:
         self._last_commanded_net_sign: dict[MarstekVenusDataUpdateCoordinator, int] = {}
         self._charge_engage_started: dict[MarstekVenusDataUpdateCoordinator, datetime] = {}
         self._discharge_engage_started: dict[MarstekVenusDataUpdateCoordinator, datetime] = {}
+        # AECC delivered-power samples can briefly dip between updates; retain
+        # the last confirmed charge delivery only for its declared readback window.
+        self._recent_charge_delivery: dict[MarstekVenusDataUpdateCoordinator, datetime] = {}
         # Top-of-charge taper grace: the time a battery was first seen charging
         # at SOC >= HIGH_SOC_CHARGE_TAPER_FLOOR, or with its top cell in the
         # taper zone, without clearing the 10%-of-commanded delivery bar. See
@@ -2973,6 +2976,7 @@ class ChargeDischargeController:
             "_last_commanded_net_sign",
             "_charge_engage_started",
             "_discharge_engage_started",
+            "_recent_charge_delivery",
             "_high_soc_taper_started",
             "_idle_commanded_started",
             "_idle_runaway_handled",
@@ -8374,12 +8378,27 @@ class ChargeDischargeController:
         delivered_power = _delivered_toward(
             coordinator.data or {}, actual_power, is_charge=is_charge
         )
+        is_aecc_charge = is_charge and coordinator.brand == "aecc"
         if delivered_power >= 0.10 * commanded_power:
+            if is_aecc_charge:
+                self._recent_charge_delivery[coordinator] = dt_util.utcnow()
             self._high_soc_taper_started.pop(coordinator, None)
             self._non_responsive.clear(coordinator)
             coordinator._low_soc_refusal_started = None
             coordinator._low_soc_standby_wake_done = False
             return
+        if is_aecc_charge:
+            readback_window_s = coordinator.capabilities.readback_latency_s
+            last_delivery = self._recent_charge_delivery.get(coordinator)
+            if readback_window_s and last_delivery is not None:
+                delivery_age_s = (dt_util.utcnow() - last_delivery).total_seconds()
+                if 0 <= delivery_age_s < readback_window_s:
+                    _LOGGER.debug(
+                        "[%s] Low charge-power sample %.0fW follows confirmed "
+                        "delivery within the %.0fs AECC readback window — not a fault",
+                        coordinator.name, delivered_power, readback_window_s,
+                    )
+                    return
         engage_times = (
             self._charge_engage_started
             if is_charge

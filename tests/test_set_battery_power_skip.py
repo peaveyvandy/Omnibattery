@@ -72,6 +72,19 @@ class _DelayedReadbackCoord(FakeCoordinator):
         )
 
 
+class _AeccCoord(FakeCoordinator):
+    """AECC-like coordinator with delayed power telemetry."""
+
+    @property
+    def capabilities(self):
+        return replace(
+            super().capabilities,
+            actuator_latency_s=25.0,
+            readback_latency_s=45.0,
+            engage_grace_s=45.0,
+        )
+
+
 class _SessyCoord(FakeCoordinator):
     """Sessy-like actuator with a one-minute standby-to-running transition."""
 
@@ -111,6 +124,7 @@ def _controller():
         _last_commanded_net_sign={},
         _charge_engage_started={},
         _discharge_engage_started={},
+        _recent_charge_delivery={},
         _high_soc_taper_started={},
         _idle_commanded_started={},
         _non_responsive=SimpleNamespace(
@@ -126,6 +140,69 @@ def _controller():
     # the stub so the readback and poll-time paths exercise the real logic.
     ctrl._check_non_delivery = ChargeDischargeController._check_non_delivery.__get__(ctrl)
     return ctrl
+
+
+async def test_aecc_transient_low_after_recent_charge_delivery_is_not_a_failure(
+    monkeypatch,
+):
+    coord = _AeccCoord(
+        name="AECC1",
+        brand="aecc",
+        data={"battery_power": 0, "battery_soc": 74, "inverter_state": 1},
+    )
+    ctrl = _controller()
+    ctrl._non_responsive = NonResponsiveTracker(fail_threshold=3)
+    now = dt_util.utcnow()
+    ctrl._charge_engage_started[coord] = now - timedelta(seconds=46)
+    monkeypatch.setattr(dt_util, "utcnow", lambda: now)
+
+    await ctrl._check_non_delivery(
+        coord, 2200, 60, attempt=0, direction="charge",
+    )
+    assert ctrl._non_responsive.batteries[coord]["fail_count"] == 1
+
+    now += timedelta(seconds=1)
+    await ctrl._check_non_delivery(
+        coord, 2200, 2200, attempt=0, direction="charge",
+    )
+    assert ctrl._non_responsive.batteries[coord]["fail_count"] == 0
+
+    now += timedelta(seconds=1)
+    await ctrl._check_non_delivery(
+        coord, 2200, 60, attempt=0, direction="charge",
+    )
+
+    assert ctrl._non_responsive.batteries[coord]["fail_count"] == 0
+    assert ctrl._non_responsive.is_excluded(coord) is False
+
+
+async def test_aecc_sustained_near_zero_after_readback_window_still_excludes(
+    monkeypatch,
+):
+    coord = _AeccCoord(
+        name="AECC1",
+        brand="aecc",
+        data={"battery_power": 0, "battery_soc": 74, "inverter_state": 1},
+    )
+    ctrl = _controller()
+    ctrl._non_responsive = NonResponsiveTracker(fail_threshold=3)
+    ctrl._attempt_wake = AsyncMock()
+    now = dt_util.utcnow()
+    ctrl._charge_engage_started[coord] = now - timedelta(seconds=46)
+    monkeypatch.setattr(dt_util, "utcnow", lambda: now)
+
+    await ctrl._check_non_delivery(
+        coord, 2200, 2200, attempt=0, direction="charge",
+    )
+    now += timedelta(seconds=46)
+
+    for _ in range(6):
+        await ctrl._check_non_delivery(
+            coord, 2200, 0, attempt=0, direction="charge",
+        )
+
+    assert ctrl._non_responsive.is_excluded(coord) is True
+    ctrl._attempt_wake.assert_awaited_once()
 
 
 async def test_skip_when_idle_unchanged():

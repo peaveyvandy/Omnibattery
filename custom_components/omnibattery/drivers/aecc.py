@@ -1081,8 +1081,18 @@ class AeccTcpDriver(BatteryDriver):
         self._connected = False
 
     @classmethod
-    async def probe(cls, host: str, port: int = _DEFAULT_PORT) -> bool:
-        driver = cls(host, port=port)
+    async def probe(
+        cls,
+        host: str,
+        port: int = _DEFAULT_PORT,
+        *,
+        modbus_telemetry_enabled: bool = True,
+    ) -> bool:
+        driver = cls(
+            host,
+            port=port,
+            modbus_telemetry_enabled=modbus_telemetry_enabled,
+        )
         try:
             return await driver.connect()
         finally:

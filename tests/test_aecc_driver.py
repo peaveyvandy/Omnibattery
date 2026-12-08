@@ -11,6 +11,7 @@ import pytest
 
 from custom_components.omnibattery.config_flow import MarstekVenusConfigFlow
 from custom_components.omnibattery.drivers import aecc as aecc_module
+from custom_components.omnibattery.drivers import aecc_flow as aecc_flow_module
 from custom_components.omnibattery.drivers.aecc import (
     AeccTcpDriver,
     _decode_modbus_lifetime_energy,
@@ -18,6 +19,7 @@ from custom_components.omnibattery.drivers.aecc import (
     _decode_modbus_temperatures,
     _decode_modbus_telemetry,
 )
+from custom_components.omnibattery.drivers.setup import FlowKind, SetupContext
 
 
 class _FakeWriter:
@@ -324,6 +326,20 @@ async def test_unsupported_modbus_keeps_json_polling_and_control_working(monkeyp
     )
     assert tracker["max_active"] == 1
     await driver.close()
+
+
+@pytest.mark.asyncio
+async def test_probe_can_skip_optional_modbus(monkeypatch):
+    tracker = _install_aecc_tcp_server(monkeypatch, "valid")
+
+    assert await AeccTcpDriver.probe(
+        "battery.local", modbus_telemetry_enabled=False
+    )
+    assert tracker["modbus_requests"] == []
+    assert [
+        payload.get("Get") or payload.get("Set")
+        for payload in tracker["json_commands"]
+    ] == ["EnergyParameter"]
 
 
 @pytest.mark.asyncio
@@ -1028,7 +1044,9 @@ async def test_config_flow_probes_and_saves_aecc_endpoint(monkeypatch):
     })
 
     assert result == {"type": "form"}
-    probe.assert_awaited_once_with("192.0.2.10", 8080)
+    probe.assert_awaited_once_with(
+        "192.0.2.10", 8080, modbus_telemetry_enabled=False
+    )
     assert flow._current_battery_data["brand"] == "aecc"
     assert flow._current_battery_data["max_charge_power"] == 800
     assert flow._current_battery_data["max_discharge_power"] == 800
@@ -1039,3 +1057,77 @@ async def test_config_flow_probes_and_saves_aecc_endpoint(monkeypatch):
     )
     assert configured_driver._modbus_telemetry_enabled is False
     flow.async_step_battery_limits.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_options_skip_probe_for_unchanged_aecc_endpoint(monkeypatch):
+    current = {
+        "name": "Garage",
+        "host": "192.0.2.10",
+        "port": 8080,
+        "manufacturer": "Sunpura",
+        "model": "S2400",
+        "aecc_modbus_telemetry_enabled": True,
+    }
+    user_input = {
+        **current,
+        "aecc_modbus_telemetry_enabled": False,
+    }
+    flow = SimpleNamespace(battery_index=0)
+    context = SetupContext(
+        kind=FlowKind.OPTIONS,
+        battery=current,
+        entry=None,
+        coordinator=None,
+    )
+    probe = AsyncMock(return_value=False)
+    monkeypatch.setattr(aecc_flow_module, "_probe", probe)
+
+    result = await aecc_flow_module._connection(flow, user_input, context)
+
+    assert result["aecc_modbus_telemetry_enabled"] is False
+    probe.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("host", "port"),
+    [
+        ("192.0.2.11", 8080),
+        ("192.0.2.10", 8081),
+    ],
+)
+async def test_options_probe_changed_aecc_endpoint(
+    monkeypatch, host, port
+):
+    current = {
+        "name": "Garage",
+        "host": "192.0.2.10",
+        "port": 8080,
+        "manufacturer": "Sunpura",
+        "model": "S2400",
+        "aecc_modbus_telemetry_enabled": True,
+    }
+    user_input = {
+        **current,
+        "host": host,
+        "port": port,
+        "aecc_modbus_telemetry_enabled": False,
+    }
+    flow = SimpleNamespace(battery_index=0)
+    context = SetupContext(
+        kind=FlowKind.OPTIONS,
+        battery=current,
+        entry=None,
+        coordinator=None,
+    )
+    probe = AsyncMock(return_value=True)
+    monkeypatch.setattr(aecc_flow_module, "_probe", probe)
+
+    result = await aecc_flow_module._connection(flow, user_input, context)
+
+    assert result["host"] == host
+    assert result["port"] == port
+    probe.assert_awaited_once_with(
+        host, port, modbus_telemetry_enabled=False
+    )

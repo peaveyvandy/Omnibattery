@@ -32,11 +32,15 @@ MAX_POWER_W = 2400
 DEFAULT_POWER_W = 800
 
 
-async def _probe(host: str, port: int) -> bool:
+async def _probe(
+    host: str, port: int, *, modbus_telemetry_enabled: bool = True
+) -> bool:
     from .aecc import AeccTcpDriver
 
     _LOGGER.info("Probing AECC device at %s:%s", host, port)
-    return await AeccTcpDriver.probe(host, port)
+    return await AeccTcpDriver.probe(
+        host, port, modbus_telemetry_enabled=modbus_telemetry_enabled
+    )
 
 
 def _battery_config(user_input: dict[str, Any], current: dict) -> dict[str, Any]:
@@ -84,7 +88,16 @@ async def _connection(
     errors = {}
     if user_input is not None:
         config = _battery_config(user_input, current)
-        if await _probe(config[CONF_HOST], config[CONF_PORT]):
+        unchanged_options_endpoint = (
+            ctx.kind is FlowKind.OPTIONS
+            and str(current.get(CONF_HOST) or "").strip() == config[CONF_HOST]
+            and int(current.get(CONF_PORT) or PORT_DEFAULT) == config[CONF_PORT]
+        )
+        if unchanged_options_endpoint or await _probe(
+            config[CONF_HOST],
+            config[CONF_PORT],
+            modbus_telemetry_enabled=config[CONF_AECC_MODBUS_TELEMETRY_ENABLED],
+        ):
             return config
         errors["base"] = "cannot_connect"
 
@@ -106,7 +119,11 @@ async def _reconfigure(
     errors = {}
     if user_input is not None:
         config = _battery_config(user_input, current)
-        if await _probe(config[CONF_HOST], config[CONF_PORT]):
+        if await _probe(
+            config[CONF_HOST],
+            config[CONF_PORT],
+            modbus_telemetry_enabled=config[CONF_AECC_MODBUS_TELEMETRY_ENABLED],
+        ):
             old_host = current.get(CONF_HOST)
             old_port = current.get(CONF_PORT)
             if old_host and old_port and (
@@ -134,7 +151,13 @@ async def _reconfigure(
 
 class _AeccSetup(DriverSetup):
     async def reprobe(self, hass: Any, battery_config: dict, host: str) -> bool:
-        return await _probe(host, battery_config.get(CONF_PORT) or PORT_DEFAULT)
+        return await _probe(
+            host,
+            battery_config.get(CONF_PORT) or PORT_DEFAULT,
+            modbus_telemetry_enabled=battery_config.get(
+                CONF_AECC_MODBUS_TELEMETRY_ENABLED, True
+            ),
+        )
 
     def power_ceilings(self, battery_data: dict) -> tuple[int, int]:
         return MAX_POWER_W, MAX_POWER_W

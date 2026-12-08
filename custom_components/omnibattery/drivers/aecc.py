@@ -18,6 +18,7 @@ from typing import Any, Optional
 
 from homeassistant.util import dt as dt_util
 
+from ..const import CONF_AECC_MODBUS_TELEMETRY_ENABLED
 from .base import (
     BATTERY_POWER_ESTIMATED_KEY,
     DELIVERED_AC_POWER_KEY,
@@ -331,6 +332,9 @@ class AeccTcpDriver(BatteryDriver):
             model=battery_config.get("model", cls.DEFAULT_MODEL),
             max_charge_power_w=context.max_charge_power_w,
             max_discharge_power_w=context.max_discharge_power_w,
+            modbus_telemetry_enabled=battery_config.get(
+                CONF_AECC_MODBUS_TELEMETRY_ENABLED, True
+            ),
         )
 
     def __init__(
@@ -342,6 +346,7 @@ class AeccTcpDriver(BatteryDriver):
         model: str = "S2400",
         max_charge_power_w: int = _DEFAULT_POWER_LIMIT_W,
         max_discharge_power_w: int = _DEFAULT_POWER_LIMIT_W,
+        modbus_telemetry_enabled: bool = True,
     ) -> None:
         self.host = host
         self.port = int(port)
@@ -349,6 +354,7 @@ class AeccTcpDriver(BatteryDriver):
         self._model = model.strip() or "S2400"
         self._max_charge_power_w = max(0, min(int(max_charge_power_w), _MAX_POWER_W))
         self._max_discharge_power_w = max(0, min(int(max_discharge_power_w), _MAX_POWER_W))
+        self._modbus_telemetry_enabled = bool(modbus_telemetry_enabled)
         self._capabilities = DriverCapabilities(
             hardware_soc_cutoff=False,
             has_force_mode=False,
@@ -410,7 +416,7 @@ class AeccTcpDriver(BatteryDriver):
 
     @property
     def read_groups(self) -> list[ReadGroup]:
-        if self._modbus_supported:
+        if self._modbus_telemetry_enabled and self._modbus_supported:
             return self._read_groups + [ReadGroup("low", tuple(_MODBUS_KEYS))]
         return self._read_groups
 
@@ -453,7 +459,11 @@ class AeccTcpDriver(BatteryDriver):
             and (result.get("Storage_list") or result.get("SSumInfoList"))
         )
         self._connected = json_connected
-        if json_connected and not self._modbus_probe_done:
+        if (
+            json_connected
+            and self._modbus_telemetry_enabled
+            and not self._modbus_probe_done
+        ):
             self._modbus_probe_done = True
             telemetry = await self._read_modbus_telemetry()
             self._modbus_supported = telemetry is not None
@@ -712,7 +722,11 @@ class AeccTcpDriver(BatteryDriver):
                 if net_power is not None:
                     snapshot["power_setpoint"] = net_power
 
-        if requested & _MODBUS_KEYS and self._modbus_supported:
+        if (
+            self._modbus_telemetry_enabled
+            and requested & _MODBUS_KEYS
+            and self._modbus_supported
+        ):
             if requested & _MODBUS_CORE_KEYS:
                 telemetry = self._modbus_cache
                 self._modbus_cache = None

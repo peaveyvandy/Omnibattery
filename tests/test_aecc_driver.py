@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import struct
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -259,6 +260,30 @@ async def test_modbus_switch_closes_json_before_open_and_never_uses_write_functi
 
 
 @pytest.mark.asyncio
+async def test_disabled_optional_modbus_keeps_json_telemetry_and_control(monkeypatch):
+    tracker = _install_aecc_tcp_server(monkeypatch, "valid")
+    driver = AeccTcpDriver("battery.local", modbus_telemetry_enabled=False)
+
+    assert await driver.connect() is True
+    assert driver._modbus_supported is None
+    assert all(group.scan_interval != "low" for group in driver.read_groups)
+    assert await driver.read_telemetry(["modbus_device_status"]) == {}
+    assert await driver.read_telemetry(["battery_soc"]) == {"battery_soc": 42}
+    result = await driver.apply_setpoint(500, read_back=False)
+
+    assert result.ok is True
+    assert tracker["modbus_requests"] == []
+    assert [
+        payload.get("Get") or payload.get("Set")
+        for payload in tracker["json_commands"]
+    ] == ["EnergyParameter", "EnergyParameter", "Energycontrolparameters"]
+    assert any(
+        payload.get("Set") == "Energycontrolparameters"
+        for payload in tracker["json_commands"]
+    )
+    await driver.close()
+
+
 async def test_unsupported_modbus_keeps_json_polling_and_control_working(monkeypatch):
     tracker = _install_aecc_tcp_server(monkeypatch, "exception")
     driver = AeccTcpDriver("battery.local")
@@ -986,12 +1011,20 @@ async def test_config_flow_probes_and_saves_aecc_endpoint(monkeypatch):
     probe = AsyncMock(return_value=True)
     monkeypatch.setattr(AeccTcpDriver, "probe", probe)
 
+    form = await flow.async_step_battery_connection_aecc()
+    field_defaults = {
+        marker.schema: marker.default()
+        for marker in form["data_schema"].schema
+    }
+    assert field_defaults["aecc_modbus_telemetry_enabled"] is True
+
     result = await flow.async_step_battery_connection_aecc({
         "name": "Garage",
         "host": "192.0.2.10",
         "port": 8080,
         "manufacturer": "Sunpura",
         "model": "S2400",
+        "aecc_modbus_telemetry_enabled": False,
     })
 
     assert result == {"type": "form"}
@@ -999,4 +1032,10 @@ async def test_config_flow_probes_and_saves_aecc_endpoint(monkeypatch):
     assert flow._current_battery_data["brand"] == "aecc"
     assert flow._current_battery_data["max_charge_power"] == 800
     assert flow._current_battery_data["max_discharge_power"] == 800
+    assert flow._current_battery_data["aecc_modbus_telemetry_enabled"] is False
+    configured_driver = AeccTcpDriver.from_config(
+        flow._current_battery_data,
+        SimpleNamespace(max_charge_power_w=800, max_discharge_power_w=800),
+    )
+    assert configured_driver._modbus_telemetry_enabled is False
     flow.async_step_battery_limits.assert_awaited_once()

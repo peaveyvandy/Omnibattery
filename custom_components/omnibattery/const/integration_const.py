@@ -25,6 +25,7 @@ SCAN_INTERVAL = {
 # Battery version support
 CONF_BATTERY_VERSION = "battery_version"
 CONF_DC_PV_CONNECTED = "dc_pv_connected"
+CONF_AECC_MODBUS_TELEMETRY_ENABLED = "aecc_modbus_telemetry_enabled"
 SUPPORTED_VERSIONS = ["v2", "v3", "vA", "vD"]
 
 # Modbus slave/unit id. Default 1 (Marstek factory default for a direct

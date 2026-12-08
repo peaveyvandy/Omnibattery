@@ -8,13 +8,18 @@ import voluptuous as vol
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
 )
 
 from .setup import DriverSetup, FlowKind, ReplacesBattery, SetupContext
-from ..const import CONF_DC_PV_CONNECTED, CONF_FULL_CHARGE_VOLTAGE_TAPER_ENABLED
+from ..const import (
+    CONF_AECC_MODBUS_TELEMETRY_ENABLED,
+    CONF_DC_PV_CONNECTED,
+    CONF_FULL_CHARGE_VOLTAGE_TAPER_ENABLED,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -42,6 +47,10 @@ def _battery_config(user_input: dict[str, Any], current: dict) -> dict[str, Any]
         "brand": BRAND,
         "manufacturer": user_input.get("manufacturer", "Sunpura").strip() or "AECC",
         "model": user_input.get("model", "S2400").strip() or "S2400",
+        CONF_AECC_MODBUS_TELEMETRY_ENABLED: user_input.get(
+            CONF_AECC_MODBUS_TELEMETRY_ENABLED,
+            current.get(CONF_AECC_MODBUS_TELEMETRY_ENABLED, True),
+        ),
         "max_charge_power": current.get("max_charge_power", DEFAULT_POWER_W),
         "max_discharge_power": current.get("max_discharge_power", DEFAULT_POWER_W),
     }
@@ -59,6 +68,10 @@ def _connection_schema(
         ),
         vol.Required("manufacturer", default=current.get("manufacturer", "Sunpura")): str,
         vol.Required("model", default=current.get("model", "S2400")): str,
+        vol.Required(
+            CONF_AECC_MODBUS_TELEMETRY_ENABLED,
+            default=current.get(CONF_AECC_MODBUS_TELEMETRY_ENABLED, True),
+        ): BooleanSelector(),
     }
     return vol.Schema(fields)
 

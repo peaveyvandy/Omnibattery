@@ -955,14 +955,16 @@
           "host": "IP Address",
           "port": "TCP Port",
           "manufacturer": "Manufacturer",
-          "model": "Model"
+          "model": "Model",
+          "aecc_modbus_telemetry_enabled": "Enable optional Modbus telemetry polling"
         },
         "data_description": {
           "name": "Descriptive name to identify this battery",
           "host": "IP address of the battery on your local network",
           "port": "Local AECC TCP port (default 8080)",
           "manufacturer": "Device brand, for example Sunpura",
-          "model": "Device model, for example S2400"
+          "model": "Device model, for example S2400",
+          "aecc_modbus_telemetry_enabled": "Turn off only the optional Modbus diagnostic sensors. JSON telemetry and setpoint controls continue to use the normal TCP protocol."
         }
       },
       "reconfigure_battery_aecc": {
@@ -973,14 +975,16 @@
           "host": "IP Address",
           "port": "TCP Port",
           "manufacturer": "Manufacturer",
-          "model": "Model"
+          "model": "Model",
+          "aecc_modbus_telemetry_enabled": "Enable optional Modbus telemetry polling"
         },
         "data_description": {
           "name": "Descriptive name to identify this battery",
           "host": "IP address of the battery on your local network",
           "port": "Local AECC TCP port (default 8080)",
           "manufacturer": "Device brand, for example Sunpura",
-          "model": "Device model, for example S2400"
+          "model": "Device model, for example S2400",
+          "aecc_modbus_telemetry_enabled": "Turn off only the optional Modbus diagnostic sensors. JSON telemetry and setpoint controls continue to use the normal TCP protocol."
         }
       }
     },
@@ -1733,14 +1737,16 @@
           "host": "IP Address",
           "port": "TCP Port",
           "manufacturer": "Manufacturer",
-          "model": "Model"
+          "model": "Model",
+          "aecc_modbus_telemetry_enabled": "Enable optional Modbus telemetry polling"
         },
         "data_description": {
           "name": "Descriptive name to identify this battery",
           "host": "IP address of the battery on your local network",
           "port": "Local AECC TCP port (default 8080)",
           "manufacturer": "Device brand, for example Sunpura",
-          "model": "Device model, for example S2400"
+          "model": "Device model, for example S2400",
+          "aecc_modbus_telemetry_enabled": "Turn off only the optional Modbus diagnostic sensors. JSON telemetry and setpoint controls continue to use the normal TCP protocol."
         }
       }
     },

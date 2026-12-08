@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.0b4+aecc.13] - 2026-12-08
+
+This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.
+
+### Added
+
+- **Per-battery AECC Modbus polling toggle**: optional read-only Modbus telemetry can be disabled while JSON telemetry and setpoint control remain available. New AECC setups keep it enabled by default.
+
+### Fixed
+
+- **AECC options no longer probe an unchanged endpoint**: editing other connection options no longer competes with the loaded integration for the device's single TCP connection; changed hosts or ports are still probed.
+
 ## [2.0.0b4+aecc.12] - 2026-12-08
 
 This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.

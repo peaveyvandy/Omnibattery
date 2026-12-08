@@ -48,12 +48,14 @@ _POWER_DIAGNOSTIC_MAX_STORAGE_UNITS = 4
 _POWER_DIAGNOSTIC_STORAGE_FIELDS = (
     "BatteryChargingPower",
     "BatteryDischargingPower",
+    "AcChargingPower",
 )
 _POWER_DIAGNOSTIC_SUMMARY_FIELDS = (
     "TotalBatteryOutputPower",
     "TotalPVPower",
     "TotalGridOutputPower",
     "TotalBackUpPower",
+    "TotalACChargePower",
 )
 _POWER_DIAGNOSTIC_LOGGER = logging.getLogger(f"{__name__}.power_diagnostics")
 _SCHEMA_DIAGNOSTIC_LOG_INTERVAL_S = 60.0

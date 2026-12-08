@@ -529,17 +529,25 @@ async def test_power_diagnostic_logging_is_opt_in_allowlisted_and_bounded(
 ):
     driver = AeccTcpDriver("battery.local")
     driver._request = AsyncMock(return_value={
-        "Storage_list": [{
-            "BatteryChargingPower": 1250,
-            "BatteryDischargingPower": 17,
-            "SerialNumber": "must-not-be-logged",
-            "Password": "must-not-be-logged",
-        }],
+        "Storage_list": [
+            {
+                "BatteryChargingPower": 1250,
+                "BatteryDischargingPower": 17,
+                "AcChargingPower": 678.9,
+                "SerialNumber": "must-not-be-logged",
+                "Password": "must-not-be-logged",
+            },
+            {"AcChargingPower": 2},
+            {"AcChargingPower": 3},
+            {"AcChargingPower": 4},
+            {"AcChargingPower": 5},
+        ],
         "SSumInfoList": {
             "TotalBatteryOutputPower": 25,
             "TotalPVPower": 5,
             "TotalGridOutputPower": -25,
             "TotalBackUpPower": 1,
+            "TotalACChargePower": 789.1,
             "DeviceId": "must-not-be-logged",
         },
     })
@@ -566,10 +574,16 @@ async def test_power_diagnostic_logging_is_opt_in_allowlisted_and_bounded(
     first_sample = samples[0].getMessage()
     assert "BatteryChargingPower': 1250.0" in first_sample
     assert "BatteryDischargingPower': 17.0" in first_sample
+    assert "AcChargingPower': 678.9" in first_sample
+    assert "AcChargingPower': 2.0" in first_sample
+    assert "AcChargingPower': 3.0" in first_sample
+    assert "AcChargingPower': 4.0" in first_sample
+    assert "AcChargingPower': 5.0" not in first_sample
     assert "TotalBatteryOutputPower': 25.0" in first_sample
     assert "TotalPVPower': 5.0" in first_sample
     assert "TotalGridOutputPower': -25.0" in first_sample
     assert "TotalBackUpPower': 1.0" in first_sample
+    assert "TotalACChargePower': 789.1" in first_sample
     assert "battery_power': 100.0" in first_sample
     assert "solar_power': 5.0" in first_sample
     assert "ac_delivered_power': 20.0" in first_sample

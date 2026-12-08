@@ -8,6 +8,7 @@ storage sits idle. Every number here was measured on that installation.
 """
 from __future__ import annotations
 
+from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -70,7 +71,7 @@ def _controller(
     target=0.0,
     deadband=0,
 ):
-    return SimpleNamespace(
+    controller = SimpleNamespace(
         coordinators=batteries,
         primary_battery=primary,
         primary_feedforward_enabled=enabled,
@@ -82,6 +83,19 @@ def _controller(
         hass=SimpleNamespace(states=SimpleNamespace(get=lambda _eid: None)),
         _battery_power_limit=lambda coordinator, is_charging: limit,
     )
+    _stamp_samples(controller)
+    return controller
+
+
+def _stamp_samples(controller, sample_time=None):
+    sample_time = sample_time or residual_load.dt_util.utcnow()
+    controller._last_sensor_report_time = sample_time
+    for coordinator in controller.coordinators:
+        coordinator._last_key_sample_times = {
+            key: sample_time
+            for key in ("ac_delivered_power", "ac_power", "battery_power")
+            if coordinator.data.get(key) is not None
+        }
 
 
 # ----------------------------------------------------------------------
@@ -401,8 +415,50 @@ def test_noise_around_the_demand_does_not_clamp_every_cycle():
     # Uncovered 787, commanded 800: inside the deadband, so left as it is.
     assert apply_guards(controller, -800.0, -13.0) == -800.0
     controller.coordinators = [_battery("Marstek", ac_power=900)]
+    _stamp_samples(controller)
     controller._surplus_guard_latched = False
     assert apply_guards(controller, -900.0, -113.0) == -787.0
+
+
+def test_discharge_ceiling_is_skipped_when_residual_samples_are_skewed():
+    controller = _at_2139()
+    grid_time = residual_load.dt_util.utcnow()
+    controller._last_sensor_report_time = grid_time
+    controller.coordinators[0]._last_key_sample_times["ac_power"] = (
+        grid_time - timedelta(seconds=11)
+    )
+
+    assert apply_guards(controller, -912.0, 86.0, grid_time) == -912.0
+
+
+def test_discharge_ceiling_handles_supported_ten_second_sample_cadence():
+    controller = _at_2139()
+    grid_time = residual_load.dt_util.utcnow()
+    controller._last_sensor_report_time = grid_time
+    controller.coordinators[0]._last_key_sample_times["ac_power"] = (
+        grid_time - timedelta(seconds=10)
+    )
+
+    assert apply_guards(controller, -912.0, 86.0, grid_time) == -787.0
+
+
+def test_discharge_ceiling_is_skipped_when_push_sample_time_is_unknown():
+    controller = _at_2139()
+    controller.coordinators[0].capabilities.push_telemetry = True
+    controller.coordinators[0]._last_key_sample_times.pop("ac_power")
+
+    assert apply_guards(controller, -912.0, 86.0) == -912.0
+
+
+def test_discharge_ceiling_is_skipped_when_battery_sample_is_stale():
+    controller = _at_2139()
+    grid_time = residual_load.dt_util.utcnow()
+    controller._last_sensor_report_time = grid_time
+    controller.coordinators[0]._last_key_sample_times["ac_power"] = (
+        grid_time - timedelta(seconds=residual_load.MAX_SENSOR_STALE_S + 1)
+    )
+
+    assert apply_guards(controller, -912.0, 86.0, grid_time) == -912.0
 
 
 # ----------------------------------------------------------------------

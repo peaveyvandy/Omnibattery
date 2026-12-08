@@ -807,7 +807,7 @@ def _run_cycles(monkeypatch, grid_w, observed_w, cycles=6):
     async def _record(coordinator, charge, discharge, **_kwargs):
         commands.append((charge, discharge))
 
-    def _guards(_controller, power, grid):
+    def _guards(_controller, power, grid, _grid_sample_time=None):
         guard_grids.append(grid)
         return power
 

@@ -63,8 +63,12 @@ def test_when_the_surplus_ends_the_charge_stops_without_becoming_a_discharge(
     Without the mixed-fleet guards, which go blind as soon as one battery of the
     fleet cannot be read: the feedback itself must not cross.
     """
-    monkeypatch.setattr(integration, "apply_guards", lambda _c, power, _grid: power)
-    monkeypatch.setattr(integration, "guards_pending", lambda _c, _grid: False)
+    monkeypatch.setattr(
+        integration, "apply_guards", lambda _c, power, _grid, _time=None: power
+    )
+    monkeypatch.setattr(
+        integration, "guards_pending", lambda _c, _grid, _time=None: False
+    )
     house = House(solar=2000, nom=800.0)
     house.run(60)
     house.controller.kd = kd
@@ -83,8 +87,12 @@ def test_a_smaller_surplus_is_not_overshot_into_a_discharge(no_pd, monkeypatch):
     The derivative (or, in No-PD, a battery still ramping up) must not carry the
     command past zero, where the only load is NOM's own charge.
     """
-    monkeypatch.setattr(integration, "apply_guards", lambda _c, power, _grid: power)
-    monkeypatch.setattr(integration, "guards_pending", lambda _c, _grid: False)
+    monkeypatch.setattr(
+        integration, "apply_guards", lambda _c, power, _grid, _time=None: power
+    )
+    monkeypatch.setattr(
+        integration, "guards_pending", lambda _c, _grid, _time=None: False
+    )
     house = House(solar=2000, nom=800.0).run(60)
     house.controller.kd = 3.0
     house.controller.no_pd_mode_enabled = no_pd

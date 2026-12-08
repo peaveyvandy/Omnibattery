@@ -700,6 +700,7 @@ class EsphomeEntityDriver(BatteryDriver):
 
         wanted = keys if keys is not None else list(self._entities)
         snapshot: TelemetrySnapshot = {}
+        sample_times = {}
         for key in wanted:
             entity_id = self._entities.get(key)
             if entity_id is None:
@@ -710,7 +711,12 @@ class EsphomeEntityDriver(BatteryDriver):
             value = self._decode(key, state.state)
             if value is not None:
                 snapshot[key] = value
-        return snapshot
+                if key in {"ac_power", "battery_power"}:
+                    sample_times[key] = (
+                        getattr(state, "last_reported", None)
+                        or getattr(state, "last_updated", None)
+                    )
+        return TelemetrySnapshot(snapshot, sample_times=sample_times)
 
     @staticmethod
     def _decode(key: str, raw: str):

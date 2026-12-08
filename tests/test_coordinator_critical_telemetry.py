@@ -18,6 +18,7 @@ def _coordinator(
     critical_succeeds: bool,
     other_succeeds: bool = True,
     reconnect_threshold: int = 99,
+    push_telemetry: bool = False,
 ):
     critical_group = ReadGroup("high", ("battery_soc",))
     other_group = ReadGroup("high", ("temperature",))
@@ -62,12 +63,26 @@ def _coordinator(
         data={},
         async_reconnect_fresh=AsyncMock(return_value=True),
         capabilities=SimpleNamespace(
-            has_energy_counters=True, has_daily_energy_counters=True
+            has_energy_counters=True,
+            has_daily_energy_counters=True,
+            push_telemetry=push_telemetry,
         ),
         battery_capacity_kwh=0,
         _alarm_notifier=SimpleNamespace(check=AsyncMock()),
     )
     return coordinator, critical_group
+
+
+async def test_push_snapshot_without_sample_times_remains_untimestamped():
+    coordinator, _ = _coordinator(
+        critical_succeeds=True,
+        push_telemetry=True,
+    )
+
+    await MarstekVenusDataUpdateCoordinator._async_update_data(coordinator)
+
+    assert coordinator.data["battery_soc"] == 80
+    assert coordinator._last_key_sample_times == {}
 
 
 async def test_successful_bms_group_does_not_hide_failed_critical_group():

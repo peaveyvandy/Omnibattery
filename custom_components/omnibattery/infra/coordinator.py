@@ -463,6 +463,7 @@ class MarstekVenusDataUpdateCoordinator(DataUpdateCoordinator):
 
         # Timestamp-based update tracking
         self._last_update_times = {}
+        self._last_key_sample_times = {}
         self._critical_group_failures = {}
         self._refresh_count = 0
         self._refresh_times: deque[float] = deque(maxlen=256)
@@ -941,6 +942,7 @@ class MarstekVenusDataUpdateCoordinator(DataUpdateCoordinator):
                 # A fresh client must refresh every telemetry group. Also start a
                 # new partial-staleness episode for the new connection.
                 getattr(self, "_last_update_times", {}).clear()
+                getattr(self, "_last_key_sample_times", {}).clear()
                 getattr(self, "_critical_group_failures", {}).clear()
                 _LOGGER.info("[%s] Fresh reconnection successful", self.name)
 
@@ -1120,6 +1122,8 @@ class MarstekVenusDataUpdateCoordinator(DataUpdateCoordinator):
 
         now = utcnow()
         updated_data = {}
+        if not hasattr(self, "_last_key_sample_times"):
+            self._last_key_sample_times = {}
         critical_groups_attempted = set()
         critical_groups_succeeded = set()
 
@@ -1280,6 +1284,7 @@ class MarstekVenusDataUpdateCoordinator(DataUpdateCoordinator):
                     # a block read where the keys cover a contiguous span) and
                     # returns raw decoded values; failed/unknown keys are omitted.
                     snapshot = await self.driver.read_telemetry(fetch_keys)
+                    response_received_at = utcnow()
                 sync_definitions = getattr(self, "_sync_driver_definitions", None)
                 if sync_definitions is not None:
                     sync_definitions("read_group")
@@ -1313,6 +1318,7 @@ class MarstekVenusDataUpdateCoordinator(DataUpdateCoordinator):
                 # scale/round NoneType.
                 if value is None:
                     updated_data[key] = None
+                    self._last_key_sample_times.pop(key, None)
                     continue
                 # Apply scaling and rounding (not applicable to char/string sensors).
                 if sensor.get("data_type") != "char":
@@ -1333,6 +1339,20 @@ class MarstekVenusDataUpdateCoordinator(DataUpdateCoordinator):
                         continue
 
                 updated_data[key] = value
+                sample_times = getattr(snapshot, "sample_times", {})
+                sample_time = None
+                if key in sample_times:
+                    sample_time = sample_times[key]
+                elif not getattr(
+                    getattr(self, "capabilities", None), "push_telemetry", False
+                ):
+                    # This is an observation time for a pull read, not a device
+                    # clock. Push drivers must supply their own sample timestamp.
+                    sample_time = response_received_at
+                if sample_time is not None:
+                    self._last_key_sample_times[key] = sample_time
+                else:
+                    self._last_key_sample_times.pop(key, None)
                 stored += 1
                 if DEBUG_POLL_SENSOR_VALUES and group.scan_interval == "high":
                     _LOGGER.debug("[%s] Updated %s: %s", self.name, key, value)

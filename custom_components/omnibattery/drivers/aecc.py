@@ -16,6 +16,8 @@ import struct
 import time
 from typing import Any, Optional
 
+from homeassistant.util import dt as dt_util
+
 from .base import (
     BATTERY_POWER_ESTIMATED_KEY,
     DELIVERED_AC_POWER_KEY,
@@ -586,11 +588,16 @@ class AeccTcpDriver(BatteryDriver):
             else set(_POWER_KEYS | _CONTROL_KEYS | _MODBUS_KEYS)
         )
         snapshot: dict[str, Any] = {}
+        sample_times = {}
         battery_power_estimated = False
 
         if requested & _POWER_KEYS:
             response = await self._request("EnergyParameter")
             if response is not None:
+                # EnergyParameter has no device-side timestamp. Record when this
+                # response was actually received rather than using the poll-cycle
+                # timestamp maintained by the coordinator.
+                response_received_at = dt_util.utcnow()
                 storage = response.get("Storage_list")
                 if isinstance(storage, list):
                     self._has_storage = bool(storage)
@@ -627,6 +634,7 @@ class AeccTcpDriver(BatteryDriver):
                         discharge = sum(discharge_values)
                 if "battery_power" in requested and (charge_values or discharge is not None):
                     snapshot["battery_power"] = sum(charge_values) - (discharge or 0.0)
+                    sample_times["battery_power"] = response_received_at
 
                 pv = _number(summary.get("TotalPVPower"))
                 if pv is not None and "solar_power" in requested:
@@ -647,6 +655,7 @@ class AeccTcpDriver(BatteryDriver):
                     ac_delivered = pv - grid_output - (backup * 10)
                     if DELIVERED_AC_POWER_KEY in requested:
                         snapshot[DELIVERED_AC_POWER_KEY] = ac_delivered
+                        sample_times[DELIVERED_AC_POWER_KEY] = response_received_at
 
                 if (
                     "battery_power" in requested
@@ -741,7 +750,7 @@ class AeccTcpDriver(BatteryDriver):
 
         if "battery_power" in snapshot:
             snapshot[BATTERY_POWER_ESTIMATED_KEY] = battery_power_estimated
-        return snapshot
+        return TelemetrySnapshot(snapshot, sample_times=sample_times)
 
     async def apply_setpoint(
         self,

@@ -503,6 +503,7 @@ class GenericHaEntityDriver(BatteryDriver):
 
         wanted = list(keys) if keys is not None else [d["key"] for d in self._definitions["all"]]
         snapshot: TelemetrySnapshot = {}
+        sample_times = {}
         for key in wanted:
             if key == "total_charging_energy":
                 value = self._read_sum(key, self._charge_energy_entities)
@@ -515,7 +516,13 @@ class GenericHaEntityDriver(BatteryDriver):
                 # signs it the other way round (Kostal) is flipped here, once.
                 value = value * self._power_sign
             snapshot[key] = value
-        return snapshot
+            if key == "battery_power":
+                state = self.hass.states.get(self._power_entity)
+                sample_times[key] = (
+                    getattr(state, "last_reported", None)
+                    or getattr(state, "last_updated", None)
+                )
+        return TelemetrySnapshot(snapshot, sample_times=sample_times)
 
     def _read_one(self, key: str, entity_id: Optional[str]) -> Optional[float]:
         return _read_state(self.hass, entity_id, key) if entity_id else None

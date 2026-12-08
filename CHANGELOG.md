@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0b4+aecc.12] - 2026-12-08
+
+This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.
+
+### Fixed
+
+- **The residual discharge ceiling uses time-aligned readings**: it now caps discharge only when the grid-meter sample and every battery AC-contribution sample are timestamped, fresh, and within 10 seconds of one another. Unknown or stale push telemetry leaves the ceiling inactive rather than trimming a command using mismatched readings.
+
 ## [2.0.0b4+aecc.11] - 2026-12-08
 
 This unofficial `peaveyvandy/Omnibattery` release is based on upstream `v2.0.0b4`. It is not an upstream Omnibattery release.

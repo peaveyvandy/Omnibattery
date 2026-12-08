@@ -436,9 +436,22 @@ async def test_read_telemetry_passes_a_live_bus():
     driver = _timed_driver({
         _ENTITIES["battery_soc"]: ("57", 3),
         _ENTITIES["battery_power"]: ("-612.0", 900),
+        _ENTITIES["ac_power"]: ("612.0", 4),
     })
-    snapshot = await driver.read_telemetry(["battery_soc", "battery_power"])
-    assert snapshot == {"battery_soc": 57, "battery_power": -612}
+    snapshot = await driver.read_telemetry(
+        ["battery_soc", "battery_power", "ac_power"]
+    )
+    assert snapshot == {
+        "battery_soc": 57,
+        "battery_power": -612,
+        "ac_power": 612,
+    }
+    assert snapshot.sample_times["battery_power"] == (
+        driver.hass.states.get(_ENTITIES["battery_power"]).last_reported
+    )
+    assert snapshot.sample_times["ac_power"] == (
+        driver.hass.states.get(_ENTITIES["ac_power"]).last_reported
+    )
 
 
 @pytest.mark.asyncio

@@ -214,6 +214,16 @@ async def test_key_filter_is_honoured():
 
 
 @pytest.mark.asyncio
+async def test_snapshot_preserves_the_source_power_sample_time():
+    reported = dt_util.utcnow() - timedelta(seconds=8)
+    driver = _driver(_hass(_table(**{POWER: _State("-403", last_reported=reported)})))
+
+    snapshot = await driver.read_telemetry(["battery_power"])
+
+    assert snapshot.sample_times["battery_power"] == reported
+
+
+@pytest.mark.asyncio
 async def test_a_stalled_source_yields_an_empty_snapshot():
     """The coordinator's failure ladder needs something to fail on."""
     stale = dt_util.utcnow() - timedelta(seconds=DEFAULT_STALE_AFTER_S + 60)

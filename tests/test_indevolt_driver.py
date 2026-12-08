@@ -107,6 +107,11 @@ async def test_sign_conventions_live_in_one_place():
     assert data["battery_power"] == pytest.approx(-800, abs=1)  # + charge / - discharge
     assert data[DELIVERED_AC_POWER_KEY] == pytest.approx(-850, abs=1)
     assert data["ac_power"] == pytest.approx(850, abs=1)  # core: + discharging
+    assert (
+        data.sample_times["battery_power"]
+        == data.sample_times[DELIVERED_AC_POWER_KEY]
+    )
+    assert data.sample_times["ac_power"] == data.sample_times[DELIVERED_AC_POWER_KEY]
     assert data["inverter_state"] == 3
     assert driver.net_power_from_data(data) == -800
     await driver.close()

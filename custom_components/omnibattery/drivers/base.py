@@ -30,6 +30,7 @@ import logging
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import TYPE_CHECKING, Any, Callable, Literal, Optional, Sequence
 
 if TYPE_CHECKING:
@@ -664,9 +665,21 @@ class SetpointResult:
 
 # Telemetry is a flat mapping of logical sensor key -> decoded value, exactly the
 # shape the coordinator already stores in ``coordinator.data`` today (e.g.
-# {"battery_soc": 47, "battery_power": -612, ...}). Kept as a plain dict so the
-# existing sensor/aggregate layers need no change.
-TelemetrySnapshot = dict
+# {"battery_soc": 47, "battery_power": -612, ...}). Drivers may attach local
+# acquisition timestamps for values whose response contains no device timestamp.
+class TelemetrySnapshot(dict[str, Any]):
+    """Decoded telemetry with optional per-key acquisition timestamps."""
+
+    sample_times: dict[str, Optional[datetime]]
+
+    def __init__(
+        self,
+        *args,
+        sample_times: Optional[dict[str, Optional[datetime]]] = None,
+        **kwargs,
+    ):
+        super().__init__(*args, **kwargs)
+        self.sample_times = sample_times or {}
 
 
 @dataclass(frozen=True)

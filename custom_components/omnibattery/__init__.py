@@ -10910,7 +10910,7 @@ class ChargeDischargeController:
                 # A quiet meter is not evidence the guards have nothing to do:
                 # it can read on target precisely because another regulator is
                 # carrying the load. See control/residual_load.guards_pending.
-                and not guards_pending(self, sensor_raw)
+                and not guards_pending(self, sensor_raw, sensor_report_time)
             ):
                 if DEBUG_CONTROL_LOOP_DETAIL:
                     _LOGGER.debug(
@@ -11029,7 +11029,9 @@ class ChargeDischargeController:
             and not blocked_active_changed
             and not self._phase_safety_pending
             and abs(sensor_actual - active_target) < self.deadband
-            and not guards_pending(self, sensor_actual + uncommanded_charge)
+            and not guards_pending(
+                self, sensor_actual + uncommanded_charge, sensor_report_time
+            )
         ):
             if DEBUG_CONTROL_LOOP_DETAIL:
                 _LOGGER.debug(
@@ -11284,7 +11286,12 @@ class ChargeDischargeController:
         # demand they serve rather than one they cancel. Applied here, before
         # every downstream blocker, so time slots, price and capacity limits keep
         # the last word over them.
-        guarded = apply_guards(self, new_power, sensor_actual + uncommanded_charge)
+        guarded = apply_guards(
+            self,
+            new_power,
+            sensor_actual + uncommanded_charge,
+            sensor_report_time,
+        )
         if guarded != new_power:
             # One line per acting cycle. The guards themselves log their reasoning
             # at debug: they are also run over the standing command by

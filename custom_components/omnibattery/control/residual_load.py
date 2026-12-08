@@ -38,6 +38,7 @@ Three things this module is careful about, each of which was a real defect:
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 
 from homeassistant.util import dt as dt_util
 
@@ -46,15 +47,21 @@ from ..const import (
     SURPLUS_GUARD_HYSTERESIS_W,
     SURPLUS_GUARD_MIN_HOLD_S,
 )
+from ..const.integration_const import MAX_SENSOR_STALE_S
 from ..drivers.base import (
+    AcSource,
     AC_PORT_FIRST,
     AC_PORT_FIRST_NO_CELL,
+    DELIVERED_AC_POWER_KEY,
     can_take_setpoint,
     has_connected_mppt_pv,
 )
 from ..energy import effective_total_discharging_energy
 
 _LOGGER = logging.getLogger(__name__)
+# Includes the 10-second Indevolt scheduler backoff; high-rate coordinator groups
+# poll every 2 seconds and the ESPHome bridge polls its battery every 3 seconds.
+_MAX_RESIDUAL_SAMPLE_SKEW_S = 10.0
 
 
 # ---------------------------------------------------------------------------
@@ -85,6 +92,49 @@ def _battery_ac_power_w(coordinator):
     order = AC_PORT_FIRST_NO_CELL if has_connected_mppt_pv(coordinator) else AC_PORT_FIRST
     contribution = coordinator.driver.ac_contribution_w(coordinator.data, order)
     return None if contribution is None else -contribution
+
+
+def _battery_ac_sample_time(coordinator):
+    """Return the acquisition time for the AC contribution used by reconstruction."""
+    data = coordinator.data or {}
+    sample_times = getattr(coordinator, "_last_key_sample_times", {})
+    order = (
+        AC_PORT_FIRST_NO_CELL
+        if has_connected_mppt_pv(coordinator)
+        else AC_PORT_FIRST
+    )
+    for source in order:
+        if source is AcSource.PORT:
+            if data.get(DELIVERED_AC_POWER_KEY) is not None:
+                return sample_times.get(DELIVERED_AC_POWER_KEY)
+        elif source is AcSource.REGISTER:
+            if coordinator.driver.ac_register_power_w(data) is not None:
+                return sample_times.get("ac_power")
+        elif data.get("battery_power") is not None:
+            return sample_times.get("battery_power")
+    return None
+
+
+def _residual_samples_are_fresh_and_aligned(controller, grid_sample_time):
+    """Whether every reading used by the residual is recent and time-aligned."""
+    if not isinstance(grid_sample_time, datetime) or grid_sample_time.tzinfo is None:
+        return False
+    now = dt_util.utcnow()
+    max_age_s = float(getattr(controller, "_max_sensor_stale_s", MAX_SENSOR_STALE_S))
+    if (now - grid_sample_time).total_seconds() > max_age_s:
+        return False
+    for coordinator in getattr(controller, "coordinators", []):
+        sample_time = _battery_ac_sample_time(coordinator)
+        if not isinstance(sample_time, datetime) or sample_time.tzinfo is None:
+            return False
+        if (now - sample_time).total_seconds() > max_age_s:
+            return False
+        if (
+            abs((grid_sample_time - sample_time).total_seconds())
+            > _MAX_RESIDUAL_SAMPLE_SKEW_S
+        ):
+            return False
+    return True
 
 
 def uncovered_load_w(controller, grid_w):
@@ -368,7 +418,7 @@ def _apply_surplus_guard(controller, new_power, grid_w):
 # ---------------------------------------------------------------------------
 # the discharge ceiling
 # ---------------------------------------------------------------------------
-def _apply_discharge_ceiling(controller, new_power, grid_w):
+def _apply_discharge_ceiling(controller, new_power, grid_w, grid_sample_time=None):
     """Cap a discharge at the demand the house has actually left uncovered.
 
     The PD loop chases the raw meter, so anything else drawing on that meter
@@ -387,6 +437,16 @@ def _apply_discharge_ceiling(controller, new_power, grid_w):
     demand = residual_demand_w(controller, grid_w)
     if demand is None or demand <= 0:
         return new_power
+    # A cap based on readings from different moments can cut a valid command;
+    # uncertain timing leaves the ceiling inactive until the next coherent pair.
+    if grid_sample_time is None:
+        grid_sample_time = getattr(controller, "_last_sensor_report_time", None)
+    if not _residual_samples_are_fresh_and_aligned(controller, grid_sample_time):
+        _LOGGER.debug(
+            "Discharge ceiling: skipped because residual samples are untimestamped, "
+            "stale, or skewed"
+        )
+        return new_power
     # A deadband of slack, so measurement noise around the demand does not clamp
     # the command on and off every cycle.
     slack = float(getattr(controller, "deadband", 0) or 0)
@@ -402,7 +462,7 @@ def _apply_discharge_ceiling(controller, new_power, grid_w):
 # ---------------------------------------------------------------------------
 # the pipeline, and the one question the deadband has to ask it
 # ---------------------------------------------------------------------------
-def apply_guards(controller, new_power, grid_w):
+def apply_guards(controller, new_power, grid_w, grid_sample_time=None):
     """Floor, then veto, then cap -- the single pipeline every caller uses.
 
     Order matters: the guard runs after the feedforward so it can veto that too,
@@ -410,10 +470,12 @@ def apply_guards(controller, new_power, grid_w):
     """
     new_power = _apply_feedforward(controller, new_power, grid_w)
     new_power = _apply_surplus_guard(controller, new_power, grid_w)
-    return _apply_discharge_ceiling(controller, new_power, grid_w)
+    return _apply_discharge_ceiling(
+        controller, new_power, grid_w, grid_sample_time
+    )
 
 
-def guards_pending(controller, grid_w) -> bool:
+def guards_pending(controller, grid_w, grid_sample_time=None) -> bool:
     """Whether the standing command needs revisiting despite a quiet meter.
 
     The deadband and stale-sample shortcuts both assume a meter on target means
@@ -425,5 +487,5 @@ def guards_pending(controller, grid_w) -> bool:
     later cannot be silently swallowed by the shortcut.
     """
     standing = float(getattr(controller, "previous_power", 0) or 0)
-    guarded = apply_guards(controller, standing, grid_w)
+    guarded = apply_guards(controller, standing, grid_w, grid_sample_time)
     return abs(guarded - standing) > GUARD_PENDING_TOLERANCE_W

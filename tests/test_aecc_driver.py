@@ -436,6 +436,11 @@ async def test_ac_delivery_fills_missing_battery_charge_power():
 
     assert snapshot["battery_power"] == 408
     assert snapshot["ac_delivered_power"] == 408
+    assert snapshot.sample_times["battery_power"] is not None
+    assert (
+        snapshot.sample_times["battery_power"]
+        == snapshot.sample_times["ac_delivered_power"]
+    )
     assert snapshot["battery_power_estimated"] is True
 
 

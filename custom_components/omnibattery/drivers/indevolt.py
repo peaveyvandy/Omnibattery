@@ -41,7 +41,10 @@ import re
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any, Optional, Protocol
+
+from homeassistant.util import dt as dt_util
 
 from .indevolt_client import (
     CONF_INDEVOLT_REQUEST_SPEED,
@@ -1142,10 +1145,37 @@ class IndevoltDriver(BatteryDriver):
         """Serve the scheduler's cache. Never causes a device request."""
         self._evaluate()
         snapshot = self._decode()
+        sample_times = {}
+        if self._scheduler is not None:
+            response_observed_at = dt_util.utcnow()
+            if "battery_power" in snapshot:
+                age = self._scheduler.age(P_BATTERY_POWER)
+                if age is not None:
+                    sample_times["battery_power"] = (
+                        response_observed_at - timedelta(seconds=age)
+                    )
+            if "ac_power" in snapshot or DELIVERED_AC_POWER_KEY in snapshot:
+                total_age = self._scheduler.age(P_AC_TOTAL)
+                bypass_age = self._scheduler.age(P_BYPASS)
+                if total_age is not None and bypass_age is not None:
+                    # The AC estimate combines both points; date it by the older.
+                    sample_time = response_observed_at - timedelta(
+                        seconds=max(total_age, bypass_age)
+                    )
+                    sample_times["ac_power"] = sample_time
+                    sample_times[DELIVERED_AC_POWER_KEY] = sample_time
+        snapshot = TelemetrySnapshot(snapshot, sample_times=sample_times)
         if keys is None:
             return snapshot
         wanted = set(keys)
-        return {k: v for k, v in snapshot.items() if k in wanted}
+        return TelemetrySnapshot(
+            {k: v for k, v in snapshot.items() if k in wanted},
+            sample_times={
+                key: value
+                for key, value in sample_times.items()
+                if key in wanted
+            },
+        )
 
     # --- control -----------------------------------------------------------------------
 

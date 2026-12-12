@@ -142,12 +142,12 @@ def _controller():
     return ctrl
 
 
-async def test_aecc_transient_low_after_recent_charge_delivery_is_not_a_failure(
+async def test_delayed_telemetry_transient_low_after_charge_delivery_is_not_a_failure(
     monkeypatch,
 ):
     coord = _AeccCoord(
         name="AECC1",
-        brand="aecc",
+        brand="generic_ha",
         data={"battery_power": 0, "battery_soc": 74, "inverter_state": 1},
     )
     ctrl = _controller()
@@ -176,12 +176,12 @@ async def test_aecc_transient_low_after_recent_charge_delivery_is_not_a_failure(
     assert ctrl._non_responsive.is_excluded(coord) is False
 
 
-async def test_aecc_sustained_near_zero_after_readback_window_still_excludes(
+async def test_delayed_telemetry_sustained_near_zero_after_readback_window_still_excludes(
     monkeypatch,
 ):
     coord = _AeccCoord(
         name="AECC1",
-        brand="aecc",
+        brand="generic_ha",
         data={"battery_power": 0, "battery_soc": 74, "inverter_state": 1},
     )
     ctrl = _controller()

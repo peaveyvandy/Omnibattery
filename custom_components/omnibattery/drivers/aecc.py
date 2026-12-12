@@ -375,6 +375,7 @@ class AeccTcpDriver(BatteryDriver):
             lifetime_counters_ac=False,
             setpoint_confirm_reliable=False,
             actuator_latency_s=_ACTUATOR_LATENCY_S,
+            predictive_slot_energy_pacing=True,
             readback_latency_s=_READBACK_LATENCY_S,
             engage_grace_s=_ENGAGE_GRACE_S,
         )

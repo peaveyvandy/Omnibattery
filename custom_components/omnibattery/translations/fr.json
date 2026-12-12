@@ -477,7 +477,7 @@
           "td20_export_price": "Ce qui vous est payé par kWh injecté (compensación de excedentes). Laissez vide si vous n'avez pas de contrat de compensation.",
           "td20_workday_entity": "Capteur binaire de l'intégration Workday, configurée pour l'Espagne sans province.",
           "export_price_sensor": "Capteur fournissant vos prix d'injection, au format du fournisseur d'export choisi.",
-          "zonneplan_export_bonus_enabled": "Ajoute le bonus solaire Zonneplan au prix d'export TTC de l'énergie solaire : le bonus est de 0,02 €/kWh sur le prix hors taxes, puis +10 %. S'applique uniquement entre le lever et le coucher du soleil, et seulement si ce prix plus 0,02 € est positif. L'export depuis la batterie n'est jamais valorisé avec le bonus."
+          "zonneplan_export_bonus_enabled": "Ajoute le bonus solaire Zonneplan aux prix d'export en journée : +10 % sur le prix de marché brut plus 0,02 €/kWh de frais. S'applique entre le lever et le coucher du soleil à toute l'injection (solaire et batterie) lorsque le prix plus 0,02 € est positif. L'injection nocturne reçoit le prix EPEX brut sans bonus."
         }
       },
       "dynamic_pricing_config": {
@@ -505,7 +505,7 @@
         "data_description": {
           "price_sensor": "Capteur contenant les prix horaires de l'électricité (ex : sensor.nordpool_kwh_fr_eur_3_10_025)",
           "export_price_sensor": "Capteur fournissant vos prix d'injection, au format du fournisseur d'export choisi.",
-          "zonneplan_export_bonus_enabled": "Ajoute le bonus solaire Zonneplan au prix d'export TTC de l'énergie solaire : le bonus est de 0,02 €/kWh sur le prix hors taxes, puis +10 %. S'applique uniquement entre le lever et le coucher du soleil, et seulement si ce prix plus 0,02 € est positif. L'export depuis la batterie n'est jamais valorisé avec le bonus."
+          "zonneplan_export_bonus_enabled": "Ajoute le bonus solaire Zonneplan aux prix d'export en journée : +10 % sur le prix de marché brut plus 0,02 €/kWh de frais. S'applique entre le lever et le coucher du soleil à toute l'injection (solaire et batterie) lorsque le prix plus 0,02 € est positif. L'injection nocturne reçoit le prix EPEX brut sans bonus."
         }
       },
       "realtime_price_config": {
@@ -633,7 +633,7 @@
           "pd_direction_hysteresis": "Seuil de puissance requis pour basculer entre charge et décharge. Empêche les changements rapides de direction. Plage : 0-200W, par défaut : 60W",
           "pd_min_charge_power": "Puissance minimale pour charger. En dessous de ce seuil, le contrôleur reste en veille au lieu de charger à faible puissance. 0 = désactivé.",
           "pd_min_discharge_power": "Puissance minimale pour décharger. En dessous de ce seuil, le contrôleur reste en veille au lieu de décharger à faible puissance. 0 = désactivé.",
-          "pd_target_grid_power": "Consigne de puissance réseau que le contrôleur régule. Positif = soutirage du réseau (la batterie charge), négatif = injection vers le réseau (la batterie décharge), 0 = bilan nul. La plage d'injection suit la puissance totale configurée de vos batteries, limitée par les limites de puissance système lorsqu'elles sont actives ; la plage de soutirage va jusqu'à votre puissance souscrite si elle est définie, car la maison consomme sur le même compteur. Défaut : 0 W.",
+          "pd_target_grid_power": "Consigne de puissance réseau que le contrôleur régule. Positif = soutirage du réseau (la batterie charge), négatif = injection vers le réseau (la batterie décharge), 0 = bilan nul. Une valeur positive charge depuis le réseau à n'importe quel prix : le Plafond de prix de charge ne la limite pas. La plage d'injection suit la puissance totale configurée de vos batteries, limitée par les limites de puissance système lorsqu'elles sont actives ; la plage de soutirage va jusqu'à votre puissance souscrite si elle est définie, car la maison consomme sur le même compteur. Défaut : 0 W.",
           "enable_system_power_limits": "Si active, les deux curseurs ci-dessous limitent la puissance combinee de charge/decharge de toutes les batteries actives.",
           "system_max_charge_power": "Limite optionnelle pour la puissance de charge combinee de toutes les batteries actives. 0 = desactive; les limites par batterie s'appliquent toujours.",
           "system_max_discharge_power": "Limite optionnelle pour la puissance de decharge combinee de toutes les batteries actives. 0 = desactive; les limites par batterie s'appliquent toujours."
@@ -750,6 +750,22 @@
         },
         "data_description": {
           "indevolt_request_speed": "Toute vitesse plus rapide que 5s est à vos risques : c'est à vous de vérifier que votre batterie, Home Assistant et votre réseau peuvent suivre. Sur la page de l'appareil, Intervalle des requêtes (effectif) doit continuer à correspondre à votre choix, et Latence de lecture (P95) et Latence d'écriture (P95) doivent rester bien en dessous de 1s.\n\nVous pouvez essayer : si la batterie répond lentement ou plus du tout, le pilote Indevolt d'Omnibattery revient automatiquement à un rythme plus calme, jusqu'à ce que le temps de réponse soit rétabli."
+        }
+      },
+      "reconfigure_battery_alphaess": {
+        "title": "Reconfigure battery {battery_num} — Connection (AlphaESS)",
+        "description": "Update connection details for AlphaESS SMILE / Zinvolt battery {battery_num}. All other settings are preserved.",
+        "data": {
+          "name": "Name",
+          "host": "IP Address",
+          "port": "Modbus Port",
+          "slave_id": "Modbus Slave ID"
+        },
+        "data_description": {
+          "name": "Descriptive name to identify this battery",
+          "host": "New IP address of the AlphaESS unit",
+          "port": "Modbus TCP port (default 502)",
+          "slave_id": "Modbus slave/unit id (default 85)"
         }
       },
       "reconfigure_battery_anker": {
@@ -937,6 +953,22 @@
           "slave_id": "Inverter"
         }
       },
+      "battery_connection_alphaess": {
+        "title": "Configure battery {battery_num} — Connection (AlphaESS)",
+        "description": "Enter connection details for AlphaESS SMILE / Zinvolt battery {battery_num}. Modbus TCP must be enabled on the unit. Only one Modbus client can connect at a time, so stop any other Modbus client (for example a script or another integration) first.",
+        "data": {
+          "name": "Name",
+          "host": "IP Address",
+          "port": "Modbus Port",
+          "slave_id": "Modbus Slave ID"
+        },
+        "data_description": {
+          "name": "Descriptive name to identify this battery",
+          "host": "IP address of the AlphaESS unit on your local network",
+          "port": "Modbus TCP port (default 502)",
+          "slave_id": "Modbus slave/unit id (default 85)"
+        }
+      },
       "battery_connection_anker": {
         "title": "Configure battery {battery_num} — Connection (Anker)",
         "description": "Enter connection details for Anker SOLIX Solarbank Max / Max AC / 4 E5000 Pro battery {battery_num}. Enable Modbus TCP under Third-Party Control in the Anker app first. Only one Modbus client can connect at a time.",
@@ -988,6 +1020,38 @@
           "manufacturer": "Marque de l'appareil, par exemple Sunpura",
           "model": "Modèle de l'appareil, par exemple S2400"
         }
+      },
+      "battery_connection_solis_nexus": {
+        "title": "Configurer la batterie {battery_num} — Connexion (Zonneplan Nexus)",
+        "description": "Saisissez les paramètres de connexion Modbus TCP locale de l'onduleur. Le dongle de commande Zonneplan doit être physiquement retiré ; Omnibattery est le seul contrôleur.",
+        "data": {
+          "name": "Nom",
+          "host": "Hôte / adresse IP",
+          "port": "Port Modbus TCP (par défaut 502)",
+          "slave_id": "ID esclave Modbus (1–247)"
+        },
+        "data_description": {
+          "name": "Un nom descriptif pour cette batterie",
+          "host": "Adresse IP locale de l'onduleur Solis",
+          "port": "Port Modbus TCP ; normalement 502",
+          "slave_id": "ID d'unité/esclave Modbus configuré sur l'onduleur"
+        }
+      },
+      "reconfigure_battery_solis_nexus": {
+        "title": "Reconfigurer la batterie {battery_num} — Connexion (Zonneplan Nexus)",
+        "description": "Saisissez les paramètres de connexion Modbus TCP locale de l'onduleur. Le dongle de commande Zonneplan doit être physiquement retiré ; Omnibattery est le seul contrôleur.",
+        "data": {
+          "name": "Nom",
+          "host": "Hôte / adresse IP",
+          "port": "Port Modbus TCP (par défaut 502)",
+          "slave_id": "ID esclave Modbus (1–247)"
+        },
+        "data_description": {
+          "name": "Un nom descriptif pour cette batterie",
+          "host": "Adresse IP locale de l'onduleur Solis",
+          "port": "Port Modbus TCP ; normalement 502",
+          "slave_id": "ID d'unité/esclave Modbus configuré sur l'onduleur"
+        }
       }
     },
     "error": {
@@ -1007,7 +1071,7 @@
       "invalid_unit": "Le capteur de prévision solaire doit avoir 'kWh' ou 'Wh' comme unité.",
       "solar_production_sensor_not_found": "Le capteur de production solaire n'existe pas. Vérifiez que le capteur est disponible.",
       "solar_production_invalid_unit": "Le capteur de production solaire doit avoir 'W' ou 'kW' comme unité.",
-      "solar_production_sensor_circular": "Un capteur solaire créé par OmniBattery ne peut pas être réutilisé comme entrée externe de production solaire.",
+      "solar_production_sensor_circular": "Un capteur solaire créé par Omnibattery ne peut pas être réutilisé comme entrée externe de production solaire.",
       "offgrid_sensor_must_differ": "Le capteur de puissance hors réseau doit être différent du capteur réseau normal.",
       "offgrid_sensor_not_found": "Le capteur de puissance hors réseau n'existe pas ou n'est pas disponible.",
       "offgrid_sensor_invalid_unit": "Le capteur de puissance hors réseau doit avoir 'W' ou 'kW' comme unité.",
@@ -1366,6 +1430,7 @@
         "title": "Appareil spécial {device_num}",
         "description": "Configurez comment la batterie doit gérer cet appareil.",
         "data": {
+          "remove_device": "Supprimer cet appareil",
           "power_sensor": "Capteur de puissance de l'appareil",
           "activity_sensor": "Capteur appareil actif / charge VE",
           "included_in_consumption": "La consommation est incluse dans le capteur de consommation domestique",
@@ -1378,6 +1443,7 @@
           "remaining_demand_presence_sensor": "Entité de présence pour la demande restante (facultatif)"
         },
         "data_description": {
+          "remove_device": "Supprime cet appareil à la validation ; les autres champs de ce formulaire sont ignorés.",
           "power_sensor": "Capteur numérique de puissance (W) de l'appareil. Facultatif pour les chargeurs VE sans télémétrie ; les configurations existantes ayant enregistré ici le capteur d'état restent compatibles.",
           "activity_sensor": "Capteur d'état ou binaire qui passe à 'on' ou indique la charge lorsque l'appareil demande de la puissance. Requis pour le contrôle dynamique et pour un nouveau chargeur VE sans télémétrie.",
           "included_in_consumption": "✓ COCHÉ = Le capteur domestique INCLUT déjà cet appareil → La batterie ne l'alimentera PAS (exclu). ✗ DÉCOCHÉ = Le capteur domestique ne le voit pas → La batterie l'alimentera (additionnel)",
@@ -1452,7 +1518,7 @@
           "td20_export_price": "Ce qui vous est payé par kWh injecté (compensación de excedentes). Laissez vide si vous n'avez pas de contrat de compensation.",
           "td20_workday_entity": "Capteur binaire de l'intégration Workday, configurée pour l'Espagne sans province.",
           "export_price_sensor": "Capteur fournissant vos prix d'injection, au format du fournisseur d'export choisi.",
-          "zonneplan_export_bonus_enabled": "Ajoute le bonus solaire Zonneplan au prix d'export TTC de l'énergie solaire : le bonus est de 0,02 €/kWh sur le prix hors taxes, puis +10 %. S'applique uniquement entre le lever et le coucher du soleil, et seulement si ce prix plus 0,02 € est positif. L'export depuis la batterie n'est jamais valorisé avec le bonus."
+          "zonneplan_export_bonus_enabled": "Ajoute le bonus solaire Zonneplan aux prix d'export en journée : +10 % sur le prix de marché brut plus 0,02 €/kWh de frais. S'applique entre le lever et le coucher du soleil à toute l'injection (solaire et batterie) lorsque le prix plus 0,02 € est positif. L'injection nocturne reçoit le prix EPEX brut sans bonus."
         }
       },
       "dynamic_pricing_config": {
@@ -1480,7 +1546,7 @@
         "data_description": {
           "price_sensor": "Capteur contenant les prix horaires de l'électricité (ex : sensor.nordpool_kwh_fr_eur_3_10_025)",
           "export_price_sensor": "Capteur fournissant vos prix d'injection, au format du fournisseur d'export choisi.",
-          "zonneplan_export_bonus_enabled": "Ajoute le bonus solaire Zonneplan au prix d'export TTC de l'énergie solaire : le bonus est de 0,02 €/kWh sur le prix hors taxes, puis +10 %. S'applique uniquement entre le lever et le coucher du soleil, et seulement si ce prix plus 0,02 € est positif. L'export depuis la batterie n'est jamais valorisé avec le bonus."
+          "zonneplan_export_bonus_enabled": "Ajoute le bonus solaire Zonneplan aux prix d'export en journée : +10 % sur le prix de marché brut plus 0,02 €/kWh de frais. S'applique entre le lever et le coucher du soleil à toute l'injection (solaire et batterie) lorsque le prix plus 0,02 € est positif. L'injection nocturne reçoit le prix EPEX brut sans bonus."
         }
       },
       "realtime_price_config": {
@@ -1608,7 +1674,7 @@
           "pd_direction_hysteresis": "Seuil de puissance requis pour basculer entre charge et décharge. Empêche les changements rapides de direction. Plage : 0-200W, par défaut : 60W",
           "pd_min_charge_power": "Puissance minimale pour charger. En dessous de ce seuil, le contrôleur reste en veille au lieu de charger à faible puissance. 0 = désactivé.",
           "pd_min_discharge_power": "Puissance minimale pour décharger. En dessous de ce seuil, le contrôleur reste en veille au lieu de décharger à faible puissance. 0 = désactivé.",
-          "pd_target_grid_power": "Consigne de puissance réseau que le contrôleur régule. Positif = soutirage du réseau (la batterie charge), négatif = injection vers le réseau (la batterie décharge), 0 = bilan nul. La plage d'injection suit la puissance totale configurée de vos batteries, limitée par les limites de puissance système lorsqu'elles sont actives ; la plage de soutirage va jusqu'à votre puissance souscrite si elle est définie, car la maison consomme sur le même compteur. Défaut : 0 W.",
+          "pd_target_grid_power": "Consigne de puissance réseau que le contrôleur régule. Positif = soutirage du réseau (la batterie charge), négatif = injection vers le réseau (la batterie décharge), 0 = bilan nul. Une valeur positive charge depuis le réseau à n'importe quel prix : le Plafond de prix de charge ne la limite pas. La plage d'injection suit la puissance totale configurée de vos batteries, limitée par les limites de puissance système lorsqu'elles sont actives ; la plage de soutirage va jusqu'à votre puissance souscrite si elle est définie, car la maison consomme sur le même compteur. Défaut : 0 W.",
           "enable_system_power_limits": "Si active, les deux curseurs ci-dessous limitent la puissance combinee de charge/decharge de toutes les batteries actives.",
           "system_max_charge_power": "Limite optionnelle pour la puissance de charge combinee de toutes les batteries actives. 0 = desactive; les limites par batterie s'appliquent toujours.",
           "system_max_discharge_power": "Limite optionnelle pour la puissance de decharge combinee de toutes les batteries actives. 0 = desactive; les limites par batterie s'appliquent toujours."
@@ -1722,6 +1788,22 @@
           "slave_id": "Inverter"
         }
       },
+      "battery_connection_alphaess": {
+        "title": "Configure battery {battery_num} — Connection (AlphaESS)",
+        "description": "Modify connection details for AlphaESS SMILE / Zinvolt battery {battery_num}. Only one Modbus client can connect at a time.",
+        "data": {
+          "name": "Name",
+          "host": "IP Address",
+          "port": "Modbus Port",
+          "slave_id": "Modbus Slave ID"
+        },
+        "data_description": {
+          "name": "Descriptive name to identify this battery",
+          "host": "IP address of the AlphaESS unit on your local network",
+          "port": "Modbus TCP port (default 502)",
+          "slave_id": "Modbus slave/unit id (default 85)"
+        }
+      },
       "battery_connection_anker": {
         "title": "Configure battery {battery_num} — Connection (Anker)",
         "description": "Modify connection details for Anker SOLIX Solarbank Max / Max AC / 4 E5000 Pro battery {battery_num}. Enable Modbus TCP under Third-Party Control in the Anker app first. Only one Modbus client can connect at a time.",
@@ -1755,6 +1837,38 @@
           "manufacturer": "Marque de l'appareil, par exemple Sunpura",
           "model": "Modèle de l'appareil, par exemple S2400"
         }
+      },
+      "battery_connection_solis_nexus": {
+        "title": "Configurer la batterie {battery_num} — Connexion (Zonneplan Nexus)",
+        "description": "Saisissez les paramètres de connexion Modbus TCP locale de l'onduleur. Le dongle de commande Zonneplan doit être physiquement retiré ; Omnibattery est le seul contrôleur.",
+        "data": {
+          "name": "Nom",
+          "host": "Hôte / adresse IP",
+          "port": "Port Modbus TCP (par défaut 502)",
+          "slave_id": "ID esclave Modbus (1–247)"
+        },
+        "data_description": {
+          "name": "Un nom descriptif pour cette batterie",
+          "host": "Adresse IP locale de l'onduleur Solis",
+          "port": "Port Modbus TCP ; normalement 502",
+          "slave_id": "ID d'unité/esclave Modbus configuré sur l'onduleur"
+        }
+      },
+      "reconfigure_battery_solis_nexus": {
+        "title": "Reconfigurer la batterie {battery_num} — Connexion (Zonneplan Nexus)",
+        "description": "Saisissez les paramètres de connexion Modbus TCP locale de l'onduleur. Le dongle de commande Zonneplan doit être physiquement retiré ; Omnibattery est le seul contrôleur.",
+        "data": {
+          "name": "Nom",
+          "host": "Hôte / adresse IP",
+          "port": "Port Modbus TCP (par défaut 502)",
+          "slave_id": "ID esclave Modbus (1–247)"
+        },
+        "data_description": {
+          "name": "Un nom descriptif pour cette batterie",
+          "host": "Adresse IP locale de l'onduleur Solis",
+          "port": "Port Modbus TCP ; normalement 502",
+          "slave_id": "ID d'unité/esclave Modbus configuré sur l'onduleur"
+        }
       }
     },
     "error": {
@@ -1774,7 +1888,7 @@
       "invalid_unit": "Le capteur de prévision solaire doit avoir 'kWh' ou 'Wh' comme unité.",
       "solar_production_sensor_not_found": "Le capteur de production solaire n'existe pas. Vérifiez que le capteur est disponible.",
       "solar_production_invalid_unit": "Le capteur de production solaire doit avoir 'W' ou 'kW' comme unité.",
-      "solar_production_sensor_circular": "Un capteur solaire créé par OmniBattery ne peut pas être réutilisé comme entrée externe de production solaire.",
+      "solar_production_sensor_circular": "Un capteur solaire créé par Omnibattery ne peut pas être réutilisé comme entrée externe de production solaire.",
       "offgrid_sensor_must_differ": "Le capteur de puissance hors réseau doit être différent du capteur réseau normal.",
       "offgrid_sensor_not_found": "Le capteur de puissance hors réseau n'existe pas ou n'est pas disponible.",
       "offgrid_sensor_invalid_unit": "Le capteur de puissance hors réseau doit avoir 'W' ou 'kW' comme unité.",
@@ -2009,6 +2123,63 @@
       }
     },
     "sensor": {
+      "max_cell_voltage_pack_id": {
+        "name": "Max Cell Voltage Pack"
+      },
+      "min_cell_voltage_pack_id": {
+        "name": "Min Cell Voltage Pack"
+      },
+      "max_cell_temperature_pack_id": {
+        "name": "Max Cell Temperature Pack"
+      },
+      "min_cell_temperature_pack_id": {
+        "name": "Min Cell Temperature Pack"
+      },
+      "bms_max_charge_current": {
+        "name": "BMS Max Charge Current"
+      },
+      "bms_max_discharge_current": {
+        "name": "BMS Max Discharge Current"
+      },
+      "charge_cutoff_voltage": {
+        "name": "Charge Cutoff Voltage"
+      },
+      "discharge_cutoff_voltage": {
+        "name": "Discharge Cutoff Voltage"
+      },
+      "grid_current": {
+        "name": "Grid Current"
+      },
+      "inverter_efficiency": {
+        "name": "Inverter Efficiency"
+      },
+      "dispatch_power": {
+        "name": "Dispatch Power"
+      },
+      "dispatch_soc": {
+        "name": "Dispatch SOC Target"
+      },
+      "dispatch_mode": {
+        "name": "Dispatch Mode"
+      },
+      "dispatch_duration": {
+        "name": "Dispatch Duration"
+      },
+      "clock_drift": {
+        "name": "Clock Drift"
+      },
+      "battery_current": {
+        "name": "Battery Current"
+      },
+      "battery_module_count": {
+        "name": "Battery Module Count"
+      },
+      "bms_warning_code": {
+        "name": "BMS Warning Code"
+      },
+      "bms_fault_code": {
+        "name": "BMS Fault Code"
+      },
       "excluded_device_status": {
         "name": "{device} – État",
         "state": {
@@ -2894,9 +3065,30 @@
       },
       "input_limit": {
         "name": "Limite d'Entrée"
+      },
+      "battery_current": {
+        "name": "Courant de la batterie"
+      },
+      "battery_voltage_bms": {
+        "name": "Tension de la batterie (BMS)"
+      },
+      "battery_current_bms": {
+        "name": "Courant de la batterie (BMS)"
+      },
+      "battery_charge_limit_bms": {
+        "name": "Courant de charge maximal (BMS)"
+      },
+      "battery_discharge_limit_bms": {
+        "name": "Courant de décharge maximal (BMS)"
+      },
+      "active_power": {
+        "name": "Puissance active CA"
       }
     },
     "binary_sensor": {
+      "dispatch_active": {
+        "name": "Dispatch Active"
+      },
       "indevolt_meter_connected": {
         "name": "Compteur Indevolt connecté"
       },
@@ -3298,7 +3490,7 @@
     },
     "use_measured_solar_safety_margin": {
       "name": "Utiliser la marge de sécurité solaire apprise",
-      "description": "Supprime la valeur fixe de la marge de sécurité de la prévision solaire : le planificateur utilise à nouveau la marge apprise sur les 14 derniers jours (10 % tant qu'il n'y a pas 7 jours). L'éditeur de valeur du tableau de bord l'appelle depuis « Utiliser la mesure »."
+      "description": "Supprime la valeur fixe de la marge de sécurité de la prévision solaire : le planificateur utilise à nouveau la marge apprise sur les 7 derniers jours (10 % tant qu'il n'y a pas 7 jours). L'éditeur de valeur du tableau de bord l'appelle depuis « Utiliser la mesure »."
     }
   }
 }

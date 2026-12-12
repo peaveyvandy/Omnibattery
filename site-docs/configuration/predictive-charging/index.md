@@ -15,6 +15,8 @@ All three modes calculate whether energy is missing. The difference is who choos
 
 **Use it if** your tariff has cheaper periods and you want Omnibattery to buy only the energy it expects the home to need.
 
+**No solar panels?** It works too. Without a solar forecast, Omnibattery plans with no sun: it buys in the cheap hours what the home will use in the expensive ones. The price gap must cover the battery's charge and discharge losses.
+
 **You do not need it if** grid energy costs the same all day, you want the battery to charge only from solar, or another energy manager already schedules grid charging.
 
 ## Before you start
@@ -116,7 +118,7 @@ Under a heading each feature is one group, separated by a line: its switch, its 
 
     ### Guaranteed minimum SOC
 
-    The total energy balance can be positive while the battery is still projected to empty before solar starts. **Guaranteed Minimum SOC** adds enough energy to preserve the selected floor until effective solar production begins. Dynamic Pricing chooses eligible cheap periods before that deadline; configured price limits and physical blockers still apply, so an impossible guarantee appears as an energy shortfall.
+    The total energy balance can be positive while the battery is still projected to empty before solar starts. **Guaranteed Minimum SOC** adds enough energy to have the selected floor when effective solar production begins; before that the plan may use it in dearer hours and buy it back in cheaper ones. Dynamic Pricing chooses eligible cheap periods before that deadline; configured price limits and physical blockers still apply, so an impossible guarantee appears as an energy shortfall.
 
     Charging stops at the floor when this reserve is the only reason to charge. It re-arms after SOC falls five percentage points below the floor, preventing repeated switching at the boundary.
 

@@ -20,6 +20,8 @@ Omnibattery can control a Sunpura S2400 and compatible AECC-protocol batteries o
 
 Omnibattery reads SOC, battery power, and aggregate solar power from the AECC energy report. The AC-side delivery value is derived only when the report includes the required simultaneous power fields. The driver reports a signed power setpoint and verifies it against the control-slot readback when requested.
 
+Optional Modbus telemetry polling is enabled by default for new AECC batteries. Turn off **Enable optional Modbus telemetry polling** in the battery connection settings to avoid the read-only Modbus diagnostic requests; AECC JSON telemetry and TCP setpoint control continue to work. Existing configurations without this option retain the default enabled behavior.
+
 Temporary power diagnostics are disabled by default. To opt in, enable DEBUG only for `custom_components.omnibattery.drivers.aecc.power_diagnostics`. The driver logs at most one sample per minute and ten samples per driver instance, using only allowlisted numeric `EnergyParameter` fields and mapped power outputs. It does not log the full response, device identifiers, or credentials, and it makes no additional device requests.
 
 Schema diagnostics are also disabled by default. To opt in, enable DEBUG only for `custom_components.omnibattery.drivers.aecc.schema_diagnostics`. They inspect the normal `EnergyParameter` response and log only field names from `Storage_list` (up to four entries) and `SSumInfoList`; values and serial/device identifiers are excluded. Output is limited to one sample per minute and ten per driver instance, with no additional device requests or Modbus scans.

@@ -947,6 +947,35 @@ def test_the_plan_publishes_the_total_less_the_grid_carried_load():
     assert decision["planned_grid_charge_kwh"] == pytest.approx(10.0 - carried, abs=1e-3)
 
 
+@pytest.mark.parametrize("system_limit_w, expected_w", [(850, 850), (0, 1600)])
+def test_the_plan_caps_the_discharge_power_at_the_system_limit(system_limit_w, expected_w):
+    """#1005: two 800 W batteries under an 850 W system discharge limit hand
+    out 850 W, not 1600; a disabled limit (0) leaves the sum."""
+    manager = _floor_manager(45.0, 45.0)
+    manager._controller._predictive_min_soc_floor_enabled = False
+    for coord in manager._controller.coordinators:
+        coord.effective_max_discharge_power = 800.0
+    manager._controller._configured_system_limit = (
+        lambda is_charging: 0 if is_charging else system_limit_w
+    )
+    decision = {
+        "should_charge": True,
+        "avg_consumption_kwh": _FLOOR_BASE_KW * 24,
+        "energy_deficit_kwh": 10.0,
+        "planned_grid_charge_kwh": 10.0,
+        "excluded_demand_claim_kwh": 0.0,
+    }
+
+    manager._build_chronological_plan(
+        now=datetime(2026, 9, 11, 1, 0, tzinfo=_FLOOR_TZ),
+        slots=[],
+        decision_data=decision,
+        price_ceiling=None,
+    )
+
+    assert decision["battery_discharge_limit_w"] == expected_w
+
+
 def test_daytime_no_discharge_window_credits_only_the_solar_surplus(monkeypatch):
     # Battery may not discharge 11:00-17:00, but the house still eats solar
     # first: only the surplus may be projected as battery charge.
@@ -1141,7 +1170,8 @@ def test_the_plan_sizes_its_slots_with_the_power_the_fleet_averages():
 
     def power_w(with_limits):
         if with_limits:
-            manager._controller._battery_power_limit = lambda _c, _charging: 750.0
+            for coordinator in manager._controller.coordinators:
+                coordinator.effective_max_charge_power = 750
         decision = {
             "should_charge": True,
             "avg_consumption_kwh": _FLOOR_BASE_KW * 24,
@@ -1159,3 +1189,35 @@ def test_the_plan_sizes_its_slots_with_the_power_the_fleet_averages():
     room = [(100.0 - 20.0) / 100.0 * _FLOOR_CAP, (100.0 - 80.0) / 100.0 * _FLOOR_CAP]
     assert power_w(True) == round(sum(room) / (room[0] / 0.75) * 1000.0)
     assert power_w(True) < 1500
+
+
+def test_dynamic_pricing_sizes_energy_that_fits_now_with_the_room_of_now():
+    """#984 weighs the room each battery has after the fleet drains; energy
+    that fits in the room of now drains nothing, so the 20 % / 80 % fleet
+    keeps the average of the emptier battery, as in Time Slot."""
+    manager = _floor_manager(20.0, 80.0)
+    controller = manager._controller
+    controller._predictive_min_soc_floor_enabled = False
+    controller.predictive_charging_mode = PREDICTIVE_MODE_DYNAMIC_PRICING
+    controller.min_arbitrage_margin = 0.0
+    controller.round_trip_efficiency = 0.85
+    for coordinator in controller.coordinators:
+        coordinator.effective_max_charge_power = 750
+    room = [(100.0 - 20.0) / 100.0 * _FLOOR_CAP, (100.0 - 80.0) / 100.0 * _FLOOR_CAP]
+    decision = {
+        "should_charge": True,
+        "avg_consumption_kwh": _FLOOR_BASE_KW * 24,
+        "energy_deficit_kwh": sum(room),
+        "planned_grid_charge_kwh": sum(room),
+        "excluded_demand_claim_kwh": 0.0,
+    }
+    manager._build_chronological_plan(
+        now=datetime(2026, 9, 11, 1, 0, tzinfo=_FLOOR_TZ),
+        slots=[],
+        decision_data=decision,
+        price_ceiling=None,
+    )
+
+    assert decision["battery_charge_power_w"] == round(
+        sum(room) / (room[0] / 0.75) * 1000.0
+    )

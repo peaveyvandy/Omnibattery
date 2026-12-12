@@ -208,7 +208,14 @@ class HighPriceDischargeManager:
 
         sales = getattr(self._controller, "_dp_plan_sales", None)
         if sales is not None:
+            # Our own plan is not in force: the status must not show it (#1000).
+            self._plan = None
             self._refresh_plan_sale(sales)
+            return
+        if getattr(self._controller, "_dp_startup_pending", False):
+            # Fresh after a reload, the optimizer has not planned the sales yet:
+            # selling from our own plan sold inside its holds (#1000).
+            self._release(STATE_NO_DATA, GUARD_NO_PLAN)
             return
 
         self._maybe_rebuild(config)
@@ -427,9 +434,7 @@ class HighPriceDischargeManager:
         The export curve provides the timeline; consumption and solar are
         integrated onto it, and the import price is sampled from its own curve.
         """
-        slots = pricing.get_future_export_price_slots(
-            horizon_end=horizon_end, solar_bonus=False
-        )
+        slots = pricing.get_future_export_price_slots(horizon_end=horizon_end)
         if not slots:
             return []
         import_slots = pricing.get_future_price_slots(horizon_end=horizon_end)

@@ -1,4 +1,5 @@
 """Integration-level configuration constants for Omnibattery."""
+from datetime import datetime
 
 DOMAIN = "omnibattery"
 
@@ -623,9 +624,9 @@ EXCLUDED_DEMAND_REEVAL_MAX_PER_DAY = 4  # Cap on claim-driven re-evaluations per
 
 # Solar forecast re-evaluation: a provider that revises the remaining forecast
 # during the day invalidates the balance the 00:05 plan was built on.
-SOLAR_FORECAST_REEVAL_KWH = 1.5           # Forecast change (either direction) that warrants a re-plan
+SOLAR_FORECAST_REEVAL_KWH = 1.5           # Forecast change (either direction) that warrants a re-plan (no dated periods)
+SOLAR_FORECAST_PERIOD_REEVAL_KWH = 0.1    # The same for a forecast with dated periods, compared hour by hour
 SOLAR_FORECAST_REEVAL_COOLDOWN_MIN = 30   # Minimum minutes between two forecast-driven re-evaluations
-SOLAR_FORECAST_REEVAL_MAX_PER_DAY = 4     # Cap on forecast-driven re-evaluations per day
 SOLAR_FORECAST_DAILY_RETRY_LIMIT = 3      # Deferrals while the forecast sensor still reads zero (last ladder call plans)
 
 # Weekday mapping (mon=0, sun=6, matches datetime.weekday())
@@ -1024,6 +1025,8 @@ CONF_ZONNEPLAN_EXPORT_BONUS_ENABLED = "zonneplan_export_bonus_enabled"
 DEFAULT_ZONNEPLAN_EXPORT_BONUS_ENABLED = False
 ZONNEPLAN_EXPORT_BONUS_RATE = 0.10
 ZONNEPLAN_EXPORT_BONUS_FIXED_EUR_PER_KWH = 0.02
+ZONNEPLAN_VAT_RATE = 0.21
+DUTCH_NET_METERING_END_DATE = datetime(2027, 1, 1)
 
 PREDICTIVE_MODE_TIME_SLOT = "time_slot"
 PREDICTIVE_MODE_DYNAMIC_PRICING = "dynamic_pricing"
@@ -1070,6 +1073,10 @@ NORDPOOL_REFRESH_MINUTES = 60
 # at runtime; the authored min/max become the fallback.
 DYNAMIC_BOUNDS_SYSTEM_POWER = "system_power"
 DYNAMIC_BOUNDS_SYSTEM_POWER_CAP = "system_power_cap"
+# Fleet-wide SOC levels: lower bound = the highest minimum SOC configured on a
+# commanded battery plus the margin; nearer to it the level reserves nothing.
+DYNAMIC_BOUNDS_FLEET_MIN_SOC = "fleet_min_soc"
+FLEET_MIN_SOC_MARGIN_PCT = 5
 
 # Configuration Number Definitions (for config entities exposed in the UI)
 CONFIG_NUMBER_DEFINITIONS = [
@@ -1255,9 +1262,10 @@ CONFIG_NUMBER_DEFINITIONS = [
         "name": "Charge Delay SOC Setpoint",
         "min": 12,
         "max": 90,
-        "step": 5,
+        "step": 1,
         "unit": "%",
         "default": DEFAULT_DELAY_SOC_SETPOINT,
+        "dynamic_bounds": DYNAMIC_BOUNDS_FLEET_MIN_SOC,
         "icon": "mdi:battery-charging-50",
         "condition": CONF_DELAY_SOC_SETPOINT_ENABLED,
     },
@@ -1269,6 +1277,7 @@ CONFIG_NUMBER_DEFINITIONS = [
         "step": 1,
         "unit": "%",
         "default": DEFAULT_CAPACITY_PROTECTION_SOC,
+        "dynamic_bounds": DYNAMIC_BOUNDS_FLEET_MIN_SOC,
         "icon": "mdi:battery-alert-variant-outline",
         "condition": CONF_CAPACITY_PROTECTION_ENABLED,
     },
@@ -1288,9 +1297,10 @@ CONFIG_NUMBER_DEFINITIONS = [
         "name": "Guaranteed Minimum SOC",
         "min": 20.0,
         "max": 90.0,
-        "step": 5.0,
+        "step": 1.0,
         "unit": "%",
         "default": DEFAULT_PREDICTIVE_MIN_SOC_FLOOR,
+        "dynamic_bounds": DYNAMIC_BOUNDS_FLEET_MIN_SOC,
         "icon": "mdi:battery-arrow-up",
         "condition": CONF_ENABLE_PREDICTIVE_CHARGING,
     },

@@ -348,6 +348,36 @@ def test_runtime_diary_marks_a_battery_the_integration_holds(blockers, ac_power,
 
 
 @pytest.mark.parametrize(
+    ("source", "ac_power", "held"),
+    [
+        # The price reserve is set on each battery, not on the system.
+        ("price_reserve", 0, True),
+        ("min_soc", 0, False),
+        ("price_reserve", 600, False),
+    ],
+)
+def test_runtime_diary_marks_a_hold_set_on_one_battery(source, ac_power, held):
+    from custom_components.omnibattery.tracking.daily_timeline import (
+        CONTEXT_BATTERY_HOLD,
+    )
+
+    coordinator = SimpleNamespace(
+        driver=_FakeMarstekDriver(),
+        capabilities=SimpleNamespace(has_mppt_pv=False, has_solar_telemetry=False),
+        data={"ac_power": ac_power},
+    )
+    controller = _runtime_controller([coordinator])
+    controller._global_discharge_blockers = {}
+    controller._battery_discharge_blockers = {"battery": {source: {}}}
+
+    decision = ChargeDischargeController._daily_operation_runtime_decision(
+        controller, datetime(2026, 8, 24, 0, 15, tzinfo=MADRID)
+    )
+
+    assert bool(decision["context_mask"] & CONTEXT_BATTERY_HOLD) is held
+
+
+@pytest.mark.parametrize(
     ("state", "unlocked", "expected"),
     [
         ("Idle", False, False),
@@ -976,6 +1006,22 @@ async def test_fake_persistence_restores_current_day_and_actions():
     assert snapshot["operations"]["soc_pct"][40] == pytest.approx(56.5)
     assert snapshot["series"]["solar_actual_kwh"][40] == pytest.approx(0.42)
     assert snapshot["series"]["consumption_actual_kwh"][40] == pytest.approx(0.21)
+
+
+def test_planned_energy_from_the_battery_includes_a_sale():
+    """#1002: the forecast published the house's share as the battery's output."""
+    clock = MutableClock(datetime(2026, 8, 23, 10, 7, tzinfo=MADRID))
+    manager = _manager(clock, FakeStore())
+    manager.rebuild_future_projection(
+        [
+            {"index": 41, "battery_to_home_kwh": 0.1, "discharge_from_battery_kwh": 1.5},
+            {"index": 42, "battery_to_home_kwh": 0.1},
+        ],
+        now=clock(),
+    )
+    operations = manager.build_public_snapshot()["operations"]
+    assert operations["planned_discharge_from_battery_kwh"][41:43] == pytest.approx([1.5, 0.1])
+    assert operations["battery_to_home_kwh"][41:43] == pytest.approx([0.1, 0.1])
 
 
 @pytest.mark.asyncio

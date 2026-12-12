@@ -194,6 +194,8 @@ def test_predictive_extended_horizon_labels_sunrise_and_overnight_leg():
 
     assert "| kWh | Today | Night → 06:30 | Total |" in message
     assert "| 📊 House consumption | 10.40 | 1.75 | 12.15 |" in message
+    # #1002: the sun is all today's; the night leg has none.
+    assert "| ☀️ Solar forecast | 3.00 | 0.00 | 3.00 |" in message
     assert "Sufficient energy for the rest of today and tonight until sunrise (06:30)" in message
 
 
@@ -520,6 +522,30 @@ def test_slot_start_notification():
     assert title == "Predictive Charging: STARTED (0.1000 €/kWh)"
     assert "Charging at max 5000W" in message
     assert "2 slot(s) remaining" in message
+
+
+def test_slot_start_shows_the_slots_own_energy():
+    """#955: a 0.1 kWh top-up read as a long charge at the contracted power."""
+    schedule = _schedule([0.10, 0.12])
+    first = schedule.selected_slots[0]
+    schedule.slot_energy_targets_kwh = {first: 0.102}
+    for lang in ("en", "es", "de", "fr", "nl", "ca"):
+        _, message, _ = notifications.format_slot_start_notification(
+            first, schedule, unit="€/kWh", max_contracted_power=5000, now=_DAY, lang=lang
+        )
+        assert "0.10 kWh" in message and "5000" not in message
+    _, message, _ = notifications.format_slot_start_notification(
+        schedule.selected_slots[1], schedule, unit="€/kWh", max_contracted_power=5000, now=_DAY
+    )
+    assert "Charging at max 5000W" in message  # no energy for this slot
+    # Nor a slot that charges until it ends, or an empty target.
+    for change in ({"slot_charge_to_end": frozenset({first})}, {"slot_energy_targets_kwh": {first: 0.0}}):
+        for name, value in change.items():
+            setattr(schedule, name, value)
+        _, message, _ = notifications.format_slot_start_notification(
+            first, schedule, unit="€/kWh", max_contracted_power=5000, now=_DAY
+        )
+        assert "Charging at max 5000W" in message
 
 
 def test_slot_start_last_slot():

@@ -25,12 +25,12 @@ def _paced_controller(*, now, slot_end=None, quota_kwh=0.382, soc=34.0):
         0.2,
     )
     coordinator = _HashableNamespace(
-        brand="aecc",
         name="Sunpura",
         data={"battery_soc": soc, "battery_total_energy": 2.08},
         capabilities=SimpleNamespace(
             actuator_latency_s=25.0,
             readback_latency_s=45.0,
+            predictive_slot_energy_pacing=True,
         ),
     )
     schedule = SimpleNamespace(
@@ -61,6 +61,14 @@ def test_paced_rate_uses_remaining_slot_energy_and_time_with_aecc_latency():
     expected = 0.382 * 3_600_000 / (55 * 60 - 45) / 0.85
     assert rate == pytest.approx(expected)
     assert rate < 2200
+
+
+def test_paced_rate_is_enabled_by_driver_capability_not_brand():
+    now = datetime(2026, 12, 8, 5, 0, tzinfo=timezone.utc)
+    controller, coordinator, _ = _paced_controller(now=now)
+    coordinator.capabilities.predictive_slot_energy_pacing = False
+
+    assert _paced_rate(controller) is None
 
 
 def test_paced_rate_subtracts_energy_already_delivered():
@@ -99,10 +107,10 @@ def test_predictive_handler_dispatches_the_energy_rate_instead_of_grid_target():
     writes = []
     controller = _predictive_controller(state_holder, writes)
     coordinator = controller.coordinators[0]
-    coordinator.brand = "aecc"
     coordinator.capabilities = SimpleNamespace(
         actuator_latency_s=25.0,
         readback_latency_s=45.0,
+        predictive_slot_energy_pacing=True,
     )
     coordinator.data["battery_total_energy"] = 2.08
     slot = PriceSlot(now - timedelta(minutes=5), now + timedelta(minutes=55), 0.2)

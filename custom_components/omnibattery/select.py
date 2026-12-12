@@ -422,6 +422,9 @@ class ChargePrioritySelect(_BatteryNameSelect):
     loses the least to conversion.
     """
 
+    # #990: the live order and its hours change through the day.
+    _unrecorded_attributes = frozenset({"order", "hours_to_full"})
+
     _conf_key = CONF_CHARGE_PRIORITY
     _default = DEFAULT_CHARGE_PRIORITY
     _attr_translation_key = "charge_priority"
@@ -572,7 +575,7 @@ class ManualForceModeSelect(CoordinatorEntity, SelectEntity):
         else:
             # Stop the active manual command once. The controller deliberately
             # does not reassert 0 W on later idle cycles, so Anker users can then
-            # select another Solix operating mode without OmniBattery reverting it.
+            # select another Solix operating mode without Omnibattery reverting it.
             await self.coordinator.apply_power(0, read_back=False)
             await self.coordinator.async_request_refresh()
             self.coordinator.commanded_charge_power = 0

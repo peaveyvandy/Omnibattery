@@ -454,6 +454,10 @@ class DriverCapabilities:
     # telemetry takes several more seconds to settle.
     actuator_latency_s: float = 0.5
 
+    # True when predictive grid charging should pace the requested rate against
+    # the remaining selected-slot energy quota.
+    predictive_slot_energy_pacing: bool = False
+
     # Worst-case time (seconds) before post-command telemetry can be trusted as a
     # settled readback. ``None`` preserves the historical behaviour by falling
     # back to ``actuator_latency_s``. Drivers with distinct actuation and telemetry
@@ -1047,6 +1051,19 @@ class BatteryDriver(ABC):
 
         Defaults to None: the static limit stands, so other drivers are
         unaffected. See docs/indevolt-core-changes.md.
+        """
+        return None
+
+    def floor_passthrough_w(self, data: dict) -> Optional[int]:
+        """Panel power the battery can pass to the house at its min SOC, or None.
+
+        A battery with its own panels is held at 0 W at its floor, so the panels
+        charge it while the house imports. A driver whose device, told to
+        discharge there, sends panel power straight to its AC port (SOC held)
+        returns how much; the controller then keeps the battery in the
+        discharge pool at the floor, capped at this figure (#848).
+
+        Defaults to None: the battery stays at 0 W at its floor.
         """
         return None
 

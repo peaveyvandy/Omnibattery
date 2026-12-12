@@ -34,6 +34,7 @@ from homeassistant.helpers.storage import Store
 from ..const import DOMAIN, PRICE_INTEGRATION_TD20, PRICE_INTEGRATION_TIBBER
 from ..infra.clock import local_now
 from ..control.residual_load import _battery_ac_power_w as battery_ac_power_w
+from ..pricing.engine import _counts_towards_fleet_energy
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -62,8 +63,6 @@ class TradePrices(NamedTuple):
     """Prices of the moment, in currency/kWh."""
 
     buy: float
-    # Zonneplan pays its sun bonus for solar export only, so what the battery
-    # adds to the export is worth less than what the panels export.
     sell_solar: float
     sell_battery: float
 
@@ -327,10 +326,14 @@ class SavingsTracker:
         An unreachable battery keeps its last reading for ever; counting it would
         book a saving that is not happening. A battery with its own panels and
         no AC reading is left out too: its cell power is the sun, not the port.
+        A battery the plan leaves out (read-only, #823) is part of the house:
+        its trades are in both worlds and cancel out of the saving.
         """
         total = 0.0
         partial = False
         for coordinator in getattr(self._controller, "coordinators", ()):
+            if not _counts_towards_fleet_energy(self._controller, coordinator):
+                continue
             power = battery_ac_power_w(coordinator)
             if power is None:
                 partial = True
@@ -380,6 +383,12 @@ class SavingsTracker:
         if grid_w is None or prices is None:
             self._last = None
             return
+        # Loads behind the billing meter that the grid sensor does not see:
+        # feeding them reads as an export on the sensor and is an import
+        # avoided on the bill.
+        loads = getattr(ctrl, "_external_loads", None)
+        if loads is not None:
+            grid_w += loads.unmetered_power_w()
         battery_w, partial = self._battery_power_w()
         solar_w = self._solar_w()
         if solar_w is None:

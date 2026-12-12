@@ -638,6 +638,38 @@ def _apply_driver_dynamic_limit(
     return max(0, int(dynamic))
 
 
+def _floor_passthrough_w(controller, coordinator) -> Optional[int]:
+    """Panel power a battery at its discharge floor may still deliver (#848), or None.
+
+    Only at the floor, or in the re-entry band above it while latched: below
+    it the panels must recharge it, past the band its normal limits apply. None
+    too when the driver offers nothing, the battery already stopped delivering
+    or the figure is under the PD's minimum discharge power.
+    """
+    passthrough_fn = getattr(getattr(coordinator, "driver", None), "floor_passthrough_w", None)
+    data = getattr(coordinator, "data", None)
+    if passthrough_fn is None or not data:
+        return None
+    passthrough = passthrough_fn(data)
+    if (
+        not passthrough
+        or passthrough < controller.min_discharge_power
+        or getattr(coordinator, "_discharge_refused_soc", None) is not None
+    ):
+        return None
+    # The higher of the block's floor (slot override) and the availability one.
+    floor = max(
+        controller._effective_discharge_min_soc(coordinator)[0],
+        effective_min_soc(coordinator),
+    )
+    soc = data.get("battery_soc", 0)
+    if soc < floor or (
+        soc > floor and not getattr(coordinator, "_discharge_min_soc_latched", False)
+    ):
+        return None
+    return passthrough
+
+
 def _delivered_toward(data: dict, cell_power: float, *, is_charge: bool) -> float:
     """Power (W, unsigned) delivered toward the commanded direction.
 
@@ -1264,10 +1296,9 @@ class ChargeDischargeController:
         self._dp_excluded_demand_reeval_count = 0  # claim-driven re-evaluations today (daily cap)
         self._dp_last_eval_solar_remaining_kwh = None  # remaining solar forecast at last DP (re)eval
         self._dp_last_eval_solar_produced_kwh = None  # solar produced when that forecast was read
+        self._dp_last_eval_solar_periods = None  # dated forecast periods at last DP (re)eval
         self._dp_price_publication_reeval_date = None  # day tomorrow's prices already triggered a replan
         self._dp_solar_forecast_reeval_at = None  # last forecast-driven re-evaluation (cooldown)
-        self._dp_solar_forecast_reeval_count = 0  # forecast-driven re-evaluations today (daily cap)
-        self._dp_solar_forecast_reeval_date = None  # day that cap belongs to (time slot has no daily reset)
         self._dp_config_dirty = False  # a balance knob moved; rebuild on the next DP cycle
         self._predictive_balance_fingerprint = None  # seeded once the coordinators exist
         # Smart pre-discharge is runtime-only.  Plans are rebuilt after restart;
@@ -1944,9 +1975,14 @@ class ChargeDischargeController:
         context_mask |= ChargeDischargeController._daily_operation_hourly_balance_context(
             self, action_mask
         )
-        # Idle because the integration keeps the stored energy for later.
-        if not action_mask and _DAILY_OPERATION_HOLD_SOURCES & set(
-            getattr(self, "_global_discharge_blockers", None) or ()
+        # Idle because the integration keeps the stored energy for later. The
+        # price reserve is set on each battery, not on the system.
+        if not action_mask and any(
+            _DAILY_OPERATION_HOLD_SOURCES & set(blocks)
+            for blocks in (
+                getattr(self, "_global_discharge_blockers", None) or {},
+                *(getattr(self, "_battery_discharge_blockers", None) or {}).values(),
+            )
         ):
             context_mask |= CONTEXT_BATTERY_HOLD
 
@@ -3291,6 +3327,10 @@ class ChargeDischargeController:
                 ),
             )
             limit = _apply_driver_dynamic_limit(coordinator, limit)
+            # At its floor a battery may only pass its panels through (#848).
+            passthrough = _floor_passthrough_w(self, coordinator)
+            if passthrough is not None:
+                limit = min(limit, passthrough)
             return self._apply_slot_power_ceiling(coordinator, False, limit)
 
         limit = getattr(
@@ -4566,7 +4606,8 @@ class ChargeDischargeController:
             floor_soc, min_soc_source = self._effective_discharge_min_soc(coordinator)
             # The aggregate, also on a coupled-pack battery: its BMS rotates
             # packs and stops on the total, not on the first pack (issue #545).
-            if current_soc <= floor_soc:
+            # Panels passing through keep it out of the block (#848).
+            if current_soc <= floor_soc and not _floor_passthrough_w(self, coordinator):
                 self.set_discharge_block(
                     "min_soc",
                     "min_soc",
@@ -5163,7 +5204,10 @@ class ChargeDischargeController:
                     coordinator._discharge_min_soc_latched = True
                 elif current_soc >= min_soc_floor + DISCHARGE_MIN_SOC_REENTRY_MARGIN:
                     coordinator._discharge_min_soc_latched = False
-                if current_soc > min_soc_floor:
+                if _floor_passthrough_w(self, coordinator):
+                    # Its panels, capped in _battery_power_limit (#848).
+                    available_batteries.append(coordinator)
+                elif current_soc > min_soc_floor:
                     if getattr(coordinator, "_discharge_min_soc_latched", False):
                         _LOGGER.debug(
                             "%s: Skipping discharge - min-SOC re-entry hysteresis "
@@ -5762,7 +5806,10 @@ class ChargeDischargeController:
 
     async def _startup_dynamic_pricing_evaluation(self) -> None:
         """Delegates to PricingManager.startup_evaluation (scheduled from async_setup_entry)."""
-        await self._pricing_mgr.startup_evaluation()
+        try:
+            await self._pricing_mgr.startup_evaluation()
+        finally:
+            self._dp_startup_pending = False
 
     async def _should_activate_grid_charging(
         self,
@@ -6824,7 +6871,7 @@ class ChargeDischargeController:
         return ChargeDischargeController._grid_charge_cap_w(self)
 
     def _predictive_energy_paced_charge_w(self) -> Optional[float]:
-        """Return the AECC charge rate needed to deliver the active slot quota.
+        """Return the charge rate needed to deliver the active slot quota.
 
         Slot quotas are battery-side energy, so the estimate includes the
         planner's conservative charge-efficiency factor. ``None`` leaves the
@@ -6840,7 +6887,11 @@ class ChargeDischargeController:
 
         coordinators = getattr(self, "coordinators", ()) or ()
         if not coordinators or any(
-            getattr(coordinator, "brand", None) != "aecc"
+            not getattr(
+                getattr(coordinator, "capabilities", None),
+                "predictive_slot_energy_pacing",
+                False,
+            )
             for coordinator in coordinators
         ):
             return None
@@ -6907,7 +6958,7 @@ class ChargeDischargeController:
         max_battery_charge: float,
         requested_charge_w: float,
     ) -> None:
-        """Dispatch a slot quota without treating delayed AECC telemetry as live."""
+        """Dispatch a slot quota without treating delayed telemetry as live."""
         latency_s = 0.0
         for coordinator in available_batteries:
             capabilities = getattr(coordinator, "capabilities", None)
@@ -8585,24 +8636,31 @@ class ChargeDischargeController:
         delivered_power = _delivered_toward(
             coordinator.data or {}, actual_power, is_charge=is_charge
         )
-        is_aecc_charge = is_charge and coordinator.brand == "aecc"
         if delivered_power >= 0.10 * commanded_power:
-            if is_aecc_charge:
-                self._recent_charge_delivery[coordinator] = dt_util.utcnow()
+            readback_window_s = getattr(
+                coordinator.capabilities, "readback_latency_s", None
+            )
+            recent_charge_delivery = getattr(self, "_recent_charge_delivery", None)
+            if is_charge and readback_window_s and recent_charge_delivery is not None:
+                recent_charge_delivery[coordinator] = dt_util.utcnow()
             self._high_soc_taper_started.pop(coordinator, None)
             self._non_responsive.clear(coordinator)
             coordinator._low_soc_refusal_started = None
             coordinator._low_soc_standby_wake_done = False
             return
-        if is_aecc_charge:
-            readback_window_s = coordinator.capabilities.readback_latency_s
-            last_delivery = self._recent_charge_delivery.get(coordinator)
+        if is_charge:
+            readback_window_s = getattr(
+                coordinator.capabilities, "readback_latency_s", None
+            )
+            last_delivery = getattr(self, "_recent_charge_delivery", {}).get(
+                coordinator
+            )
             if readback_window_s and last_delivery is not None:
                 delivery_age_s = (dt_util.utcnow() - last_delivery).total_seconds()
                 if 0 <= delivery_age_s < readback_window_s:
                     _LOGGER.debug(
                         "[%s] Low charge-power sample %.0fW follows confirmed "
-                        "delivery within the %.0fs AECC readback window — not a fault",
+                        "delivery within the %.0fs readback window — not a fault",
                         coordinator.name, delivered_power, readback_window_s,
                     )
                     return
@@ -9049,13 +9107,17 @@ class ChargeDischargeController:
         when the surplus ends, and a battery filling from its own PV, which
         leaves the meter at zero, would read as an export nobody makes.
 
-        What a NOM battery discharges is no surplus either: it holds the meter
-        at zero under a load step, and without counting it a charge from the sun
-        would go on out of its cells.
+        What an observed battery discharges is no surplus either, with or without
+        a mode entity: a NOM one holds the meter at zero under a load step, and
+        one run by its operator sells into the grid; without counting it a charge
+        from the sun would go on out of its cells. Only while its telemetry is
+        live: a lost one's last discharge would hide the sun for good.
         """
         powers = ChargeDischargeController._uncommanded_battery_powers(self)
         charging = sum(max(0.0, power) for _, power in powers)
-        giving = sum(max(0.0, -power) for c, power in powers if supports_nom_mode(c))
+        giving = sum(
+            max(0.0, -power) for c, power in powers if is_observed(c) and c.is_available
+        )
         if charging <= 0 and giving <= 0:
             return grid_w
         adjusted = max(
@@ -10626,6 +10688,11 @@ class ChargeDischargeController:
         # Skip all operations if any coordinator is shutting down (integration unloading)
         if any(c._is_shutting_down for c in self.coordinators):
             return
+        # Before every early return below: they are the exits that skip the
+        # slot's own stop (#955).
+        reconcile_card = getattr(self._pricing_mgr, "reconcile_slot_start_card", None)
+        if reconcile_card is not None:
+            await reconcile_card()
         ChargeDischargeController._sync_calibration_ownership(self)
         self._phase_power_limiter.begin_cycle()
         self._phase_power_limiter.update_degraded_warning()
@@ -13083,6 +13150,16 @@ async def _async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, opened: li
         now=startup_now, force_projection=True
     )
 
+    # Set before the control loop starts: until the startup evaluation ends,
+    # High-Price Sale must not sell from its own plan (#1000). True exactly
+    # when that evaluation is scheduled below.
+    controller._dp_startup_pending = bool(
+        predictive_configured
+        and controller.predictive_charging_mode == PREDICTIVE_MODE_DYNAMIC_PRICING
+        and controller.predictive_charging_enabled
+        and not controller.predictive_charging_overridden
+    )
+
     # Set up the control safety timer and store unsub callbacks for manual cancellation during unload.
     # Each unsub is registered twice: stored in hass.data so async_unload_entry can cancel
     # the timers early (before platform teardown), and via entry.async_on_unload so HA cleans
@@ -13402,10 +13479,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, opened: li
             )
         )
         _LOGGER.info("Dynamic pricing: daily evaluation scheduled at 00:05 local time")
-        if (
-            controller.predictive_charging_enabled
-            and not controller.predictive_charging_overridden
-        ):
+        if controller._dp_startup_pending:
             controller._startup_dynamic_pricing_task = controller._create_entry_background_task(
                 controller._startup_dynamic_pricing_evaluation(),
                 "omnibattery_dynamic_pricing_startup",

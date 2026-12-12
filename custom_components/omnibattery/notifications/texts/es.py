@@ -225,6 +225,7 @@ TEXTS: dict[str, str | dict[str, str]] = {
     # --- plan.py: format_slot_start_notification ---
     "slot_start.title": "Carga Predictiva: INICIADA ({price:.4f} {unit})",
     "slot_start.charging": "⚡ Cargando a un máximo de {power:g}W",
+    "slot_start.charging_kwh": "⚡ Cargando {kwh:.2f} kWh en este tramo",
     "slot_start.slot": "Tramo: {span}",
     "slot_start.next": {
         "one": "Siguiente tramo: {time} · queda {count} tramo",
@@ -253,7 +254,7 @@ TEXTS: dict[str, str | dict[str, str]] = {
         "'Potencia de carga/descarga forzada' o, en el caso de baterías "
         "cuya propia integración ofrece más modos de "
         "funcionamiento, elegir allí otro modo sin que "
-        "OmniBattery lo revierta.\n\n"
+        "Omnibattery lo revierta.\n\n"
         "Desactiva el Modo Manual para reanudar el control automático."
     ),
     # --- infra/alarm_notifier.py: AlarmNotifier._send (los nombres de alarma del driver siguen en inglés) ---

@@ -16,6 +16,8 @@ from .const import (
     CONFIG_NUMBER_DEFINITIONS,
     DYNAMIC_BOUNDS_SYSTEM_POWER,
     DYNAMIC_BOUNDS_SYSTEM_POWER_CAP,
+    DYNAMIC_BOUNDS_FLEET_MIN_SOC,
+    FLEET_MIN_SOC_MARGIN_PCT,
     CONF_ENABLE_SYSTEM_POWER_LIMITS,
     CONF_MAX_PRICE_THRESHOLD,
     CONF_DISCHARGE_PRICE_THRESHOLD,
@@ -58,9 +60,11 @@ from .drivers.base import (
     KEY_MAX_DISCHARGE_POWER,
     KEY_SET_CHARGE_POWER,
     KEY_SET_DISCHARGE_POWER,
+    can_take_setpoint,
     canonical_key,
     is_observed,
 )
+from .control.pack_soc import effective_min_soc
 from .energy import effective_round_trip_efficiency
 from .infra.coordinator import MarstekVenusDataUpdateCoordinator
 from .infra.manual_control import assert_manual_control
@@ -382,10 +386,25 @@ class MarstekVenusNumber(CoordinatorEntity, NumberEntity):
                 "effective_max_charge_power",
                 self.coordinator.max_charge_power,
             )
+            old_configured = getattr(self.coordinator, "configured_max_charge_power", None)
             self.coordinator.configured_max_charge_power = int(value)
             self.coordinator.persist_battery_config("max_charge_power", int(value))
             _LOGGER.info("%s: Updated max_charge_power %dW → %dW (immediate sync)",
                          self.coordinator.name, old_value, int(value))
+            # The plan sizes its grid-charge slots with this limit, but per-battery
+            # limits stay out of predictive_balance_fingerprint (drivers also write
+            # them from the device). A user change re-plans here instead (#978).
+            if old_configured != int(value):
+                entry = getattr(self.coordinator, "_config_entry", None)
+                controller = (
+                    (self.hass.data.get(DOMAIN) or {})
+                    .get(getattr(entry, "entry_id", None), {})
+                    .get("controller")
+                )
+                if controller is not None:
+                    controller.invalidate_predictive_plan(
+                        f"{self.coordinator.name} max charge power changed"
+                    )
 
         # A driver that publishes the discharge ceiling under another key declares
         # it with ``canonical_key``; keep it on the same coordinator path as the
@@ -538,7 +557,12 @@ class ConfigNumberEntity(NumberEntity):
         # The solar safety margin follows a learned value until one is set
         # (like the efficiency): polled, as that value moves with the days.
         self._follows_learned = definition["key"] == CONF_PREDICTIVE_SAFETY_MARGIN_PCT
-        self._attr_should_poll = self._follows_learned
+        # A fleet-bound level is polled too: a minimum SOC changed on the device
+        # reaches the coordinator, not config_entry.data.
+        self._fleet_min_bound = (
+            definition.get("dynamic_bounds") == DYNAMIC_BOUNDS_FLEET_MIN_SOC
+        )
+        self._attr_should_poll = self._follows_learned or self._fleet_min_bound
         self._scale = definition.get("scale", 1)
 
     async def async_added_to_hass(self) -> None:
@@ -565,7 +589,19 @@ class ConfigNumberEntity(NumberEntity):
         capability attributes. Freezing the value in __init__ would only refresh
         on a full platform reload.
         """
-        return config_number_bounds(self._definition, self.entry.data)[0]
+        lo, hi = config_number_bounds(self._definition, self.entry.data)
+        if self._fleet_min_bound:
+            # The highest minimum a commanded battery is configured to keep
+            # (or its hardware holds back), plus the margin; one step under
+            # the maximum at most, so the slider keeps a range.
+            minimums = [
+                effective_min_soc(c)
+                for c in getattr(self._controller(), "coordinators", None) or ()
+                if can_take_setpoint(c)
+            ]
+            if minimums:
+                lo = min(max(minimums) + FLEET_MIN_SOC_MARGIN_PCT, hi - self._definition["step"])
+        return lo
 
     @property
     def native_max_value(self) -> float:

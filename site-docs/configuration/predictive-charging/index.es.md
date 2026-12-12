@@ -15,6 +15,8 @@ Los tres modos calculan si falta energía. La diferencia es quién decide cuánd
 
 **Úsalo si…** tu tarifa tiene periodos más baratos y quieres que Omnibattery compre solo la energía que espera que necesite la vivienda.
 
+**¿No tienes placas solares?** También funciona. Sin previsión solar, Omnibattery planifica sin sol: compra en las horas baratas lo que la vivienda gastará en las caras. La diferencia de precio tiene que cubrir las pérdidas de carga y descarga de la batería.
+
 **No lo necesitas si…** la energía de la red cuesta lo mismo todo el día, quieres que la batería cargue solo con solar o ya hay otro gestor energético que programa la carga desde red.
 
 ## Antes de empezar
@@ -116,7 +118,7 @@ Bajo cada encabezado, cada función es un grupo, separado por una línea: su int
 
     ### SOC mínimo garantizado
 
-    El balance energético total puede ser positivo mientras se prevé que la batería se vacíe antes de que empiece la solar. **SOC mínimo garantizado** añade energía suficiente para conservar el suelo seleccionado hasta que comience la producción solar efectiva. Precio dinámico elige periodos baratos elegibles antes de ese plazo; los límites de precio configurados y los bloqueos físicos siguen aplicándose, por lo que una garantía imposible aparece como déficit no cubierto.
+    El balance energético total puede ser positivo mientras se prevé que la batería se vacíe antes de que empiece la solar. **SOC mínimo garantizado** añade energía suficiente para tener el suelo seleccionado cuando comience la producción solar efectiva; antes, el plan puede usarlo en horas más caras y recomprarlo en otras más baratas. Precio dinámico elige periodos baratos elegibles antes de ese plazo; los límites de precio configurados y los bloqueos físicos siguen aplicándose, por lo que una garantía imposible aparece como déficit no cubierto.
 
     La carga se detiene en el suelo cuando esta reserva es la única razón para cargar. Se rearma tras caer el SOC cinco puntos porcentuales por debajo del suelo, evitando cambios repetidos en el límite.
 

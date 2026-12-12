@@ -144,7 +144,9 @@ class _World:
             lambda c: c.data["w"] if c.is_available else None,
         )
         self.solar_kw = 0.0
+        self.unmetered_w = 0.0
         self.controller = SimpleNamespace(
+            _external_loads=SimpleNamespace(unmetered_power_w=lambda: self.unmetered_w),
             consumption_sensor="sensor.grid",
             solar_production_sensor=None,
             hourly_balance_enabled=False,
@@ -255,6 +257,25 @@ def test_unreachable_battery_is_left_out_not_frozen(world):
     assert tracker.partial_s == pytest.approx(3600)
 
 
+def test_an_observed_battery_counts_as_part_of_the_house(world):
+    """#823: a read-only battery trading on its own (Zonneplan Nexus) is left
+    out of the saving, as the plan leaves it out of the fleet."""
+    world.batteries.append(SimpleNamespace(  # charging 2 kW from the grid
+        data={"w": -2000.0},
+        is_available=True,
+        capabilities=SimpleNamespace(supports_power_setpoint=False),
+    ))
+    world.batteries[0].data["w"] = 1000.0
+    world.grid_w = 1200.0 - 1000.0 + 2000.0
+    tracker = world.tracker()
+    tracker.sample()
+    world.run(tracker, 3600)
+
+    assert tracker.today.saving == pytest.approx(0.30)  # only the controlled 1 kW
+    assert tracker.today.without == pytest.approx((1.2 + 2.0) * 0.30)
+    assert tracker.partial_s == 0.0
+
+
 def test_midnight_starts_a_new_day_and_keeps_the_total(world):
     world.now = datetime(2026, 12, 1, 23, 30, 0)
     world.batteries[0].data["w"] = 1000.0
@@ -315,17 +336,17 @@ async def test_unreadable_total_loads_as_zero_and_keeps_the_start_date(world):
 # Prices of the moment
 # ----------------------------------------------------------------------
 
-def _pricing(buy, export_slots=None):
+def _pricing(buy, export_price=None):
     now = datetime(2026, 12, 1, 12, 30)
     mgr = object.__new__(PricingManager)
     mgr._get_current_price = lambda: buy
     mgr._now = lambda: now
-    mgr._has_export_curve = lambda: export_slots is not None
-    mgr.get_future_export_price_slots = lambda solar_bonus=True: [
+    mgr._has_export_curve = lambda: export_price is not None
+    mgr.get_future_export_price_slots = lambda: [
         SimpleNamespace(
             start=now.replace(minute=0),
             end=now.replace(minute=0) + timedelta(hours=1),
-            price=export_slots[0 if solar_bonus else 1],
+            price=export_price,
         )
     ]
     return mgr
@@ -335,12 +356,12 @@ def test_without_an_export_curve_the_sell_price_is_the_buy_price():
     assert _pricing(0.25).current_trade_prices() == (0.25, 0.25, 0.25)
 
 
-def test_export_curve_gives_the_sun_price_and_the_battery_price():
-    assert _pricing(0.25, (0.12, 0.08)).current_trade_prices() == (0.25, 0.12, 0.08)
+def test_export_curve_gives_one_sell_price_for_sun_and_battery():
+    assert _pricing(0.25, 0.12).current_trade_prices() == (0.25, 0.12, 0.12)
 
 
 def test_no_buy_price_means_no_prices():
-    assert _pricing(None, (0.12, 0.08)).current_trade_prices() is None
+    assert _pricing(None, 0.12).current_trade_prices() is None
 
 
 # ----------------------------------------------------------------------
@@ -499,3 +520,29 @@ def test_panel_card_has_its_texts_in_every_language():
     )
     for key in ("cardSavings", "savBare", "savSolarExport", "savSinceBoth", "savNoData", "savHistory", "savColTotal", "savNetBalance", "savCost", "savDetails"):
         assert len(re.findall(rf"\b{key}: \"", panel)) == 6, key
+
+
+@pytest.mark.parametrize("net_balance", [False, True])
+def test_a_load_the_meter_does_not_see_is_bought_not_sold(world, net_balance):
+    """The battery feeds 1 kW to a device behind the billing meter but outside
+    the grid sensor: the sensor reads an export, the bill an import avoided."""
+    world.controller.hourly_balance_enabled = net_balance
+    world.grid_w = -1000.0
+    world.batteries[0].data["w"] = 1000.0
+    world.unmetered_w = 1000.0
+    tracker = world.tracker()
+    world.run(tracker, 1800)
+    assert tracker.today.grid_sale == pytest.approx(0.0)
+    assert tracker.today.home_cover == pytest.approx(0.5 * 0.30, rel=0.02)
+    assert tracker.today.paid == pytest.approx(0.0, abs=1e-9)
+
+
+def test_sun_into_a_load_the_meter_does_not_see_is_not_sold(world):
+    world.controller.solar_production_sensor = "sensor.solar"
+    world.solar_kw = 1.0
+    world.grid_w = -1000.0
+    world.unmetered_w = 1000.0
+    tracker = world.tracker()
+    world.run(tracker, 1800)
+    assert tracker.today.solar_export == pytest.approx(0.0)
+    assert tracker.today.solar_self == pytest.approx(0.5 * 0.30, rel=0.02)

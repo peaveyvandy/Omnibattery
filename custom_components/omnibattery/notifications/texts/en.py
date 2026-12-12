@@ -227,6 +227,7 @@ TEXTS: dict[str, str | dict[str, str]] = {
     # --- plan.py: format_slot_start_notification ---
     "slot_start.title": "Predictive Charging: STARTED ({price:.4f} {unit})",
     "slot_start.charging": "⚡ Charging at max {power:g}W",
+    "slot_start.charging_kwh": "⚡ Charging {kwh:.2f} kWh in this slot",
     "slot_start.slot": "Slot: {span}",
     # English keeps the phase 3 text ("slot(s)"); other languages use their plural.
     "slot_start.next": {
@@ -255,7 +256,7 @@ TEXTS: dict[str, str | dict[str, str]] = {
         "'Set Forcible Charge/Discharge Power' controls, or — "
         "for batteries whose own integration offers more "
         "operating modes — select another mode there without "
-        "OmniBattery reverting it.\n\n"
+        "Omnibattery reverting it.\n\n"
         "Turn off Manual Mode to resume automatic control."
     ),
     # --- infra/alarm_notifier.py: AlarmNotifier._send (driver alarm labels stay English) ---

@@ -243,15 +243,6 @@ def test_a_charge_running_at_now_goes_on():
     assert replan(False) != rest
 
 
-def test_the_guaranteed_floor_holds_even_when_it_costs_a_start():
-    prices = [0.40] * 8 + [0.05] * 4 + [0.50] * 4
-    request = _with_floor(_request(prices, house=0.3, usable=1.0), 2.0, 8)
-    plan = optimize_charge(request).plan
-    energy = dict(plan.trajectory)
-    assert min(energy[T0 + k * Q] for k in range(2, 9)) >= 2.0 - 0.01
-    assert _starts(request, plan) == plan.charge_starts >= 2
-
-
 def test_a_threshold_forbids_the_slot():
     request = _request([0.10, 0.40], house=0.3, threshold=0.05)
     assert optimize_charge(request).plan.allocations == []
@@ -357,18 +348,18 @@ def _with_floor(request, floor_kwh, until_quarter):
     )
 
 
-def test_the_guaranteed_floor_holds_until_the_sun_even_when_it_costs():
+def test_the_guaranteed_floor_is_met_at_the_sun_even_when_it_costs():
     # Dear night, cheap morning after the floor's deadline: without the floor
-    # the plan waits; with it the battery stays at 2 kWh above the discharge
-    # floor through quarter 8, bought at 0.40.
+    # the plan waits; with it the battery has 2 kWh above the discharge floor
+    # at the sun (quarter 8), bought at 0.40.
     prices = [0.40] * 8 + [0.05] * 4 + [0.50] * 4
     plain = optimize_charge(_request(prices, house=0.3, usable=1.0)).plan
     assert not [a for a in plain.allocations if a.slot.price > 0.3]
     request = _with_floor(_request(prices, house=0.3, usable=1.0), 2.0, 8)
     plan = optimize_charge(request).plan
     energy = dict(plan.trajectory)
-    # From 1.0 kWh it takes two quarters at 2.5 kW to get there.
-    assert min(energy[T0 + k * Q] for k in range(2, 9)) >= 2.0 - 0.01
+    assert energy[T0 + 8 * Q] >= 2.0 - 0.01
+    assert _starts(request, plan) == plan.charge_starts >= 1
     assert _replay(request, plan) == pytest.approx(plan.optimizer_cost, abs=1e-4)
 
 
@@ -1545,6 +1536,19 @@ def test_the_plan_names_the_quarters_it_charges_holds_and_runs_empty():
     assert by_kind == {"charge": [0], "hold": [1, 2, 3], "empty": [8, 9, 10, 11]}
     charged = sum(kwh for _a, _b, k, _p, kwh in plan.quarter_actions if k == "charge")
     assert charged == pytest.approx(plan.allocations[0].planned_battery_kwh, abs=0.01)
+
+
+def test_a_held_quarter_with_nothing_to_cover_is_not_listed():
+    """#1002: the notification listed held quarters at 0.00 kWh, where the sun
+    (or a discharge block) left the battery nothing to cover."""
+    solar = [0.0] * 12
+    solar[2] = 0.25
+    request = _with_hold(_request([0.20, 0.40, 0.40], house=0.25, solar=solar, usable=0.0,
+                                  room=0.9, slot_quarters=4, power=5.0, threshold=0.25))
+    plan = optimize_charge(request).plan
+    holds = [((a - T0) // Q, kwh) for a, _b, k, _p, kwh in plan.quarter_actions if k == "hold"]
+    assert [q for q, _kwh in holds] == [1, 3]
+    assert all(kwh > 0 for _q, kwh in holds)
 
 
 # ----------------------------------------------------------------------

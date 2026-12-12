@@ -65,7 +65,7 @@ const I18N = {
     zoomReset: "All",
     infoModel: "Model", infoSoftware: "Software", infoSerial: "Serial", infoInverter: "Inverter", infoPowerModule: "Power module",
     placeholderMsg: "This view is coming in a future phase. For now, use the Overview view.",
-    cardSavings: "Savings today", savCost: "Cost today", savPaid: "Paid", savWithout: "Without battery", savBare: "Without panels or battery", savBattery: "Battery saving", savSolar: "Panels saving", savHomeCover: "Battery covering the house", savGridSale: "Battery sold to the grid", savGridCharge: "Grid charging", savStoredSun: "Sun stored (sale given up)", savSolarSelf: "Sun used by the house", savSolarExport: "Surplus sold", savSince: "Since {date}: {value} saved by the battery", savSinceBoth: "Since {date}: battery {battery} · panels {solar} · total {total}", savSellBuy: "Export valued at the buy price (no export price set).", savNoData: "{hours} h without data today.", savHistory: "By month", savMonth: "Month", savColBattery: "Battery", savColSolar: "Panels", savColTotal: "Total", savNetBalance: "Settled per hour (hourly net balance).", savDetails: "Details",
+    cardSavings: "Savings today", savCost: "Cost today", savPaid: "Paid", savWithout: "Without battery", savBare: "Without panels or battery", savBattery: "Battery saving", savSolar: "Panels saving", savHomeCover: "Battery covering the house", savGridSale: "Battery sold to the grid", savGridCharge: "Grid charging", savStoredSun: "Sun stored (sale given up)", savPending: "Negative because of stored sun; it evens out when the battery gives it back.", savSolarSelf: "Sun used by the house", savSolarExport: "Surplus (what would sell with no battery)", savDayTotal: "Today's total", savSince: "Since {date}: {value} saved by the battery", savSinceBoth: "Since {date}: battery {battery} · panels {solar} · total {total}", savSellBuy: "Export valued at the buy price (no export price set).", savNoData: "{hours} h without data today.", savHistory: "By month", savMonth: "Month", savColBattery: "Battery", savColSolar: "Panels", savColTotal: "Total", savNetBalance: "Settled per hour (hourly net balance).", savDetails: "Details",
     cardFlow: "Energy flow", cardSoc: "System status", cardDaily: "Energy today",
     cardWeekly: "Weekly energy", cardPower: "Power", cardSocToday: "SOC · today",
     dailyOperationTitle: "Daily operation", dailyOperationInterval: "15 min",
@@ -74,7 +74,7 @@ const I18N = {
     dailyOperationSolarWindow: "Solar window", dailyOperationSolarCharge: "Solar charge", dailyOperationGridCharge: "Grid charge", dailyOperationDischarge: "Battery discharge", dailyOperationEnergyToBattery: "Energy to battery", dailyOperationEnergyFromBattery: "Energy from battery", dailyOperationCause: "Cause", dailyOperationHourlyBalance: "Hourly net balance", dailyOperationHold: "Battery held in reserve",
     dailyOperationNotNeeded: "Grid charge not needed", dailyOperationGridStandby: "Grid charge if the sun falls short", dailyOperationNoAction: "No action", dailyOperationSetpoint: "Until setpoint",
     dailyOperationDelay: "Charge delayed", dailyOperationUnlock: "Estimated unlock: {time}", dailyOperationAxis: "kWh/15 min",
-    dailyOperationSolar: "Solar", dailyOperationConsumption: "Consumption", dailyOperationSoc: "Total SOC", dailyOperationSocMargin: "SOC with solar margin", dailyOperationPrice: "Grid price", dailyOperationLearned: "Learned profile",
+    dailyOperationSolar: "Solar", dailyOperationConsumption: "Consumption", dailyOperationSoc: "Total SOC", dailyOperationSocMargin: "SOC with solar margin", dailyOperationSolarMargin: "Solar with margin", dailyOperationPrice: "Grid price", dailyOperationLearned: "Learned profile",
     dailyOperationSinusoidal: "Sinusoidal fallback", dailyOperationGenericFallback: "Fallback estimate", dailyOperationZeroFallback: "Zero-solar fallback", dailyOperationFallback: "Fallback: {reason}", dailyOperationPlan: "Plan",
     dailyOperationObserved: "Observed", dailyOperationProjected: "Projected", dailyOperationPrevious: "Previous",
     dailyOperationNext: "Next", dailyOperationNow: "Now", dailyOperationCoverage: "Coverage", dailyOperationMode: "Mode",
@@ -115,8 +115,8 @@ const I18N = {
     active: "Active", inactive: "Inactive",
     ctlEmpty: "No controls. If this battery has disabled ones, enable them on the device (Settings → disabled entities).",
     ctlAdvanced: "Advanced settings",
-    ctlArrange: "Arrange", ctlArrangeHint: "Drag cards to reorder · controls are locked",
-    ctlCols: "Columns", ctlRows: "Rows", ctlAuto: "Auto",
+    ctlArrange: "Arrange", ctlArrangeHint: "Drag a card to move it · drag its corner to resize · controls are locked",
+    ctlResize: "Drag to resize · double-click for the default size",
     ctlHide: "Hide card", ctlShow: "Show card", ctlHidden: "Hidden cards",
     ctlLock: "Lock controls", ctlUnlock: "Unlock controls",
     sysEmptyTitle: "No controls available",
@@ -162,7 +162,7 @@ const I18N = {
     zoomReset: "Todo",
     infoModel: "Modelo", infoSoftware: "Software", infoSerial: "N.º serie", infoInverter: "Inversor", infoPowerModule: "Módulo de potencia",
     placeholderMsg: "Esta vista llegará en una próxima fase. Por ahora, usa la vista Resumen.",
-    cardSavings: "Ahorro de hoy", savCost: "Coste de hoy", savPaid: "Pagado", savWithout: "Sin batería", savBare: "Sin placas ni batería", savBattery: "Ahorro de la batería", savSolar: "Ahorro de las placas", savHomeCover: "Cubrir la casa con la batería", savGridSale: "Venta a red desde la batería", savGridCharge: "Carga de red", savStoredSun: "Sol guardado (venta a la que se renuncia)", savSolarSelf: "Sol consumido en casa", savSolarExport: "Excedente vendido", savSince: "Desde el {date}: {value} de ahorro de la batería", savSinceBoth: "Desde el {date}: batería {battery} · placas {solar} · total {total}", savSellBuy: "Exportación valorada al precio de compra (no hay precio de venta).", savNoData: "{hours} h sin datos hoy.", savHistory: "Por meses", savMonth: "Mes", savColBattery: "Batería", savColSolar: "Placas", savColTotal: "Total", savNetBalance: "Liquidado por horas (balance neto horario).", savDetails: "Detalles",
+    cardSavings: "Ahorro de hoy", savCost: "Coste de hoy", savPaid: "Pagado", savWithout: "Sin batería", savBare: "Sin placas ni batería", savBattery: "Ahorro de la batería", savSolar: "Ahorro de las placas", savHomeCover: "Cubrir la casa con la batería", savGridSale: "Venta a red desde la batería", savGridCharge: "Carga de red", savStoredSun: "Sol guardado (venta a la que se renuncia)", savPending: "En negativo por el sol guardado; se compensa cuando la batería lo devuelva.", savSolarSelf: "Sol consumido en casa", savSolarExport: "Excedente (lo que se vendería sin batería)", savDayTotal: "Total de hoy", savSince: "Desde el {date}: {value} de ahorro de la batería", savSinceBoth: "Desde el {date}: batería {battery} · placas {solar} · total {total}", savSellBuy: "Exportación valorada al precio de compra (no hay precio de venta).", savNoData: "{hours} h sin datos hoy.", savHistory: "Por meses", savMonth: "Mes", savColBattery: "Batería", savColSolar: "Placas", savColTotal: "Total", savNetBalance: "Liquidado por horas (balance neto horario).", savDetails: "Detalles",
     cardFlow: "Flujo de energía", cardSoc: "Estado del sistema", cardDaily: "Energía hoy",
     cardWeekly: "Energía semanal", cardPower: "Potencias", cardSocToday: "SOC · hoy",
     dailyOperationTitle: "Operación diaria", dailyOperationInterval: "15 min",
@@ -171,7 +171,7 @@ const I18N = {
     dailyOperationSolarWindow: "Ventana solar", dailyOperationSolarCharge: "Carga solar", dailyOperationGridCharge: "Carga de red", dailyOperationDischarge: "Descarga de batería", dailyOperationEnergyToBattery: "Energía a batería", dailyOperationEnergyFromBattery: "Energía desde batería", dailyOperationCause: "Causa", dailyOperationHourlyBalance: "Balance neto horario", dailyOperationHold: "Batería en reserva",
     dailyOperationNotNeeded: "Carga de red no necesaria", dailyOperationGridStandby: "Carga de red si falta sol", dailyOperationNoAction: "Sin acción", dailyOperationSetpoint: "Hasta el setpoint",
     dailyOperationDelay: "Carga retrasada", dailyOperationUnlock: "Desbloqueo estimado: {time}", dailyOperationAxis: "kWh/15 min",
-    dailyOperationSolar: "Solar", dailyOperationConsumption: "Consumo", dailyOperationSoc: "SOC total", dailyOperationSocMargin: "SOC con margen solar", dailyOperationPrice: "Precio de red", dailyOperationLearned: "Perfil aprendido",
+    dailyOperationSolar: "Solar", dailyOperationConsumption: "Consumo", dailyOperationSoc: "SOC total", dailyOperationSocMargin: "SOC con margen solar", dailyOperationSolarMargin: "Solar con margen", dailyOperationPrice: "Precio de red", dailyOperationLearned: "Perfil aprendido",
     dailyOperationSinusoidal: "Curva sinusoidal alternativa", dailyOperationGenericFallback: "Estimación alternativa", dailyOperationZeroFallback: "Previsión solar nula", dailyOperationFallback: "Estimación alternativa: {reason}", dailyOperationPlan: "Plan",
     dailyOperationObserved: "Observado", dailyOperationProjected: "Previsto", dailyOperationPrevious: "Anterior",
     dailyOperationNext: "Siguiente", dailyOperationNow: "Ahora", dailyOperationCoverage: "Cobertura", dailyOperationMode: "Modo",
@@ -212,8 +212,8 @@ const I18N = {
     active: "Activa", inactive: "Inactiva",
     ctlEmpty: "Sin controles. Si esta batería tiene alguno deshabilitado, actívalo en el dispositivo (Ajustes → entidades deshabilitadas).",
     ctlAdvanced: "Ajustes avanzados",
-    ctlArrange: "Reordenar", ctlArrangeHint: "Arrastra las tarjetas para reordenar · controles bloqueados",
-    ctlCols: "Columnas", ctlRows: "Filas", ctlAuto: "Auto",
+    ctlArrange: "Reordenar", ctlArrangeHint: "Arrastra una tarjeta para moverla · arrastra su esquina para cambiar el tamaño · controles bloqueados",
+    ctlResize: "Arrastra para cambiar el tamaño · doble clic para el tamaño por defecto",
     ctlHide: "Ocultar tarjeta", ctlShow: "Mostrar tarjeta", ctlHidden: "Tarjetas ocultas",
     ctlLock: "Bloquear controles", ctlUnlock: "Desbloquear controles",
     sysEmptyTitle: "Sin controles disponibles",
@@ -252,6 +252,8 @@ const I18N = {
   ca: {
     subtitle: "Tauler de control", statusSurplusHold: "Estat de retenció d'excedent per preu", statusDischargeReserve: "Estat de reserva de descàrrega", statusPredischarge: "Estat de predescàrrega intel·ligent", statusPredictive: "Estat de la càrrega predictiva", statusWeekly: "Estat de la càrrega setmanal completa", typeExcluded: "exclòs", typeAdditional: "addicional", statusTempLimit: "Estat del límit de càrrega per temperatura",
     ctlLock: "Bloqueja els controls", ctlUnlock: "Desbloqueja els controls",
+    ctlArrangeHint: "Arrossega una targeta per moure-la · arrossega'n la cantonada per canviar-ne la mida · controls bloquejats",
+    ctlResize: "Arrossega per canviar la mida · doble clic per a la mida per defecte",
     live: "En directe",
     evCharger: "Carregador VE",
     flowToggle: "Canviar diagrama",
@@ -260,7 +262,7 @@ const I18N = {
     zoomReset: "Tot",
     infoModel: "Model", infoSoftware: "Programari", infoSerial: "Núm. sèrie", infoInverter: "Inversor", infoPowerModule: "Mòdul de potència",
     placeholderMsg: "Aquesta vista arribarà en una fase futura. De moment, fes servir la vista Resum.",
-    cardSavings: "Estalvi d'avui", savCost: "Cost d'avui", savPaid: "Pagat", savWithout: "Sense bateria", savBare: "Sense plaques ni bateria", savBattery: "Estalvi de la bateria", savSolar: "Estalvi de les plaques", savHomeCover: "Cobrir la casa amb la bateria", savGridSale: "Venda a xarxa des de la bateria", savGridCharge: "Càrrega de xarxa", savStoredSun: "Sol guardat (venda a la qual es renuncia)", savSolarSelf: "Sol consumit a casa", savSolarExport: "Excedent venut", savSince: "Des del {date}: {value} d'estalvi de la bateria", savSinceBoth: "Des del {date}: bateria {battery} · plaques {solar} · total {total}", savSellBuy: "Exportació valorada al preu de compra (no hi ha preu de venda).", savNoData: "{hours} h sense dades avui.", savHistory: "Per mesos", savMonth: "Mes", savColBattery: "Bateria", savColSolar: "Plaques", savColTotal: "Total", savNetBalance: "Liquidat per hores (balanç net horari).", savDetails: "Detalls",
+    cardSavings: "Estalvi d'avui", savCost: "Cost d'avui", savPaid: "Pagat", savWithout: "Sense bateria", savBare: "Sense plaques ni bateria", savBattery: "Estalvi de la bateria", savSolar: "Estalvi de les plaques", savHomeCover: "Cobrir la casa amb la bateria", savGridSale: "Venda a xarxa des de la bateria", savGridCharge: "Càrrega de xarxa", savStoredSun: "Sol guardat (venda a la qual es renuncia)", savPending: "En negatiu pel sol guardat; es compensa quan la bateria el torni.", savSolarSelf: "Sol consumit a casa", savSolarExport: "Excedent (el que es vendria sense bateria)", savDayTotal: "Total d'avui", savSince: "Des del {date}: {value} d'estalvi de la bateria", savSinceBoth: "Des del {date}: bateria {battery} · plaques {solar} · total {total}", savSellBuy: "Exportació valorada al preu de compra (no hi ha preu de venda).", savNoData: "{hours} h sense dades avui.", savHistory: "Per mesos", savMonth: "Mes", savColBattery: "Bateria", savColSolar: "Plaques", savColTotal: "Total", savNetBalance: "Liquidat per hores (balanç net horari).", savDetails: "Detalls",
     cardFlow: "Flux d'energia", cardSoc: "Estat del sistema", cardDaily: "Energia avui",
     cardWeekly: "Energia setmanal", cardPower: "Potències", cardSocToday: "SOC · avui",
     dailyOperationTitle: "Operació diària", dailyOperationInterval: "15 min",
@@ -269,7 +271,7 @@ const I18N = {
     dailyOperationSolarWindow: "Finestra solar", dailyOperationSolarCharge: "Càrrega solar", dailyOperationGridCharge: "Càrrega de xarxa", dailyOperationDischarge: "Descàrrega de bateria", dailyOperationEnergyToBattery: "Energia a la bateria", dailyOperationEnergyFromBattery: "Energia des de la bateria", dailyOperationCause: "Causa", dailyOperationHourlyBalance: "Balanç net horari", dailyOperationHold: "Bateria en reserva",
     dailyOperationNotNeeded: "Càrrega de xarxa no necessària", dailyOperationGridStandby: "Càrrega de xarxa si falta sol", dailyOperationNoAction: "Sense acció", dailyOperationSetpoint: "Fins al setpoint",
     dailyOperationDelay: "Càrrega retardada", dailyOperationUnlock: "Desbloqueig estimat: {time}", dailyOperationAxis: "kWh/15 min",
-    dailyOperationSolar: "Solar", dailyOperationConsumption: "Consum", dailyOperationSoc: "SOC total", dailyOperationSocMargin: "SOC amb marge solar", dailyOperationPrice: "Preu de xarxa", dailyOperationLearned: "Perfil après",
+    dailyOperationSolar: "Solar", dailyOperationConsumption: "Consum", dailyOperationSoc: "SOC total", dailyOperationSocMargin: "SOC amb marge solar", dailyOperationSolarMargin: "Solar amb marge", dailyOperationPrice: "Preu de xarxa", dailyOperationLearned: "Perfil après",
     dailyOperationSinusoidal: "Corba sinusoidal alternativa", dailyOperationGenericFallback: "Estimació alternativa", dailyOperationZeroFallback: "Previsió solar nul·la", dailyOperationFallback: "Estimació alternativa: {reason}", dailyOperationPlan: "Pla",
     dailyOperationObserved: "Observat", dailyOperationProjected: "Previst", dailyOperationPrevious: "Anterior",
     dailyOperationNext: "Següent", dailyOperationNow: "Ara", dailyOperationCoverage: "Cobertura", dailyOperationMode: "Mode",
@@ -345,6 +347,8 @@ const I18N = {
   de: {
     subtitle: "Bedienfeld", statusSurplusHold: "Status Preisbremse Solarüberschuss", statusDischargeReserve: "Status Entladereserve", statusPredischarge: "Status intelligente Vorentladung", statusPredictive: "Status prädiktives Laden", statusWeekly: "Status wöchentliche Vollladung", typeExcluded: "ausgeschlossen", typeAdditional: "zusätzlich", statusTempLimit: "Status temperaturbasierte Ladebegrenzung",
     ctlLock: "Steuerelemente sperren", ctlUnlock: "Steuerelemente entsperren",
+    ctlArrangeHint: "Karte ziehen, um sie zu verschieben · Ecke ziehen, um die Größe zu ändern · Steuerelemente gesperrt",
+    ctlResize: "Ziehen, um die Größe zu ändern · Doppelklick für die Standardgröße",
     live: "Live",
     evCharger: "E-Auto-Lader",
     flowToggle: "Diagramm wechseln",
@@ -353,7 +357,7 @@ const I18N = {
     zoomReset: "Alles",
     infoModel: "Modell", infoSoftware: "Software", infoSerial: "Seriennr.", infoInverter: "Wechselrichter", infoPowerModule: "Leistungsmodul",
     placeholderMsg: "Diese Ansicht kommt in einer späteren Phase. Nutze vorerst die Übersicht.",
-    cardSavings: "Ersparnis heute", savCost: "Kosten heute", savPaid: "Bezahlt", savWithout: "Ohne Batterie", savBare: "Ohne Solar und Batterie", savBattery: "Ersparnis der Batterie", savSolar: "Ersparnis der Solaranlage", savHomeCover: "Haus aus der Batterie versorgt", savGridSale: "Aus der Batterie ins Netz verkauft", savGridCharge: "Netzladung", savStoredSun: "Gespeicherte Sonne (entgangener Verkauf)", savSolarSelf: "Im Haus verbrauchte Sonne", savSolarExport: "Verkaufter Überschuss", savSince: "Seit {date}: {value} durch die Batterie gespart", savSinceBoth: "Seit {date}: Batterie {battery} · Solar {solar} · gesamt {total}", savSellBuy: "Einspeisung zum Bezugspreis bewertet (kein Einspeisepreis gesetzt).", savNoData: "{hours} h ohne Daten heute.", savHistory: "Nach Monaten", savMonth: "Monat", savColBattery: "Batterie", savColSolar: "Solar", savColTotal: "Gesamt", savNetBalance: "Stundenweise abgerechnet (stündliche Saldierung).", savDetails: "Details",
+    cardSavings: "Ersparnis heute", savCost: "Kosten heute", savPaid: "Bezahlt", savWithout: "Ohne Batterie", savBare: "Ohne Solar und Batterie", savBattery: "Ersparnis der Batterie", savSolar: "Ersparnis der Solaranlage", savHomeCover: "Haus aus der Batterie versorgt", savGridSale: "Aus der Batterie ins Netz verkauft", savGridCharge: "Netzladung", savStoredSun: "Gespeicherte Sonne (entgangener Verkauf)", savPending: "Negativ wegen gespeicherter Sonne; gleicht sich aus, wenn die Batterie sie abgibt.", savSolarSelf: "Im Haus verbrauchte Sonne", savSolarExport: "Überschuss (Verkauf ohne Batterie)", savDayTotal: "Gesamt heute", savSince: "Seit {date}: {value} durch die Batterie gespart", savSinceBoth: "Seit {date}: Batterie {battery} · Solar {solar} · gesamt {total}", savSellBuy: "Einspeisung zum Bezugspreis bewertet (kein Einspeisepreis gesetzt).", savNoData: "{hours} h ohne Daten heute.", savHistory: "Nach Monaten", savMonth: "Monat", savColBattery: "Batterie", savColSolar: "Solar", savColTotal: "Gesamt", savNetBalance: "Stundenweise abgerechnet (stündliche Saldierung).", savDetails: "Details",
     cardFlow: "Energiefluss", cardSoc: "Systemstatus", cardDaily: "Energie heute",
     cardWeekly: "Wochenenergie", cardPower: "Leistung", cardSocToday: "SOC · heute",
     dailyOperationTitle: "Tagesbetrieb", dailyOperationInterval: "15 Min.",
@@ -362,7 +366,7 @@ const I18N = {
     dailyOperationSolarWindow: "Solarfenster", dailyOperationSolarCharge: "Solarladung", dailyOperationGridCharge: "Netzladung", dailyOperationDischarge: "Batterieentladung", dailyOperationEnergyToBattery: "Energie zur Batterie", dailyOperationEnergyFromBattery: "Energie aus der Batterie", dailyOperationCause: "Ursache", dailyOperationHourlyBalance: "Stündlicher Netzausgleich", dailyOperationHold: "Batterie in Reserve",
     dailyOperationNotNeeded: "Keine Netzladung erforderlich", dailyOperationGridStandby: "Netzladung, falls die Sonne nicht reicht", dailyOperationNoAction: "Keine Aktion", dailyOperationSetpoint: "Bis zum Sollwert",
     dailyOperationDelay: "Laden verzögert", dailyOperationUnlock: "Voraussichtliche Freigabe: {time}", dailyOperationAxis: "kWh/15 Min.",
-    dailyOperationSolar: "Solar", dailyOperationConsumption: "Verbrauch", dailyOperationSoc: "Gesamt-SOC", dailyOperationSocMargin: "SOC mit Solarmarge", dailyOperationPrice: "Netzpreis", dailyOperationLearned: "Gelerntes Profil",
+    dailyOperationSolar: "Solar", dailyOperationConsumption: "Verbrauch", dailyOperationSoc: "Gesamt-SOC", dailyOperationSocMargin: "SOC mit Solarmarge", dailyOperationSolarMargin: "Solar mit Marge", dailyOperationPrice: "Netzpreis", dailyOperationLearned: "Gelerntes Profil",
     dailyOperationSinusoidal: "Sinusförmige Ersatzkurve", dailyOperationGenericFallback: "Ersatzprognose", dailyOperationZeroFallback: "Solarprognose ohne Ertrag", dailyOperationFallback: "Ersatzprognose: {reason}", dailyOperationPlan: "Plan",
     dailyOperationObserved: "Beobachtet", dailyOperationProjected: "Prognostiziert", dailyOperationPrevious: "Zurück",
     dailyOperationNext: "Weiter", dailyOperationNow: "Jetzt", dailyOperationCoverage: "Abdeckung", dailyOperationMode: "Modus",
@@ -438,6 +442,8 @@ const I18N = {
   fr: {
     subtitle: "Panneau de contrôle", statusSurplusHold: "État de la retenue de surplus", statusDischargeReserve: "État de la réserve de décharge", statusPredischarge: "État de la pré-décharge intelligente", statusPredictive: "État de la charge prédictive", statusWeekly: "État de la charge complète hebdomadaire", typeExcluded: "exclu", typeAdditional: "supplémentaire", statusTempLimit: "État de la limite de charge par température",
     ctlLock: "Verrouiller les commandes", ctlUnlock: "Déverrouiller les commandes",
+    ctlArrangeHint: "Faites glisser une carte pour la déplacer · faites glisser son coin pour la redimensionner · commandes verrouillées",
+    ctlResize: "Faites glisser pour redimensionner · double-clic pour la taille par défaut",
     live: "En direct",
     evCharger: "Chargeur VE",
     flowToggle: "Changer de diagramme",
@@ -446,7 +452,7 @@ const I18N = {
     zoomReset: "Tout",
     infoModel: "Modèle", infoSoftware: "Logiciel", infoSerial: "N° série", infoInverter: "Onduleur", infoPowerModule: "Module de puissance",
     placeholderMsg: "Cette vue arrivera dans une phase ultérieure. Pour l'instant, utilisez la vue Résumé.",
-    cardSavings: "Économies du jour", savCost: "Coût du jour", savPaid: "Payé", savWithout: "Sans batterie", savBare: "Sans panneaux ni batterie", savBattery: "Économie de la batterie", savSolar: "Économie des panneaux", savHomeCover: "Maison couverte par la batterie", savGridSale: "Vente au réseau depuis la batterie", savGridCharge: "Charge réseau", savStoredSun: "Soleil stocké (vente abandonnée)", savSolarSelf: "Soleil consommé par la maison", savSolarExport: "Surplus vendu", savSince: "Depuis le {date} : {value} économisés par la batterie", savSinceBoth: "Depuis le {date} : batterie {battery} · panneaux {solar} · total {total}", savSellBuy: "Export valorisé au prix d'achat (aucun prix de vente défini).", savNoData: "{hours} h sans données aujourd'hui.", savHistory: "Par mois", savMonth: "Mois", savColBattery: "Batterie", savColSolar: "Panneaux", savColTotal: "Total", savNetBalance: "Réglé par heure (bilan net horaire).", savDetails: "Détails",
+    cardSavings: "Économies du jour", savCost: "Coût du jour", savPaid: "Payé", savWithout: "Sans batterie", savBare: "Sans panneaux ni batterie", savBattery: "Économie de la batterie", savSolar: "Économie des panneaux", savHomeCover: "Maison couverte par la batterie", savGridSale: "Vente au réseau depuis la batterie", savGridCharge: "Charge réseau", savStoredSun: "Soleil stocké (vente abandonnée)", savPending: "Négatif à cause du soleil stocké ; compensé quand la batterie le restitue.", savSolarSelf: "Soleil consommé par la maison", savSolarExport: "Surplus (ce qui se vendrait sans batterie)", savDayTotal: "Total du jour", savSince: "Depuis le {date} : {value} économisés par la batterie", savSinceBoth: "Depuis le {date} : batterie {battery} · panneaux {solar} · total {total}", savSellBuy: "Export valorisé au prix d'achat (aucun prix de vente défini).", savNoData: "{hours} h sans données aujourd'hui.", savHistory: "Par mois", savMonth: "Mois", savColBattery: "Batterie", savColSolar: "Panneaux", savColTotal: "Total", savNetBalance: "Réglé par heure (bilan net horaire).", savDetails: "Détails",
     cardFlow: "Flux d'énergie", cardSoc: "État du système", cardDaily: "Énergie aujourd'hui",
     cardWeekly: "Énergie hebdomadaire", cardPower: "Puissances", cardSocToday: "SOC · aujourd'hui",
     dailyOperationTitle: "Opération quotidienne", dailyOperationInterval: "15 min",
@@ -455,7 +461,7 @@ const I18N = {
     dailyOperationSolarWindow: "Fenêtre solaire", dailyOperationSolarCharge: "Charge solaire", dailyOperationGridCharge: "Charge réseau", dailyOperationDischarge: "Décharge batterie", dailyOperationEnergyToBattery: "Énergie vers la batterie", dailyOperationEnergyFromBattery: "Énergie depuis la batterie", dailyOperationCause: "Cause", dailyOperationHourlyBalance: "Bilan net horaire", dailyOperationHold: "Batterie en réserve",
     dailyOperationNotNeeded: "Charge réseau non nécessaire", dailyOperationGridStandby: "Charge réseau si le soleil manque", dailyOperationNoAction: "Aucune action", dailyOperationSetpoint: "Jusqu'au point de consigne",
     dailyOperationDelay: "Charge retardée", dailyOperationUnlock: "Déblocage estimé : {time}", dailyOperationAxis: "kWh/15 min",
-    dailyOperationSolar: "Solaire", dailyOperationConsumption: "Consommation", dailyOperationSoc: "SOC total", dailyOperationSocMargin: "SOC avec marge solaire", dailyOperationPrice: "Prix du réseau", dailyOperationLearned: "Profil appris",
+    dailyOperationSolar: "Solaire", dailyOperationConsumption: "Consommation", dailyOperationSoc: "SOC total", dailyOperationSocMargin: "SOC avec marge solaire", dailyOperationSolarMargin: "Solaire avec marge", dailyOperationPrice: "Prix du réseau", dailyOperationLearned: "Profil appris",
     dailyOperationSinusoidal: "Courbe sinusoïdale de secours", dailyOperationGenericFallback: "Estimation de secours", dailyOperationZeroFallback: "Prévision solaire nulle", dailyOperationFallback: "Estimation de secours : {reason}", dailyOperationPlan: "Plan",
     dailyOperationObserved: "Observé", dailyOperationProjected: "Prévu", dailyOperationPrevious: "Précédent",
     dailyOperationNext: "Suivant", dailyOperationNow: "Maintenant", dailyOperationCoverage: "Couverture", dailyOperationMode: "Mode",
@@ -531,6 +537,8 @@ const I18N = {
   nl: {
     subtitle: "Bedieningspaneel", statusSurplusHold: "Status prijsrem zonne-overschot", statusDischargeReserve: "Status ontlaadreserve", statusPredischarge: "Status slim voorontladen", statusPredictive: "Status voorspellend laden", statusWeekly: "Status wekelijkse volledige lading", typeExcluded: "uitgesloten", typeAdditional: "extra", statusTempLimit: "Status temperatuurbegrenzing laden",
     ctlLock: "Bediening vergrendelen", ctlUnlock: "Bediening ontgrendelen",
+    ctlArrangeHint: "Sleep een kaart om hem te verplaatsen · sleep de hoek om het formaat te wijzigen · bediening vergrendeld",
+    ctlResize: "Sleep om het formaat te wijzigen · dubbelklik voor de standaardgrootte",
     live: "Live",
     evCharger: "EV-lader",
     flowToggle: "Diagram wisselen",
@@ -539,7 +547,7 @@ const I18N = {
     zoomReset: "Alles",
     infoModel: "Model", infoSoftware: "Software", infoSerial: "Serienr.", infoInverter: "Omvormer", infoPowerModule: "Vermogensmodule",
     placeholderMsg: "Deze weergave komt in een latere fase. Gebruik voorlopig het Overzicht.",
-    cardSavings: "Besparing vandaag", savCost: "Kosten vandaag", savPaid: "Betaald", savWithout: "Zonder batterij", savBare: "Zonder zonnepanelen of batterij", savBattery: "Besparing batterij", savSolar: "Besparing zonnepanelen", savHomeCover: "Huis gedekt door de batterij", savGridSale: "Vanuit de batterij aan het net verkocht", savGridCharge: "Netladen", savStoredSun: "Zon opgeslagen (misgelopen verkoop)", savSolarSelf: "Zon in huis verbruikt", savSolarExport: "Overschot verkocht", savSince: "Sinds {date}: {value} bespaard door de batterij", savSinceBoth: "Sinds {date}: batterij {battery} · zonnepanelen {solar} · totaal {total}", savSellBuy: "Teruglevering gewaardeerd tegen de inkoopprijs (geen terugleverprijs ingesteld).", savNoData: "{hours} u zonder gegevens vandaag.", savHistory: "Per maand", savMonth: "Maand", savColBattery: "Batterij", savColSolar: "Zonnepanelen", savColTotal: "Totaal", savNetBalance: "Per uur verrekend (saldering per uur).", savDetails: "Details",
+    cardSavings: "Besparing vandaag", savCost: "Kosten vandaag", savPaid: "Betaald", savWithout: "Zonder batterij", savBare: "Zonder zonnepanelen of batterij", savBattery: "Besparing batterij", savSolar: "Besparing zonnepanelen", savHomeCover: "Huis gedekt door de batterij", savGridSale: "Vanuit de batterij aan het net verkocht", savGridCharge: "Netladen", savStoredSun: "Zon opgeslagen (misgelopen verkoop)", savPending: "Negatief door opgeslagen zon; wordt goedgemaakt als de batterij die teruggeeft.", savSolarSelf: "Zon in huis verbruikt", savSolarExport: "Overschot (verkoop zonder batterij)", savDayTotal: "Totaal vandaag", savSince: "Sinds {date}: {value} bespaard door de batterij", savSinceBoth: "Sinds {date}: batterij {battery} · zonnepanelen {solar} · totaal {total}", savSellBuy: "Teruglevering gewaardeerd tegen de inkoopprijs (geen terugleverprijs ingesteld).", savNoData: "{hours} u zonder gegevens vandaag.", savHistory: "Per maand", savMonth: "Maand", savColBattery: "Batterij", savColSolar: "Zonnepanelen", savColTotal: "Totaal", savNetBalance: "Per uur verrekend (saldering per uur).", savDetails: "Details",
     cardFlow: "Energiestroom", cardSoc: "Systeemstatus", cardDaily: "Energie vandaag",
     cardWeekly: "Energie per week", cardPower: "Vermogen", cardSocToday: "SOC · vandaag",
     dailyOperationTitle: "Dagelijkse werking", dailyOperationInterval: "15 min",
@@ -548,7 +556,7 @@ const I18N = {
     dailyOperationSolarWindow: "Zonnevenster", dailyOperationSolarCharge: "Laden met zonne-energie", dailyOperationGridCharge: "Laden vanaf net", dailyOperationDischarge: "Batterij ontladen", dailyOperationEnergyToBattery: "Energie naar batterij", dailyOperationEnergyFromBattery: "Energie uit batterij", dailyOperationCause: "Oorzaak", dailyOperationHourlyBalance: "Uurbalans", dailyOperationHold: "Batterij in reserve",
     dailyOperationNotNeeded: "Laden vanaf net niet nodig", dailyOperationGridStandby: "Laden vanaf net als de zon tekortschiet", dailyOperationNoAction: "Geen actie", dailyOperationSetpoint: "Tot setpoint",
     dailyOperationDelay: "Laden vertraagd", dailyOperationUnlock: "Geschatte vrijgave: {time}", dailyOperationAxis: "kWh/15 min",
-    dailyOperationSolar: "Zon", dailyOperationConsumption: "Verbruik", dailyOperationSoc: "Totale SOC", dailyOperationSocMargin: "SOC met zonnemarge", dailyOperationPrice: "Netprijs", dailyOperationLearned: "Geleerd profiel",
+    dailyOperationSolar: "Zon", dailyOperationConsumption: "Verbruik", dailyOperationSoc: "Totale SOC", dailyOperationSocMargin: "SOC met zonnemarge", dailyOperationSolarMargin: "Zon met marge", dailyOperationPrice: "Netprijs", dailyOperationLearned: "Geleerd profiel",
     dailyOperationSinusoidal: "Alternatieve sinuscurve", dailyOperationGenericFallback: "Alternatieve prognose", dailyOperationZeroFallback: "Zonneprognose zonder opbrengst", dailyOperationFallback: "Alternatieve prognose: {reason}", dailyOperationPlan: "Plan",
     dailyOperationObserved: "Geobserveerd", dailyOperationProjected: "Verwacht", dailyOperationPrevious: "Vorige",
     dailyOperationNext: "Volgende", dailyOperationNow: "Nu", dailyOperationCoverage: "Dekking", dailyOperationMode: "Modus",
@@ -1398,6 +1406,18 @@ const DEFAULT_SYS_ORDER = (() => {
   return out;
 })();
 
+// Control canvas grid (see _gridBox). A column step and a row step each include
+// the gap between cards. Default card: 4 columns (662 px), so four sit side by
+// side on a 4K screen at 125 % (3072 px) with HA's sidebar open (16 columns).
+// Rows of 40 px: a card with one switch is 3 rows; rounding a card up to whole
+// rows leaves at most ~37 px spare at its foot.
+const CTL_COL = 170;
+const CTL_ROW = 40;
+const CTL_GAP = 18; // = --gap
+const CTL_CARD_COLS = 4;
+const CTL_MIN_COLS = 2;
+const CTL_MIN_ROWS = 3;
+
 // Control-tab help text, sourced verbatim from the options-flow data_description
 // (strings.json / translations). Keyed by section tk or entity translation_key.
 // Shown as a hover title + tap popover. English is the fallback (see _help).
@@ -1477,18 +1497,18 @@ const SYS_HELP = {
     pd_min_discharge_power: "Minimum power for discharging. Below this threshold, the controller stays idle instead of discharging at low power. 0 = disabled. Default: 0 W (off).",
     pd_relay_cooldown: "Anti-chatter: once the battery engages, it stays on at least this long before returning to idle, so the relay doesn't toggle when the grid hovers at the deadband edge during solar ramp-up/down. While held it runs at the PD min charge/discharge power (or 100 W if that is 0). Large imbalances bypass it. 0 = disabled. Default: 0 s (off).",
     pd_min_cycle_interval: "Minimum spacing between event-driven control cycles. Grid-sensor updates arriving sooner than this are dropped, so a fast meter can't flood slow Modbus bridges (e.g. Elfin EW11) with write bursts. The 2 s safety timer also keeps the last command inside this window (safety checks still act at once). 0 = disabled. Default: 1 s.",
-    pd_target_grid_power: "Grid power setpoint the controller regulates to. Positive = import from grid (battery charges), negative = export to grid (battery discharges), 0 = net zero. The export range follows your total configured battery power, narrowed by the system power limits when enabled; the import range reaches your contracted power when it is set, since the house draws from the same meter. Default: 0 W.",
+    pd_target_grid_power: "Grid power setpoint the controller regulates to. Positive = import from grid (battery charges), negative = export to grid (battery discharges), 0 = net zero. A positive value charges from the grid at any price: the Charge price ceiling doesn't limit it. The export range follows your total configured battery power, narrowed by the system power limits when enabled; the import range reaches your contracted power when it is set, since the house draws from the same meter. Default: 0 W.",
     system_max_charge_power: "Optional cap for combined charge power across all active batteries. 0 = disabled; per-battery limits still apply. Default: 0 W (off).",
     system_max_discharge_power: "Optional cap for combined discharge power across all active batteries. 0 = disabled; per-battery limits still apply. Default: 0 W (off).",
     max_contracted_power: "Most power you want to draw from the grid, in watts: your contracted power (ICP) or, with a capacity tariff, your monthly peak. Grid charging stays under it, and the battery covers the house above it. Default: 7000 W.",
     grid_import_window_15min: "On: the Maximum grid import limits the average import of each 15-minute quarter, as capacity tariffs bill it (Belgium). A short spike is let through when the quarter has budget left, and import is pulled down for the rest of the quarter after a spike the battery could not cover. Off: it limits every instant, as a breaker needs. Grid charging never goes above the Maximum grid import either way. Your grid sensor must be the billing meter. Default: off (on in Belgium).",
-    predictive_safety_margin_pct: "Share of the forecast sun the plan does not count on. It is taken off the sun used to decide whether to charge, kept as extra room before negative-price hours (as far as the battery can charge it) and added to the surplus hold target. 0 turns it off. The room before negative-price hours uses 10 % while no value is set. Until you set a value, the margin follows the one learned from your last 14 days (how far the day's first forecast fell short of the real sun, 80th percentile, up to 50 %), tagged “measured”. To go back to it, tap the value and choose “Use measured”. Default: learned (10 % until there are 7 days).",
+    predictive_safety_margin_pct: "Share of the forecast sun the plan does not count on. It is taken off the sun used to decide whether to charge, kept as extra room before negative-price hours (as far as the battery can charge it) and added to the surplus hold target. 0 turns it off. The room before negative-price hours uses 10 % while no value is set. Until you set a value, the margin follows the one learned from your last 7 days (how far the day's first forecast fell short of the real sun, 80th percentile, up to 50 %), tagged “measured”. To go back to it, tap the value and choose “Use measured”. Default: learned (10 % until there are 7 days).",
     min_soc_floor_enabled: "Master switch for the guaranteed minimum SOC. On: grid charging honours the minimum SOC set below. Off: the floor is ignored and charging follows the solar forecast alone. Default: off.",
-    predictive_min_soc_floor: "A floor on the current SOC, with a hysteresis band against re-triggering: if any battery drops below it, a grid charge brings the fleet back up, even when the energy balance shows no deficit. A safety net against forecast errors. With Dynamic Pricing, until the next sun the plan also holds the batteries at it; with a manual charge price ceiling it discharges below it only in hours dearer than buying that energy back at the ceiling. Only applies while Guaranteed minimum SOC is on. Default: 20 %.",
+    predictive_min_soc_floor: "A floor on the current SOC, with a hysteresis band against re-triggering: if any battery drops below it, a grid charge brings the fleet back up, even when the energy balance shows no deficit. A safety net against forecast errors. With Dynamic Pricing the plan has the batteries at it by the next sun, within that band: it buys what is missing in the cheapest hours before then, and discharges below it only in hours dearer than buying that energy back (with a manual charge price ceiling, at the ceiling). Only applies while Guaranteed minimum SOC is on. Default: 20 %.",
     delay_safety_margin_min: "Hours before sunset by which charging must be complete. Higher values unlock charging earlier. Default: 1 h.",
     charge_delay_balance_deadband_kwh: "Tolerance on the energy-balance check. The delay only unlocks when usable battery + solar forecast falls short of expected consumption by more than this. Higher values hold the delay longer on balanced days; 0 = unlock on any shortfall. Default: 0.5 kWh.",
     delay_soc_setpoint_enabled: "When on, the battery first charges to the delay target SOC before the solar charge delay holds off further charging. Default: off.",
-    delay_soc_setpoint: "The SOC the battery must reach before the solar delay kicks in. Minimum is 12 % — the Venus battery minimum discharge SOC. Default: 50 %.",
+    delay_soc_setpoint: "The SOC the battery must reach before the solar delay kicks in. Minimum: 5 points above the highest minimum SOC set on your batteries. Default: 50 %.",
     capacity_protection_soc_threshold: "When average battery SOC drops below this value, the battery stops covering ordinary consumption and only covers the load above the Maximum grid import. Default: 30 %.",
     secTempLimit: "When enabled, charge power is reduced when a battery gets hot: full power at or below the temperature limit, ramping down to the minimum over the band, and back up as it cools.",
     temp_charge_limit_c: "Charging runs at full power at or below this temperature; above it the derate begins. Default: 40 °C.",
@@ -1578,18 +1598,18 @@ const SYS_HELP = {
     pd_min_discharge_power: "Potencia mínima para descargar. Por debajo de este umbral, el controlador queda en reposo en vez de descargar a baja potencia. 0 = desactivado. Por defecto: 0 W (desactivado).",
     pd_relay_cooldown: "Anti-chasquido: una vez la batería engancha, sigue activa al menos este tiempo antes de volver a reposo, para que el relé no conmute cuando la red ronda el borde de la banda muerta durante la rampa solar (amanecer/anochecer). Mientras se mantiene, funciona a la potencia mín. de carga/descarga PD (o 100 W si es 0). Desequilibrios grandes lo saltan. 0 = desactivado. Por defecto: 0 s (desactivado).",
     pd_min_cycle_interval: "Separación mínima entre ciclos de control disparados por evento. Las actualizaciones del sensor de red que llegan antes de este tiempo se descartan, para que un medidor rápido no sature puentes Modbus lentos (p. ej. Elfin EW11) con ráfagas de escritura. El temporizador de seguridad de 2 s también mantiene la última orden dentro de esta ventana (las protecciones actúan igualmente al momento). 0 = desactivado. Por defecto: 1 s.",
-    pd_target_grid_power: "Consigna de potencia de red que regula el controlador. Positivo = importar de red (la batería carga), negativo = exportar a red (la batería descarga), 0 = balance neto cero. El rango de exportación sigue la potencia total configurada de tus baterías, limitado por los límites de potencia del sistema cuando están activos; el de importación llega hasta tu potencia contratada si está configurada, porque la casa consume del mismo contador. Por defecto: 0 W.",
+    pd_target_grid_power: "Consigna de potencia de red que regula el controlador. Positivo = importar de red (la batería carga), negativo = exportar a red (la batería descarga), 0 = balance neto cero. Un valor positivo carga de la red a cualquier precio: el Techo de precio de carga no lo limita. El rango de exportación sigue la potencia total configurada de tus baterías, limitado por los límites de potencia del sistema cuando están activos; el de importación llega hasta tu potencia contratada si está configurada, porque la casa consume del mismo contador. Por defecto: 0 W.",
     system_max_charge_power: "Limite opcional para la potencia de carga combinada de todas las baterias activas. 0 = desactivado; los limites por bateria siguen aplicandose. Por defecto: 0 W (desactivado).",
     system_max_discharge_power: "Limite opcional para la potencia de descarga combinada de todas las baterias activas. 0 = desactivado; los limites por bateria siguen aplicandose. Por defecto: 0 W (desactivado).",
     max_contracted_power: "Máxima potencia que quieres tomar de la red, en vatios: tu potencia contratada (ICP) o, con tarifa por capacidad, tu pico mensual. La carga desde la red se mantiene por debajo y la batería cubre la casa por encima. Por defecto: 7000 W.",
     grid_import_window_15min: "Activado: el máximo de importación de red limita la media de cada cuarto de hora, como lo facturan las tarifas por capacidad (Bélgica). Se deja pasar un pico corto si al cuarto de hora le queda margen, y tras un pico que la batería no pudo cubrir se baja la importación el resto del cuarto de hora. Desactivado: limita cada instante, como exige un magnetotérmico. La carga desde la red nunca supera el máximo en ningún caso. Tu sensor de red debe ser el contador de facturación. Por defecto: desactivado (activado en Bélgica).",
-    predictive_safety_margin_pct: "Parte del sol previsto con la que el plan no cuenta. Se resta del sol usado para decidir si cargar, se guarda como hueco extra antes de las horas de precio negativo (hasta lo que la batería puede cargar) y se suma al objetivo de la retención de excedente. 0 lo desactiva. El hueco antes de precio negativo usa el 10 % mientras no fijes un valor. Hasta que fijes uno, el margen sigue el aprendido de tus últimos 14 días (cuánto se quedó corta la primera previsión del día frente al sol real, percentil 80, hasta 50 %), con la etiqueta «medido». Para volver a él, toca el valor y elige «Usar la medida». Por defecto: aprendido (10 % hasta tener 7 días).",
+    predictive_safety_margin_pct: "Parte del sol previsto con la que el plan no cuenta. Se resta del sol usado para decidir si cargar, se guarda como hueco extra antes de las horas de precio negativo (hasta lo que la batería puede cargar) y se suma al objetivo de la retención de excedente. 0 lo desactiva. El hueco antes de precio negativo usa el 10 % mientras no fijes un valor. Hasta que fijes uno, el margen sigue el aprendido de tus últimos 7 días (cuánto se quedó corta la primera previsión del día frente al sol real, percentil 80, hasta 50 %), con la etiqueta «medido». Para volver a él, toca el valor y elige «Usar la medida». Por defecto: aprendido (10 % hasta tener 7 días).",
     min_soc_floor_enabled: "Interruptor principal del SOC mínimo garantizado. Activado: la carga de red respeta el SOC mínimo fijado abajo. Desactivado: se ignora el suelo y la carga sigue solo la previsión solar. Por defecto: desactivado.",
-    predictive_min_soc_floor: "Un suelo sobre el SOC actual, con banda de histéresis frente a nuevos disparos: si alguna batería cae por debajo, una carga de red sube todo el parque, aunque el balance energético no muestre déficit. Una red de seguridad ante errores de previsión. Con Precio dinámico, hasta el siguiente amanecer el plan además retiene las baterías en él; con techo manual de precio de carga solo descarga por debajo en horas más caras que recomprar esa energía al techo. Solo se aplica con SOC mínimo garantizado activado. Por defecto: 20 %.",
+    predictive_min_soc_floor: "Un suelo sobre el SOC actual, con banda de histéresis frente a nuevos disparos: si alguna batería cae por debajo, una carga de red sube todo el parque, aunque el balance energético no muestre déficit. Una red de seguridad ante errores de previsión. Con Precio dinámico el plan tiene las baterías en él al siguiente amanecer, dentro de esa banda: compra lo que falte en las horas más baratas de antes y solo descarga por debajo en horas más caras que recomprar esa energía (con techo manual de precio de carga, al techo). Solo se aplica con SOC mínimo garantizado activado. Por defecto: 20 %.",
     delay_safety_margin_min: "Horas antes de la puesta de sol en las que se garantiza que la carga habrá terminado. Valores más altos desbloquean la carga antes. Por defecto: 1 h.",
     charge_delay_balance_deadband_kwh: "Tolerancia en el cálculo de balance energético. El retardo solo se desbloquea cuando batería utilizable + previsión solar queda por debajo del consumo esperado en más de este valor. Valores más altos mantienen el retardo más tiempo en días equilibrados; 0 = desbloquear ante cualquier déficit. Por defecto: 0,5 kWh.",
     delay_soc_setpoint_enabled: "Al activarlo, la batería carga primero hasta el SOC objetivo antes de que el retraso de carga solar detenga la carga. Por defecto: desactivado.",
-    delay_soc_setpoint: "SOC mínimo que debe alcanzar la batería antes de que el retraso solar entre en funcionamiento. El valor mínimo es el 12 % (SOC mínimo de descarga de las baterías Venus). Por defecto: 50 %.",
+    delay_soc_setpoint: "SOC mínimo que debe alcanzar la batería antes de que el retraso solar entre en funcionamiento. Mínimo: 5 puntos por encima del SOC mínimo más alto configurado en tus baterías. Por defecto: 50 %.",
     capacity_protection_soc_threshold: "Cuando el SOC medio de las baterías baje de este valor, la batería dejará de cubrir el consumo normal y solo cubrirá la carga por encima del máximo de importación de red. Por defecto: 30 %.",
     secTempLimit: "Cuando está activado, la potencia de carga se reduce cuando una batería se calienta: plena potencia al límite de temperatura o por debajo, bajando hasta el mínimo a lo largo de la banda y subiendo de nuevo al enfriarse.",
     temp_charge_limit_c: "La carga funciona a plena potencia a esta temperatura o por debajo; por encima empieza la reducción. Por defecto: 40 °C.",
@@ -1679,18 +1699,18 @@ const SYS_HELP = {
     pd_min_discharge_power: "Potència mínima per descarregar. Per sota d'aquest llindar, el controlador queda en repòs en lloc de descarregar a baixa potència. 0 = desactivat. Per defecte: 0 W (desactivat).",
     pd_relay_cooldown: "Anti-espetec: un cop la bateria s'enganxa, segueix activa almenys aquest temps abans de tornar al repòs, perquè el relé no commuti quan la xarxa ronda la vora de la banda morta durant la rampa solar (alba/capvespre). Mentre es manté, funciona a la potència mín. de càrrega/descàrrega PD (o 100 W si és 0). Desequilibris grans l'ometen. 0 = desactivat. Per defecte: 0 s (desactivat).",
     pd_min_cycle_interval: "Separació mínima entre cicles de control disparats per esdeveniment. Les actualitzacions del sensor de xarxa que arriben abans d'aquest temps es descarten, perquè un mesurador ràpid no saturi ponts Modbus lents (p. ex. Elfin EW11) amb ràfegues d'escriptura. El temporitzador de seguretat de 2 s també manté l'última ordre dins d'aquesta finestra (les proteccions actuen igualment a l'instant). 0 = desactivat. Per defecte: 1 s.",
-    pd_target_grid_power: "Consigna de potència de xarxa que regula el controlador. Positiu = importar de la xarxa (la bateria carrega), negatiu = exportar a la xarxa (la bateria descarrega), 0 = balanç net zero. El rang d'exportació segueix la potència total configurada de les teves bateries, limitat pels límits de potència del sistema quan estan actius; el d'importació arriba fins a la teva potència contractada si està configurada, perquè la casa consumeix del mateix comptador. Per defecte: 0 W.",
+    pd_target_grid_power: "Consigna de potència de xarxa que regula el controlador. Positiu = importar de la xarxa (la bateria carrega), negatiu = exportar a la xarxa (la bateria descarrega), 0 = balanç net zero. Un valor positiu carrega de la xarxa a qualsevol preu: el Sostre de preu de càrrega no el limita. El rang d'exportació segueix la potència total configurada de les teves bateries, limitat pels límits de potència del sistema quan estan actius; el d'importació arriba fins a la teva potència contractada si està configurada, perquè la casa consumeix del mateix comptador. Per defecte: 0 W.",
     system_max_charge_power: "Límit opcional per a la potència de càrrega combinada de totes les bateries actives. 0 = desactivat; els límits per bateria segueixen aplicant-se. Per defecte: 0 W (desactivat).",
     system_max_discharge_power: "Límit opcional per a la potència de descàrrega combinada de totes les bateries actives. 0 = desactivat; els límits per bateria segueixen aplicant-se. Per defecte: 0 W (desactivat).",
     max_contracted_power: "Màxima potència que vols prendre de la xarxa, en watts: la teva potència contractada (ICP) o, amb tarifa per capacitat, el teu pic mensual. La càrrega des de la xarxa es manté per sota i la bateria cobreix la casa per sobre. Per defecte: 7000 W.",
     grid_import_window_15min: "Activat: el màxim d'importació de xarxa limita la mitjana de cada quart d'hora, tal com el facturen les tarifes per capacitat (Bèlgica). Es deixa passar un pic curt si al quart d'hora li queda marge, i després d'un pic que la bateria no ha pogut cobrir es baixa la importació la resta del quart d'hora. Desactivat: limita cada instant, com exigeix un magnetotèrmic. La càrrega des de la xarxa mai supera el màxim en cap cas. El teu sensor de xarxa ha de ser el comptador de facturació. Per defecte: desactivat (activat a Bèlgica).",
-    predictive_safety_margin_pct: "Part del sol previst amb què el pla no compta. Es resta del sol usat per decidir si carregar, es guarda com a espai extra abans de les hores de preu negatiu (fins al que la bateria pot carregar) i se suma a l'objectiu de la retenció d'excedent. 0 el desactiva. L'espai abans de preu negatiu fa servir el 10 % mentre no fixis un valor. Fins que en fixis un, el marge segueix l'après dels teus últims 14 dies (quant es va quedar curta la primera previsió del dia respecte al sol real, percentil 80, fins al 50 %), amb l'etiqueta «mesurat». Per tornar-hi, toca el valor i tria «Fer servir la mesurada». Per defecte: après (10 % fins a tenir 7 dies).",
+    predictive_safety_margin_pct: "Part del sol previst amb què el pla no compta. Es resta del sol usat per decidir si carregar, es guarda com a espai extra abans de les hores de preu negatiu (fins al que la bateria pot carregar) i se suma a l'objectiu de la retenció d'excedent. 0 el desactiva. L'espai abans de preu negatiu fa servir el 10 % mentre no fixis un valor. Fins que en fixis un, el marge segueix l'après dels teus últims 7 dies (quant es va quedar curta la primera previsió del dia respecte al sol real, percentil 80, fins al 50 %), amb l'etiqueta «mesurat». Per tornar-hi, toca el valor i tria «Fer servir la mesurada». Per defecte: après (10 % fins a tenir 7 dies).",
     min_soc_floor_enabled: "Interruptor principal del SOC mínim garantit. Activat: la càrrega de xarxa respecta el SOC mínim fixat a sota. Desactivat: s'ignora el sòl i la càrrega segueix només la previsió solar. Per defecte: desactivat.",
-    predictive_min_soc_floor: "Un sòl sobre el SOC actual, amb banda d'histèresi contra nous disparaments: si alguna bateria hi cau per sota, una càrrega de xarxa puja tot el parc, encara que el balanç energètic no mostri dèficit. Una xarxa de seguretat davant errors de previsió. Amb Preu dinàmic, fins a la següent sortida del sol el pla, a més, reté les bateries en aquest nivell; amb sostre manual de preu de càrrega només descarrega per sota en hores més cares que recomprar aquesta energia al sostre. Només s'aplica amb SOC mínim garantit activat. Per defecte: 20 %.",
+    predictive_min_soc_floor: "Un sòl sobre el SOC actual, amb banda d'histèresi contra nous disparaments: si alguna bateria hi cau per sota, una càrrega de xarxa puja tot el parc, encara que el balanç energètic no mostri dèficit. Una xarxa de seguretat davant errors de previsió. Amb Preu dinàmic el pla té les bateries en aquest nivell a la següent sortida del sol, dins d'aquesta banda: compra el que falti en les hores més barates d'abans i només descarrega per sota en hores més cares que recomprar aquesta energia (amb sostre manual de preu de càrrega, al sostre). Només s'aplica amb SOC mínim garantit activat. Per defecte: 20 %.",
     delay_safety_margin_min: "Hores abans de la posta de sol en què es garanteix que la càrrega haurà acabat. Valors més alts desbloquegen la càrrega abans. Per defecte: 1 h.",
     charge_delay_balance_deadband_kwh: "Tolerància en el càlcul de balanç energètic. El retard només es desbloqueja quan bateria utilitzable + previsió solar queda per sota del consum esperat en més d'aquest valor. Valors més alts mantenen el retard més temps en dies equilibrats; 0 = desbloquejar davant de qualsevol dèficit. Per defecte: 0,5 kWh.",
     delay_soc_setpoint_enabled: "En activar-lo, la bateria carrega primer fins al SOC objectiu abans que el retard de càrrega solar aturi la càrrega. Per defecte: desactivat.",
-    delay_soc_setpoint: "SOC mínim que ha d'assolir la bateria abans que el retard solar entri en funcionament. El valor mínim és el 12 % (SOC mínim de descàrrega de les bateries Venus). Per defecte: 50 %.",
+    delay_soc_setpoint: "SOC mínim que ha d'assolir la bateria abans que el retard solar entri en funcionament. Mínim: 5 punts per sobre del SOC mínim més alt configurat a les teves bateries. Per defecte: 50 %.",
     capacity_protection_soc_threshold: "Quan el SOC mitjà de les bateries baixi d'aquest valor, la bateria deixarà de cobrir el consum normal i només cobrirà la càrrega per sobre del màxim d'importació de xarxa. Per defecte: 30 %.",
     secTempLimit: "Quan està activat, la potència de càrrega es redueix quan una bateria s'escalfa: plena potència al límit de temperatura o per sota, baixant fins al mínim al llarg de la banda i pujant de nou en refredar-se.",
     temp_charge_limit_c: "La càrrega funciona a plena potència a aquesta temperatura o per sota; per sobre comença la reducció. Per defecte: 40 °C.",
@@ -1780,18 +1800,18 @@ const SYS_HELP = {
     pd_min_discharge_power: "Mindestleistung zum Entladen. Unter diesem Schwellenwert bleibt der Regler im Leerlauf, statt mit niedriger Leistung zu entladen. 0 = deaktiviert. Standard: 0 W (aus).",
     pd_relay_cooldown: "Anti-Klappern: Sobald die Batterie einschaltet, bleibt sie mindestens diese Zeit aktiv, bevor sie in den Leerlauf zurückkehrt, damit das Relais nicht schaltet, wenn das Netz während der Solar-Rampe (Sonnenauf-/-untergang) am Totband-Rand pendelt. Während des Haltens läuft sie mit der PD-Min.-Lade-/Entladeleistung (oder 100 W bei 0). Große Ungleichgewichte umgehen sie. 0 = deaktiviert. Standard: 0 s (aus).",
     pd_min_cycle_interval: "Mindestabstand zwischen ereignisgesteuerten Regelzyklen. Netz-Sensor-Updates, die früher eintreffen, werden verworfen, damit ein schneller Zähler langsame Modbus-Bridges (z. B. Elfin EW11) nicht mit Schreib-Bursts überflutet. Auch der 2-s-Sicherheitstimer behält innerhalb dieses Fensters den letzten Befehl bei (Schutzfunktionen greifen weiterhin sofort). 0 = deaktiviert. Standard: 1 s.",
-    pd_target_grid_power: "Netzleistungs-Sollwert, auf den der Regler regelt. Positiv = Bezug aus dem Netz (Batterie lädt), negativ = Einspeisung ins Netz (Batterie entlädt), 0 = Nettonull. Der Einspeisebereich richtet sich nach der insgesamt konfigurierten Batterieleistung, begrenzt durch die System-Leistungsgrenzen, wenn diese aktiv sind; der Bezugsbereich reicht bis zur vertraglichen Anschlussleistung, wenn diese gesetzt ist, da das Haus am selben Zähler hängt. Standard: 0 W.",
+    pd_target_grid_power: "Netzleistungs-Sollwert, auf den der Regler regelt. Positiv = Bezug aus dem Netz (Batterie lädt), negativ = Einspeisung ins Netz (Batterie entlädt), 0 = Nettonull. Ein positiver Wert lädt zu jedem Preis aus dem Netz: die Lade-Preisobergrenze begrenzt ihn nicht. Der Einspeisebereich richtet sich nach der insgesamt konfigurierten Batterieleistung, begrenzt durch die System-Leistungsgrenzen, wenn diese aktiv sind; der Bezugsbereich reicht bis zur vertraglichen Anschlussleistung, wenn diese gesetzt ist, da das Haus am selben Zähler hängt. Standard: 0 W.",
     system_max_charge_power: "Optionale Begrenzung der kombinierten Ladeleistung aller aktiven Batterien. 0 = deaktiviert; Limits pro Batterie gelten weiterhin. Standard: 0 W (aus).",
     system_max_discharge_power: "Optionale Begrenzung der kombinierten Entladeleistung aller aktiven Batterien. 0 = deaktiviert; Limits pro Batterie gelten weiterhin. Standard: 0 W (aus).",
     max_contracted_power: "Maximale Leistung, die Sie aus dem Netz beziehen möchten, in Watt: Ihre Anschlussleistung (ICP) oder, bei Leistungstarif, Ihre monatliche Spitze. Das Netzladen bleibt darunter, und die Batterie deckt den Hausverbrauch darüber. Standard: 7000 W.",
     grid_import_window_15min: "An: Der maximale Netzbezug begrenzt den Durchschnitt jeder Viertelstunde, so wie Leistungstarife abrechnen (Belgien). Eine kurze Spitze wird durchgelassen, solange die Viertelstunde noch Spielraum hat; nach einer Spitze, die die Batterie nicht abdecken konnte, wird der Bezug für den Rest der Viertelstunde gesenkt. Aus: Er begrenzt jeden Augenblick, wie es ein Sicherungsautomat verlangt. Netzladen überschreitet den maximalen Netzbezug in beiden Fällen nie. Ihr Netzsensor muss der Abrechnungszähler sein. Standard: aus (an in Belgien).",
-    predictive_safety_margin_pct: "Anteil der Solarprognose, mit dem der Plan nicht rechnet. Er wird von der Sonne für die Ladeentscheidung abgezogen, vor Stunden mit negativem Preis als zusätzlicher Platz freigehalten (soweit die Batterie ihn laden kann) und zum Ziel der Überschussbremse addiert. 0 schaltet ihn ab. Der Platz vor Negativpreis-Stunden nutzt 10 %, solange kein Wert gesetzt ist. Bis du einen Wert setzt, folgt die Marge der aus deinen letzten 14 Tagen gelernten (wie weit die erste Tagesprognose hinter der echten Sonne zurückblieb, 80. Perzentil, bis 50 %), markiert mit „gemessen“. Zurück dorthin: auf den Wert tippen und „Gemessenen verwenden“ wählen. Standard: gelernt (10 %, bis 7 Tage vorliegen).",
+    predictive_safety_margin_pct: "Anteil der Solarprognose, mit dem der Plan nicht rechnet. Er wird von der Sonne für die Ladeentscheidung abgezogen, vor Stunden mit negativem Preis als zusätzlicher Platz freigehalten (soweit die Batterie ihn laden kann) und zum Ziel der Überschussbremse addiert. 0 schaltet ihn ab. Der Platz vor Negativpreis-Stunden nutzt 10 %, solange kein Wert gesetzt ist. Bis du einen Wert setzt, folgt die Marge der aus deinen letzten 7 Tagen gelernten (wie weit die erste Tagesprognose hinter der echten Sonne zurückblieb, 80. Perzentil, bis 50 %), markiert mit „gemessen“. Zurück dorthin: auf den Wert tippen und „Gemessenen verwenden“ wählen. Standard: gelernt (10 %, bis 7 Tage vorliegen).",
     min_soc_floor_enabled: "Hauptschalter für den garantierten Mindest-SOC. Ein: die Netzladung hält den unten eingestellten Mindest-SOC ein. Aus: die Untergrenze wird ignoriert und die Ladung folgt allein der Solarprognose. Standard: aus.",
-    predictive_min_soc_floor: "Eine Untergrenze für den aktuellen SOC mit Hysterese-Band gegen erneutes Auslösen: Fällt eine Batterie darunter, hebt eine Netzladung den ganzen Batteriepark an, auch wenn die Energiebilanz kein Defizit zeigt. Ein Sicherheitsnetz gegen Prognosefehler. Mit Dynamischen Preisen hält der Plan die Batterien bis zum nächsten Sonnenaufgang zudem darauf; mit manueller Ladepreis-Obergrenze entlädt er nur in Stunden darunter, die teurer sind als der Rückkauf dieser Energie zur Obergrenze. Gilt nur, solange Garantierter Mindest-SOC an ist. Standard: 20 %.",
+    predictive_min_soc_floor: "Eine Untergrenze für den aktuellen SOC mit Hysterese-Band gegen erneutes Auslösen: Fällt eine Batterie darunter, hebt eine Netzladung den ganzen Batteriepark an, auch wenn die Energiebilanz kein Defizit zeigt. Ein Sicherheitsnetz gegen Prognosefehler. Mit Dynamischen Preisen hat der Plan die Batterien beim nächsten Sonnenaufgang darauf, innerhalb dieses Bands: Er kauft, was fehlt, in den günstigsten Stunden davor und entlädt nur in Stunden darunter, die teurer sind als der Rückkauf dieser Energie (mit manueller Ladepreis-Obergrenze: zur Obergrenze). Gilt nur, solange Garantierter Mindest-SOC an ist. Standard: 20 %.",
     delay_safety_margin_min: "Stunden vor Sonnenuntergang, bis zu denen das Laden abgeschlossen sein muss. Höhere Werte schalten das Laden früher frei. Standard: 1 h.",
     charge_delay_balance_deadband_kwh: "Toleranz bei der Energiebilanzprüfung. Die Verzögerung wird nur aufgehoben, wenn nutzbare Batterie + Solarprognose den erwarteten Verbrauch um mehr als diesen Wert unterschreiten. Höhere Werte halten die Verzögerung an ausgeglichenen Tagen länger; 0 = bei jedem Defizit freischalten. Standard: 0,5 kWh.",
     delay_soc_setpoint_enabled: "Wenn aktiv, lädt die Batterie zuerst bis zum Ziel-SOC, bevor die Solarverzögerung weiteres Laden zurückhält. Standard: aus.",
-    delay_soc_setpoint: "Der SOC, den die Batterie erreichen muss, bevor die Solarverzögerung greift. Minimum ist 12 % — der minimale Entlade-SOC der Venus-Batterie. Standard: 50 %.",
+    delay_soc_setpoint: "Der SOC, den die Batterie erreichen muss, bevor die Solarverzögerung greift. Minimum: 5 Punkte über dem höchsten Mindest-SOC, der an deinen Batterien eingestellt ist. Standard: 50 %.",
     capacity_protection_soc_threshold: "Wenn der durchschnittliche Batterie-SOC unter diesen Wert fällt, deckt die Batterie den normalen Verbrauch nicht mehr und nur die Last über dem maximalen Netzbezug. Standard: 30 %.",
     secTempLimit: "Wenn aktiviert, wird die Ladeleistung reduziert, wenn eine Batterie heiß wird: volle Leistung an oder unter der Temperaturgrenze, absinkend bis zum Minimum über den Bereich und wieder ansteigend beim Abkühlen.",
     temp_charge_limit_c: "Die Ladung läuft mit voller Leistung an oder unter dieser Temperatur; darüber beginnt die Drosselung. Standard: 40 °C.",
@@ -1881,18 +1901,18 @@ const SYS_HELP = {
     pd_min_discharge_power: "Puissance minimale pour décharger. En dessous de ce seuil, le contrôleur reste au repos au lieu de décharger à faible puissance. 0 = désactivé. Par défaut : 0 W (désactivé).",
     pd_relay_cooldown: "Anti-claquement : une fois la batterie engagée, elle reste active au moins ce temps avant de revenir au repos, pour que le relais ne commute pas quand le réseau oscille au bord de la bande morte pendant la rampe solaire (lever/coucher). Pendant le maintien, elle fonctionne à la puissance min. de charge/décharge PD (ou 100 W si 0). Les grands déséquilibres l'ignorent. 0 = désactivé. Par défaut : 0 s (désactivé).",
     pd_min_cycle_interval: "Espacement minimal entre les cycles de contrôle déclenchés par événement. Les mises à jour du capteur réseau arrivant plus tôt sont ignorées, pour qu'un compteur rapide n'inonde pas les ponts Modbus lents (p. ex. Elfin EW11) de rafales d'écriture. La temporisation de sécurité de 2 s conserve aussi la dernière commande dans cette fenêtre (les protections agissent toujours immédiatement). 0 = désactivé. Par défaut : 1 s.",
-    pd_target_grid_power: "Consigne de puissance réseau que le contrôleur régule. Positif = soutirage du réseau (la batterie charge), négatif = injection vers le réseau (la batterie décharge), 0 = net zéro. La plage d'injection suit la puissance totale configurée de vos batteries, limitée par les limites de puissance système lorsqu'elles sont actives ; la plage de soutirage va jusqu'à votre puissance souscrite si elle est définie, car la maison consomme sur le même compteur. Par défaut : 0 W.",
+    pd_target_grid_power: "Consigne de puissance réseau que le contrôleur régule. Positif = soutirage du réseau (la batterie charge), négatif = injection vers le réseau (la batterie décharge), 0 = net zéro. Une valeur positive charge depuis le réseau à n'importe quel prix : le Plafond de prix de charge ne la limite pas. La plage d'injection suit la puissance totale configurée de vos batteries, limitée par les limites de puissance système lorsqu'elles sont actives ; la plage de soutirage va jusqu'à votre puissance souscrite si elle est définie, car la maison consomme sur le même compteur. Par défaut : 0 W.",
     system_max_charge_power: "Plafond optionnel pour la puissance de charge combinée de toutes les batteries actives. 0 = désactivé ; les limites par batterie s'appliquent toujours. Par défaut : 0 W (désactivé).",
     system_max_discharge_power: "Plafond optionnel pour la puissance de décharge combinée de toutes les batteries actives. 0 = désactivé ; les limites par batterie s'appliquent toujours. Par défaut : 0 W (désactivé).",
     max_contracted_power: "Puissance maximale que vous souhaitez tirer du réseau, en watts : votre puissance souscrite (ICP) ou, avec un tarif à capacité, votre pointe mensuelle. La charge depuis le réseau reste en dessous, et la batterie couvre la maison au-delà. Par défaut : 7000 W.",
     grid_import_window_15min: "Activé : l'import réseau maximal limite la moyenne de chaque quart d'heure, comme le facturent les tarifs à capacité (Belgique). Une courte pointe est tolérée tant qu'il reste de la marge dans le quart d'heure, et après une pointe que la batterie n'a pas pu couvrir, l'import est réduit pour le reste du quart d'heure. Désactivé : il limite chaque instant, comme l'exige un disjoncteur. La charge depuis le réseau ne dépasse jamais l'import réseau maximal dans les deux cas. Votre capteur réseau doit être le compteur de facturation. Par défaut : désactivé (activé en Belgique).",
-    predictive_safety_margin_pct: "Part de la prévision solaire sur laquelle le plan ne compte pas. Elle est retirée du solaire utilisé pour décider de charger, gardée comme espace supplémentaire avant les heures à prix négatif (dans la limite de ce que la batterie peut charger) et ajoutée à l'objectif de la rétention du surplus. 0 la désactive. L'espace avant les prix négatifs utilise 10 % tant qu'aucune valeur n'est fixée. Tant que vous n'en fixez pas, la marge suit celle apprise sur vos 14 derniers jours (l'écart entre la première prévision du jour et le soleil réel, 80e centile, jusqu'à 50 %), avec l'étiquette « mesuré ». Pour y revenir, touchez la valeur et choisissez « Utiliser la mesure ». Par défaut : apprise (10 % tant qu'il n'y a pas 7 jours).",
+    predictive_safety_margin_pct: "Part de la prévision solaire sur laquelle le plan ne compte pas. Elle est retirée du solaire utilisé pour décider de charger, gardée comme espace supplémentaire avant les heures à prix négatif (dans la limite de ce que la batterie peut charger) et ajoutée à l'objectif de la rétention du surplus. 0 la désactive. L'espace avant les prix négatifs utilise 10 % tant qu'aucune valeur n'est fixée. Tant que vous n'en fixez pas, la marge suit celle apprise sur vos 7 derniers jours (l'écart entre la première prévision du jour et le soleil réel, 80e centile, jusqu'à 50 %), avec l'étiquette « mesuré ». Pour y revenir, touchez la valeur et choisissez « Utiliser la mesure ». Par défaut : apprise (10 % tant qu'il n'y a pas 7 jours).",
     min_soc_floor_enabled: "Interrupteur principal du SOC minimum garanti. Activé : la charge réseau respecte le SOC minimum réglé ci-dessous. Désactivé : le plancher est ignoré et la charge suit uniquement la prévision solaire. Par défaut : désactivé.",
-    predictive_min_soc_floor: "Un plancher sur le SOC actuel, avec une bande d'hystérésis contre les redéclenchements : si une batterie descend en dessous, une charge réseau remonte tout le parc, même si le bilan énergétique n'indique aucun déficit. Un filet de sécurité contre les erreurs de prévision. Avec la Tarification dynamique, jusqu'au prochain lever du soleil, le plan maintient aussi les batteries à ce niveau ; avec un plafond manuel de prix de charge, il ne décharge en dessous qu'aux heures plus chères que le rachat de cette énergie au plafond. S'applique uniquement si SOC minimum garanti est activé. Par défaut : 20 %.",
+    predictive_min_soc_floor: "Un plancher sur le SOC actuel, avec une bande d'hystérésis contre les redéclenchements : si une batterie descend en dessous, une charge réseau remonte tout le parc, même si le bilan énergétique n'indique aucun déficit. Un filet de sécurité contre les erreurs de prévision. Avec la Tarification dynamique, le plan amène les batteries à ce niveau au prochain lever du soleil, à cette bande près : il achète ce qui manque aux heures les moins chères d'ici là et ne décharge en dessous qu'aux heures plus chères que le rachat de cette énergie (avec un plafond manuel de prix de charge, au plafond). S'applique uniquement si SOC minimum garanti est activé. Par défaut : 20 %.",
     delay_safety_margin_min: "Heures avant le coucher du soleil auxquelles la charge doit être terminée. Des valeurs plus élevées débloquent la charge plus tôt. Par défaut : 1 h.",
     charge_delay_balance_deadband_kwh: "Tolérance sur le calcul du bilan énergétique. Le délai ne se débloque que lorsque batterie utilisable + prévision solaire est inférieure à la consommation attendue de plus que cette valeur. Des valeurs plus élevées maintiennent le délai plus longtemps les jours équilibrés ; 0 = débloquer au moindre déficit. Par défaut : 0,5 kWh.",
     delay_soc_setpoint_enabled: "Si activé, la batterie charge d'abord jusqu'au SOC cible avant que le délai de charge solaire ne retienne la charge. Par défaut : désactivé.",
-    delay_soc_setpoint: "Le SOC que la batterie doit atteindre avant que le délai solaire ne s'active. Le minimum est 12 % — le SOC de décharge minimal de la batterie Venus. Par défaut : 50 %.",
+    delay_soc_setpoint: "Le SOC que la batterie doit atteindre avant que le délai solaire ne s'active. Minimum : 5 points au-dessus du SOC minimal le plus élevé réglé sur vos batteries. Par défaut : 50 %.",
     capacity_protection_soc_threshold: "Lorsque le SOC moyen des batteries descend en dessous de cette valeur, la batterie ne couvre plus la consommation ordinaire et ne couvre que la charge au-dessus de l'import réseau maximal. Par défaut : 30 %.",
     secTempLimit: "Lorsque activé, la puissance de charge est réduite quand une batterie chauffe : pleine puissance à la limite de température ou en dessous, diminuant jusqu'au minimum sur la plage, puis remontant au refroidissement.",
     temp_charge_limit_c: "La charge fonctionne à pleine puissance à cette température ou en dessous ; au-dessus, la réduction commence. Par défaut : 40 °C.",
@@ -1982,18 +2002,18 @@ const SYS_HELP = {
     pd_min_discharge_power: "Minimaal vermogen om te ontladen. Onder deze drempel blijft de regelaar in rust in plaats van met laag vermogen te ontladen. 0 = uitgeschakeld. Standaard: 0 W (uit).",
     pd_relay_cooldown: "Anti-klapperen: zodra de batterij inschakelt, blijft hij minstens deze tijd actief voordat hij naar rust terugkeert, zodat het relais niet schakelt wanneer het net tijdens de zonne-ramp (op-/ondergang) op de rand van de dode band schommelt. Tijdens het vasthouden draait hij op het PD min. laad-/ontlaadvermogen (of 100 W bij 0). Grote onbalans omzeilt het. 0 = uitgeschakeld. Standaard: 0 s (uit).",
     pd_min_cycle_interval: "Minimale tussenruimte tussen gebeurtenisgestuurde regelcycli. Net-sensorupdates die eerder binnenkomen worden genegeerd, zodat een snelle meter trage Modbus-bridges (bijv. Elfin EW11) niet overspoelt met schrijfbursts. Ook de 2 s-veiligheidstimer houdt binnen dit venster het laatste commando aan (beveiligingen grijpen nog steeds direct in). 0 = uitgeschakeld. Standaard: 1 s.",
-    pd_target_grid_power: "Netvermogen-setpoint waarop de regelaar regelt. Positief = afname van het net (batterij laadt), negatief = teruglevering aan het net (batterij ontlaadt), 0 = netto nul. Het terugleverbereik volgt het totaal geconfigureerde batterijvermogen, begrensd door de systeemvermogenslimieten wanneer die actief zijn; het afnamebereik loopt tot je gecontracteerd vermogen als dat is ingesteld, omdat het huis via dezelfde meter afneemt. Standaard: 0 W.",
+    pd_target_grid_power: "Netvermogen-setpoint waarop de regelaar regelt. Positief = afname van het net (batterij laadt), negatief = teruglevering aan het net (batterij ontlaadt), 0 = netto nul. Een positieve waarde laadt tegen elke prijs van het net: het Laadprijsplafond begrenst dit niet. Het terugleverbereik volgt het totaal geconfigureerde batterijvermogen, begrensd door de systeemvermogenslimieten wanneer die actief zijn; het afnamebereik loopt tot je gecontracteerd vermogen als dat is ingesteld, omdat het huis via dezelfde meter afneemt. Standaard: 0 W.",
     system_max_charge_power: "Optionele begrenzing voor het gecombineerde laadvermogen van alle actieve batterijen. 0 = uitgeschakeld; limieten per batterij blijven gelden. Standaard: 0 W (uit).",
     system_max_discharge_power: "Optionele begrenzing voor het gecombineerde ontlaadvermogen van alle actieve batterijen. 0 = uitgeschakeld; limieten per batterij blijven gelden. Standaard: 0 W (uit).",
     max_contracted_power: "Maximaal vermogen dat u uit het net wilt afnemen, in watt: uw gecontracteerde vermogen (ICP) of, met een capaciteitstarief, uw maandpiek. Laden vanaf het net blijft eronder en de batterij dekt het huis erboven. Standaard: 7000 W.",
     grid_import_window_15min: "Aan: de maximale netafname beperkt het gemiddelde van elk kwartier, zoals capaciteitstarieven factureren (België). Een korte piek wordt doorgelaten zolang het kwartier nog ruimte heeft, en na een piek die de batterij niet kon dekken wordt de afname de rest van het kwartier verlaagd. Uit: het beperkt elk moment, zoals een automaat vereist. Laden vanaf het net komt in beide gevallen nooit boven de maximale netafname. Uw netsensor moet de factuurmeter zijn. Standaard: uit (aan in België).",
-    predictive_safety_margin_pct: "Deel van de zonneprognose waar het plan niet op rekent. Het gaat af van de zon voor de laadbeslissing, wordt vóór uren met negatieve prijs als extra ruimte vrijgehouden (voor zover de batterij het kan laden) en telt op bij het doel van de prijsrem. 0 schakelt het uit. De ruimte vóór negatieve prijzen gebruikt 10 % zolang er geen waarde is ingesteld. Zolang je er geen instelt, volgt de marge de waarde die uit je laatste 14 dagen is geleerd (hoeveel de eerste dagprognose achterbleef bij de echte zon, 80e percentiel, tot 50 %), met het label “gemeten”. Om daarnaar terug te gaan: tik op de waarde en kies “Gemeten waarde gebruiken”. Standaard: geleerd (10 % tot er 7 dagen zijn).",
+    predictive_safety_margin_pct: "Deel van de zonneprognose waar het plan niet op rekent. Het gaat af van de zon voor de laadbeslissing, wordt vóór uren met negatieve prijs als extra ruimte vrijgehouden (voor zover de batterij het kan laden) en telt op bij het doel van de prijsrem. 0 schakelt het uit. De ruimte vóór negatieve prijzen gebruikt 10 % zolang er geen waarde is ingesteld. Zolang je er geen instelt, volgt de marge de waarde die uit je laatste 7 dagen is geleerd (hoeveel de eerste dagprognose achterbleef bij de echte zon, 80e percentiel, tot 50 %), met het label “gemeten”. Om daarnaar terug te gaan: tik op de waarde en kies “Gemeten waarde gebruiken”. Standaard: geleerd (10 % tot er 7 dagen zijn).",
     min_soc_floor_enabled: "Hoofdschakelaar voor de gegarandeerde minimale SOC. Aan: het laden van het net houdt de hieronder ingestelde min. SOC aan. Uit: de ondergrens wordt genegeerd en het laden volgt alleen de zonneprognose. Standaard: uit.",
-    predictive_min_soc_floor: "Een ondergrens op de huidige SOC, met een hysteresebandje tegen opnieuw afgaan: zakt een batterij eronder, dan brengt een netlading het hele park weer omhoog, ook als de energiebalans geen tekort toont. Een vangnet tegen prognosefouten. Met Dynamische prijzen houdt het plan de batterijen tot de volgende zonsopkomst er ook op; met een handmatig laadprijsplafond ontlaadt het er alleen onder in uren die duurder zijn dan die energie terugkopen tegen het plafond. Geldt alleen zolang Gegarandeerde min. SOC aan staat. Standaard: 20 %.",
+    predictive_min_soc_floor: "Een ondergrens op de huidige SOC, met een hysteresebandje tegen opnieuw afgaan: zakt een batterij eronder, dan brengt een netlading het hele park weer omhoog, ook als de energiebalans geen tekort toont. Een vangnet tegen prognosefouten. Met Dynamische prijzen heeft het plan de batterijen er bij de volgende zonsopkomst op, binnen dat bandje: het koopt wat ontbreekt in de goedkoopste uren ervoor en ontlaadt er alleen onder in uren die duurder zijn dan die energie terugkopen (met een handmatig laadprijsplafond: tegen het plafond). Geldt alleen zolang Gegarandeerde min. SOC aan staat. Standaard: 20 %.",
     delay_safety_margin_min: "Uren voor zonsondergang waarop het laden voltooid moet zijn. Hogere waarden ontgrendelen het laden eerder. Standaard: 1 h.",
     charge_delay_balance_deadband_kwh: "Tolerantie op de energiebalanscontrole. De vertraging wordt alleen opgeheven wanneer bruikbare batterij + zonneprognose meer dan deze waarde onder het verwachte verbruik blijft. Hogere waarden houden de vertraging langer vast op evenwichtige dagen; 0 = ontgrendel bij elk tekort. Standaard: 0,5 kWh.",
     delay_soc_setpoint_enabled: "Indien aan, laadt de batterij eerst tot de doel-SOC voordat de zonnevertraging verder laden tegenhoudt. Standaard: uit.",
-    delay_soc_setpoint: "De SOC die de batterij moet bereiken voordat de zonnevertraging ingaat. Minimum is 12 % — de minimale ontlaad-SOC van de Venus-batterij. Standaard: 50 %.",
+    delay_soc_setpoint: "De SOC die de batterij moet bereiken voordat de zonnevertraging ingaat. Minimum: 5 punten boven de hoogste minimale SOC die op je batterijen is ingesteld. Standaard: 50 %.",
     capacity_protection_soc_threshold: "Wanneer de gemiddelde batterij-SOC onder deze waarde daalt, dekt de batterij het gewone verbruik niet meer en alleen de belasting boven de maximale netafname. Standaard: 30 %.",
     secTempLimit: "Indien ingeschakeld wordt het laadvermogen verlaagd als een batterij warm wordt: vol vermogen op of onder de temperatuurlimiet, aflopend tot het minimum over de band en weer oplopend bij afkoelen.",
     temp_charge_limit_c: "Laden gebeurt op vol vermogen op of onder deze temperatuur; daarboven begint de terugregeling. Standaard: 40 °C.",
@@ -2818,6 +2838,7 @@ class MarstekVenusPanel extends HTMLElement {
       `<span class="daily-op-legend-item"><i class="daily-op-swatch daily-op-swatch-not-needed"></i>${this._t("dailyOperationNotNeeded")}</span>` +
       `</span><span class="daily-op-legend-group">` +
       `<span class="daily-op-legend-item"><i class="daily-op-line daily-op-line-solar"></i>${this._t("dailyOperationSolar")}</span>` +
+      `<span class="daily-op-legend-item daily-op-legend-solar-margin" hidden><i class="daily-op-line daily-op-line-solar-margin"></i>${this._t("dailyOperationSolarMargin")}</span>` +
       `<span class="daily-op-legend-item"><i class="daily-op-line daily-op-line-consumption"></i>${this._t("dailyOperationConsumption")}</span>` +
       `<span class="daily-op-legend-item"><i class="daily-op-line daily-op-line-soc"></i>${this._t("dailyOperationSoc")}</span>` +
       `<span class="daily-op-legend-item daily-op-legend-soc-margin" hidden><i class="daily-op-line daily-op-line-soc-margin"></i>${this._t("dailyOperationSocMargin")}</span>` +
@@ -2880,6 +2901,7 @@ class MarstekVenusPanel extends HTMLElement {
       `</g>` +
       `<path class="daily-op-path daily-op-path-solar-actual" fill="none"></path>` +
       `<path class="daily-op-path daily-op-path-solar-forecast" fill="none"></path>` +
+      `<path class="daily-op-path daily-op-path-solar-margin" fill="none"></path>` +
       `<path class="daily-op-path daily-op-path-consumption-actual" fill="none"></path>` +
       `<path class="daily-op-path daily-op-path-consumption-forecast" fill="none"></path>` +
       `<path class="daily-op-path daily-op-path-soc-actual" fill="none"></path>` +
@@ -3026,6 +3048,7 @@ class MarstekVenusPanel extends HTMLElement {
       hourlyBalanceLegend: legend.querySelector(".daily-op-legend-hourly-balance"),
       holdLegend: legend.querySelector(".daily-op-legend-hold"),
       socMarginLegend: legend.querySelector(".daily-op-legend-soc-margin"),
+      solarMarginLegend: legend.querySelector(".daily-op-legend-solar-margin"),
       gridStandbyLegend: legend.querySelector(".daily-op-legend-grid-standby"),
       priceLegend: legend.querySelector(".daily-op-legend-price"),
       priceLegendText: legend.querySelector(".daily-op-legend-price-text"),
@@ -3037,6 +3060,7 @@ class MarstekVenusPanel extends HTMLElement {
       paths: {
         solarActual: svg.querySelector(".daily-op-path-solar-actual"),
         solarForecast: svg.querySelector(".daily-op-path-solar-forecast"),
+        solarMargin: svg.querySelector(".daily-op-path-solar-margin"),
         consumptionActual: svg.querySelector(".daily-op-path-consumption-actual"),
         consumptionForecast: svg.querySelector(".daily-op-path-consumption-forecast"),
         socActual: svg.querySelector(".daily-op-path-soc-actual"),
@@ -3358,6 +3382,16 @@ class MarstekVenusPanel extends HTMLElement {
       .some((array) => Array.isArray(array) && array.some((value) => (this._dailyOperationNumber(value) || 0) !== 0));
     const hasValues = data.timeline_available !== false && (hasSeriesEvidence || hasActionEvidence);
     const hourlyBalanceState = this._stateFor(this._index().byKey, "hourly_balance");
+    const { byKey } = this._index();
+    // The sun the plan decided with: the safety margin is the same share of
+    // every interval, taken off only while predictive charging plans.
+    // shortcut: the live margin over the drawn curve, so an excluded device's
+    // claim (kWh off both curves) reads a little high; publish the plan's own
+    // series if that ever shows.
+    const predictiveState = this._stateFor(byKey, K.predictiveSwitch);
+    const solarMarginFactor = predictiveState && predictiveState.state === "on"
+      ? 1 - this._clamp(this._num(this._stateFor(byKey, "predictive_safety_margin_pct")) || 0, 0, 100) / 100
+      : 1;
     return {
       entityId, stateObj, data, unavailable, hasValues,
       hourlyBalanceEnabled: Boolean(hourlyBalanceState && hourlyBalanceState.state === "on")
@@ -3375,7 +3409,7 @@ class MarstekVenusPanel extends HTMLElement {
       stale: this._dailyOperationBool(data.stale),
       staleReason: data.stale_reason == null ? null : String(data.stale_reason),
       actualSolar, forecastSolar, actualConsumption, forecastConsumption, actualSoc, forecastSoc,
-      marginSoc,
+      marginSoc, solarMarginFactor,
       price,
       actualMask,
       plannedMask: plannedActions,
@@ -3557,11 +3591,22 @@ class MarstekVenusPanel extends HTMLElement {
     // progress is still adding up, so it keeps its colours.
     if (status !== "current") {
       const flows = status === "forecast"
-        ? [snapshot.solarToBattery, snapshot.gridToBattery, snapshot.batteryToHome]
+        ? [snapshot.solarToBattery, snapshot.gridToBattery, snapshot.plannedDischargeFromBattery]
         : [snapshot.actualChargeToBattery, snapshot.actualChargeToBattery, snapshot.actualDischargeFromBattery];
       flows.forEach((array, position) => {
         const kwh = this._dailyOperationValueAt(array, index);
-        if (kwh != null && kwh < DAILY_OPERATION_ACTION_MIN_KWH) mask &= ~(1 << position);
+        if (kwh == null || kwh >= DAILY_OPERATION_ACTION_MIN_KWH) return;
+        // Forecast noise inside a stretch of the same planned action keeps its
+        // colour: sun and house in balance is not the battery stopping.
+        const bit = 1 << position;
+        const bounded = (step) => {
+          for (let i = index + step; ((this._dailyOperationMaskAt(snapshot.plannedMask, i) || 0) & bit) !== 0; i += step) {
+            const near = this._dailyOperationValueAt(array, i);
+            if (near == null || near >= DAILY_OPERATION_ACTION_MIN_KWH) return true;
+          }
+          return false;
+        };
+        if (!(status === "forecast" && bounded(-1) && bounded(1))) mask &= ~bit;
       });
     }
     if (snapshot.isSkipped[index]) mask = 0;
@@ -3651,6 +3696,8 @@ class MarstekVenusPanel extends HTMLElement {
     const solarWindow = solarOpportunity;
     const setpointState = snapshot.setpointInfo && String(snapshot.setpointInfo.state || snapshot.setpointInfo.status || "").toLowerCase();
     const topLevelSetpoint = index === snapshot.currentIndex && ["charging_to_setpoint", "to_setpoint", "charging"].includes(setpointState);
+    const socForecast = this._dailyOperationValueAt(snapshot.forecastSoc, index);
+    const socMargin = index > snapshot.currentIndex ? this._dailyOperationValueAt(snapshot.marginSoc, index) : null;
     return {
       index, status, statusLabel: this._dailyOperationStatusLabel(status),
       timeRange: this._dailyOperationTimeRange(index),
@@ -3669,15 +3716,22 @@ class MarstekVenusPanel extends HTMLElement {
       operationSource,
       observationTrusted: status === "forecast" || this._dailyOperationSourceIsObserved(operationSource),
       delay, delayUntil: delayUntil == null ? null : String(delayUntil),
-      setpoint: !weeklyDelayBypassed && (((context || 0) & 1) !== 0 || topLevelSetpoint),
+      // The payload stamps the setpoint context on every quarter while the
+      // setpoint is not reached; only the ones that charge are on their way.
+      setpoint: !weeklyDelayBypassed && (
+        (((context || 0) & 1) !== 0 && actions.some((action) => action === "solar" || action === "grid"))
+        || topLevelSetpoint
+      ),
       skipped: snapshot.isSkipped[index], repeated: snapshot.isRepeated[index],
       solarActual: this._dailyOperationValueAt(snapshot.actualSolar, index),
       solarForecast: this._dailyOperationValueAt(snapshot.forecastSolar, index),
       consumptionActual: this._dailyOperationValueAt(snapshot.actualConsumption, index),
       consumptionForecast: this._dailyOperationValueAt(snapshot.forecastConsumption, index),
       socActual: this._dailyOperationValueAt(snapshot.actualSoc, index),
-      socForecast: this._dailyOperationValueAt(snapshot.forecastSoc, index),
-      socMargin: index > snapshot.currentIndex ? this._dailyOperationValueAt(snapshot.marginSoc, index) : null,
+      socForecast,
+      solarMargin: this._dailyOperationSolarMarginAt(snapshot, snapshot.forecastSolar, index),
+      // Only where the margin moves the line by a whole point.
+      socMargin: socMargin != null && socForecast != null && Math.abs(socMargin - socForecast) >= 1 ? socMargin : null,
       price: this._dailyOperationValueAt(snapshot.price, index),
       coverage: this._dailyOperationValueAt(snapshot.coverage, index),
       chargePower: this._dailyOperationValueAt(snapshot.chargePower, index),
@@ -3744,11 +3798,12 @@ class MarstekVenusPanel extends HTMLElement {
     if (item.repeated) parts.push(this._t("dailyOperationDSTRepeated"));
     if (item.solarActual != null) parts.push(`${this._t("dailyOperationSolar")} (${this._t("dailyOperationReal")}): ${this._dailyOperationFormatKwh(item.solarActual)}`);
     if (item.solarForecast != null) parts.push(`${this._t("dailyOperationSolar")} (${this._t("dailyOperationForecast")}): ${this._dailyOperationFormatKwh(item.solarForecast)}`);
+    if (item.solarMargin > 0) parts.push(`${this._t("dailyOperationSolarMargin")}: ${this._dailyOperationFormatKwh(item.solarMargin)}`);
     if (item.consumptionActual != null) parts.push(`${this._t("dailyOperationConsumption")} (${this._t("dailyOperationReal")}): ${this._dailyOperationFormatKwh(item.consumptionActual)}`);
     if (item.consumptionForecast != null) parts.push(`${this._t("dailyOperationConsumption")} (${this._t("dailyOperationForecast")}): ${this._dailyOperationFormatKwh(item.consumptionForecast)}`);
     if (item.socActual != null) parts.push(`${this._t("dailyOperationSoc")} (${this._t("dailyOperationReal")}): ${this._nf(item.socActual, 1)} %`);
     if (item.socForecast != null) parts.push(`${this._t("dailyOperationSoc")} (${this._t("dailyOperationForecast")}): ${this._nf(item.socForecast, 1)} %`);
-    if (item.socMargin != null && item.socForecast != null && Math.abs(item.socMargin - item.socForecast) >= 1) parts.push(`${this._t("dailyOperationSocMargin")}: ${this._nf(item.socMargin, 1)} %`);
+    if (item.socMargin != null) parts.push(`${this._t("dailyOperationSocMargin")}: ${this._nf(item.socMargin, 1)} %`);
     if (item.price != null) parts.push(`${this._t("dailyOperationPrice")}: ${this._dailyOperationFormatPrice(item.price)}`);
     if (item.coverage != null) parts.push(`${this._t("dailyOperationCoverage")}: ${Math.round(item.coverage)} s`);
     if (item.actions.length) {
@@ -3811,8 +3866,10 @@ class MarstekVenusPanel extends HTMLElement {
     const consumption = useForecast ? item.consumptionForecast : item.consumptionActual;
     const soc = useForecast ? item.socForecast : item.socActual;
     if (solar != null) rows.push(row(this._t("dailyOperationSolar"), this._dailyOperationFormatKwh(solar)));
+    if (item.solarMargin > 0) rows.push(row(this._t("dailyOperationSolarMargin"), this._dailyOperationFormatKwh(item.solarMargin)));
     if (consumption != null) rows.push(row(this._t("dailyOperationConsumption"), this._dailyOperationFormatKwh(consumption)));
     if (soc != null) rows.push(row(this._t("dailyOperationSoc"), `${this._nf(soc, 1)} %`));
+    if (item.socMargin != null) rows.push(row(this._t("dailyOperationSocMargin"), `${this._nf(item.socMargin, 1)} %`));
     if (item.price != null) rows.push(row(this._t("dailyOperationPrice"), this._dailyOperationFormatPrice(item.price)));
     const actionLabels = item.actions.length
       ? item.actions.map((key) => this._dailyOperationActionLabel(key === "solar" ? 1 : key === "grid" ? 2 : 4)).join(", ")
@@ -4038,6 +4095,13 @@ class MarstekVenusPanel extends HTMLElement {
     return plotted;
   }
 
+  /** The forecast sun of a coming interval less the safety margin. */
+  _dailyOperationSolarMarginAt(snapshot, values, index) {
+    const value = this._dailyOperationValueAt(values, index);
+    return value != null && index > snapshot.currentIndex && snapshot.solarMarginFactor < 1
+      ? value * snapshot.solarMarginFactor : null;
+  }
+
   _dailyOperationVisibleRange() {
     const ref = this._r.dailyOperation;
     if (!ref || !ref.stage.scrollWidth || !ref.viewport.clientWidth) {
@@ -4140,9 +4204,16 @@ class MarstekVenusPanel extends HTMLElement {
       [yMax, yMax * 0.75, yMax * 0.5, yMax * 0.25, 0]
         .map((value) => `<span>${this._nf(value, 2)}</span>`).join("") +
       `</div>`;
+    // From the plotted forecast, so both lines leave the same point at now.
+    const marginSolar = Array.isArray(forecastSolar)
+      ? forecastSolar.map((_, index) => this._dailyOperationSolarMarginAt(snapshot, forecastSolar, index)) : null;
+    const solarMarginSeen = !!marginSolar && marginSolar.some((value) => value > 0);
+    if (solarMarginSeen) marginSolar[snapshot.currentIndex] = forecastSolar[snapshot.currentIndex];
+    if (ref.solarMarginLegend) ref.solarMarginLegend.hidden = !solarMarginSeen;
     const pathValues = [
       [ref.paths.solarActual, actualSolar, false],
       [ref.paths.solarForecast, forecastSolar, true],
+      [ref.paths.solarMargin, solarMarginSeen ? marginSolar : null, true],
       [ref.paths.consumptionActual, actualConsumption, false],
       [ref.paths.consumptionForecast, forecastConsumption, true],
     ];
@@ -4642,10 +4713,11 @@ class MarstekVenusPanel extends HTMLElement {
     const head = (cls, label) => `
       <div class="sav-block sav-block-${cls}">
         <div class="sav-block-h"><span class="muted">${label}</span><span class="num sav-${cls}">—</span></div>
+        <span class="sav-hint dim sav-${cls}-hint"></span>
       </div>`;
     const block = (cls, lines) => `<div class="sav-block sav-block-${cls}">${lines}</div>`;
     body.innerHTML = `
-      <div class="sav-blocks">${head("saving", this._t("savBattery"))}${head("solar", this._t("savSolar"))}</div>
+      <div class="sav-blocks sav-heads">${head("saving", this._t("savBattery"))}${head("solar", this._t("savSolar"))}${head("day", this._t("savDayTotal"))}</div>
       <details class="sav-history"><summary>${this._t("savDetails")}</summary>
         <div class="sav-blocks sav-lines">${block("saving",
           line("home_cover", this._t("savHomeCover")) + line("grid_sale", this._t("savGridSale")) +
@@ -4695,17 +4767,22 @@ class MarstekVenusPanel extends HTMLElement {
     };
     set("paid", money(this._num(this._stateFor(byKey, K.sysDailyCost))));
     set("without", money(this._num(this._stateFor(byKey, K.sysDailyCostWithout))));
-    gain("saving", saving);
     const attrs = day.attributes || {};
+    gain("saving", saving);
+    // Sun put away and not used yet reads as a loss until it is discharged:
+    // say so while it is what makes the day negative.
+    const stored = this._attrNum(attrs, "stored_sun") || 0;
+    set("saving-hint", saving <= -0.005 && stored <= -0.005 ? this._t("savPending") : "");
     lines(attrs, ["home_cover", "grid_sale", "grid_charge", "stored_sun"]);
     // The panels' share exists only with a solar production sensor.
     const solarDay = this._stateFor(byKey, K.sysDailySolarSavings);
     const solar = this._num(solarDay);
     body.querySelector(".sav-fig-bare").hidden = solar == null;
-    for (const el of body.querySelectorAll(".sav-block-solar")) el.hidden = solar == null;
+    for (const el of body.querySelectorAll(".sav-block-solar, .sav-block-day")) el.hidden = solar == null;
     if (solar != null) {
       set("bare", money(this._num(this._stateFor(byKey, K.sysDailyCostBare))));
       gain("solar", solar);
+      gain("day", saving + solar);
       lines(solarDay.attributes || {}, ["solar_self", "solar_export"]);
     }
     const total = this._stateFor(byKey, K.sysTotalSavings);
@@ -7064,6 +7141,8 @@ class MarstekVenusPanel extends HTMLElement {
 
   _renderControl() {
     this._ctlStore = {};
+    if (this._ctlRO) this._ctlRO.disconnect(); // the previous canvas is gone
+    this._ctlCanvas = null;
     const { wrap, sig } = this._renderSysSections(SYS_SECTIONS, this._ctlStore, {
       icon: "mdi:tune-variant",
       title: this._t("sysEmptyTitle"),
@@ -7072,7 +7151,7 @@ class MarstekVenusPanel extends HTMLElement {
     this._ctlSig = sig;
     // Only offer drag-to-arrange when there are real cards (not the empty state).
     if (!wrap.querySelector(".card")) return wrap;
-    // Hidden cards move to their own stack BEFORE layout so the grid/matrix only
+    // Hidden cards move to their own stack BEFORE layout so the canvas only
     // places the visible ones. Each card gets its eye toggle (arrange mode only).
     const hiddenSet = new Set(this._loadCtlHidden());
     const hiddenStack = document.createElement("div");
@@ -7082,11 +7161,7 @@ class MarstekVenusPanel extends HTMLElement {
       this._addHideBtn(card, isHidden);
       if (isHidden) hiddenStack.appendChild(card);
     }
-    // Layout: a fixed column+row count switches to a manual C×R matrix (drag any
-    // card into any cell, empty cells included); otherwise a responsive flow grid
-    // (fixed-or-auto columns, drag reorders the sequence).
-    if (this._isMatrixMode()) this._layoutMatrix(wrap);
-    else this._applyCtlGrid(wrap);
+    this._initCanvas(wrap);
     const root = document.createElement("div");
     root.className = "ctl-root";
     this._ctlRoot = root; // _applyArrangeMode toggles .arranging here too
@@ -7122,12 +7197,8 @@ class MarstekVenusPanel extends HTMLElement {
     card.querySelector(".card-head").appendChild(btn);
   }
 
-  /** Manual matrix is active only when BOTH a column and a row count are pinned;
-   *  a single axis (or Auto) stays on the responsive flow grid. */
-  _isMatrixMode() { return this._loadCtlCols() >= 1 && this._loadCtlRows() >= 1; }
-
-  /** Rebuild the whole Control view in place (used when a stepper changes, since
-   *  switching flow↔matrix or track counts restructures the DOM, not just CSS). */
+  /** Rebuild the whole Control view in place (used when a card is hidden or
+   *  shown, which moves it between the canvas and the hidden stack). */
   _rebuildControl() {
     if (this._view !== "control" || !this._main) return;
     this._main.innerHTML = "";
@@ -7143,63 +7214,17 @@ class MarstekVenusPanel extends HTMLElement {
     const hint = document.createElement("span");
     hint.className = "ctl-hint";
     bar.appendChild(hint);
-    const tools = document.createElement("div");
-    tools.className = "ctl-tools";
-    tools.append(
-      this._buildStepper(this._t("ctlCols"), () => this._loadCtlCols(), (n) => this._saveCtlCols(n), 5, 3),
-      this._buildStepper(this._t("ctlRows"), () => this._loadCtlRows(), (n) => this._saveCtlRows(n), 8, 4),
-    );
-    bar.appendChild(tools);
     bar.appendChild(this._buildLockBtn());
     const btn = document.createElement("button");
     btn.className = "ctl-arrange-btn";
     btn.innerHTML = `<ha-icon icon="mdi:drag-variant"></ha-icon><span>${this._t("ctlArrange")}</span>`;
     btn.addEventListener("click", () => {
       this._arrangeMode = !this._arrangeMode;
-      this._applyArrangeMode(stack, btn, hint, tools);
+      this._applyArrangeMode(stack, btn, hint);
     });
     bar.appendChild(btn);
-    this._applyArrangeMode(stack, btn, hint, tools); // restore sticky state on rebuild
+    this._applyArrangeMode(stack, btn, hint); // restore sticky state on rebuild
     return bar;
-  }
-
-  /** A small `[label − N +]` stepper. `load`/`save` read & persist the value
-   *  (0 = Auto). From Auto, the first increment jumps to `autoStart`; decrement
-   *  past 1 returns to Auto; `max` clamps the top. Each change rebuilds the
-   *  Control view. Used for both the column- and row-count controls. */
-  _buildStepper(label, load, save, max, autoStart) {
-    const box = document.createElement("div");
-    box.className = "ctl-cols";
-    const lbl = document.createElement("span");
-    lbl.className = "ctl-cols-lbl";
-    lbl.textContent = label;
-    const dec = document.createElement("button");
-    dec.type = "button";
-    dec.innerHTML = `<ha-icon icon="mdi:minus"></ha-icon>`;
-    const val = document.createElement("span");
-    val.className = "ctl-cols-val";
-    const inc = document.createElement("button");
-    inc.type = "button";
-    inc.innerHTML = `<ha-icon icon="mdi:plus"></ha-icon>`;
-    const refresh = () => {
-      const n = load();
-      val.textContent = n >= 1 ? String(n) : this._t("ctlAuto");
-    };
-    dec.addEventListener("click", () => {
-      const n = load();
-      save(n >= 1 ? n - 1 : 0); // 1 → 0 returns to Auto
-      refresh();
-      this._rebuildControl();
-    });
-    inc.addEventListener("click", () => {
-      const n = load();
-      save(Math.min((n || (autoStart - 1)) + 1, max)); // from Auto → autoStart
-      refresh();
-      this._rebuildControl();
-    });
-    box.append(lbl, dec, val, inc);
-    refresh();
-    return box;
   }
 
   /** Padlock next to Arrange: while ON, sliders/switches/buttons/selects ignore pointer input so
@@ -7222,13 +7247,12 @@ class MarstekVenusPanel extends HTMLElement {
     return btn;
   }
 
-  _applyArrangeMode(stack, btn, hint, tools) {
+  _applyArrangeMode(stack, btn, hint) {
     const on = !!this._arrangeMode;
     stack.classList.toggle("arranging", on);
     if (this._ctlRoot) this._ctlRoot.classList.toggle("arranging", on);
     btn.classList.toggle("active", on);
     hint.textContent = on ? this._t("ctlArrangeHint") : "";
-    if (tools) tools.style.display = on ? "" : "none";
     for (const card of stack.querySelectorAll(".card")) card.draggable = on;
   }
   _patchControl() {
@@ -7312,7 +7336,7 @@ class MarstekVenusPanel extends HTMLElement {
       return { wrap, sig };
     }
     // Build one card per live section, keyed by tk. Each card is an independent
-    // box in the responsive grid (flattened layout) so it can be drag-reordered.
+    // box on the canvas (see _initCanvas) so it can be moved and resized.
     const cardByTk = {};
     for (const { sec, rows } of sections) {
       const { card, head } = this._card(this._t(sec.tk), sec.icon || "mdi:cog-outline");
@@ -7442,7 +7466,6 @@ class MarstekVenusPanel extends HTMLElement {
         if (warn) card.appendChild(warn);
       }
       card.appendChild(grid);
-      this._makeCardDraggable(card, wrap);
       cardByTk[sec.tk] = card;
     }
     // Place cards in the user's saved order (drag-and-drop persists it), seeded
@@ -7474,121 +7497,275 @@ class MarstekVenusPanel extends HTMLElement {
     return el;
   }
 
-  // --- Control-tab column count (fixed-width override, persisted per browser) --
-  _ctlColsKey() { return "omnibattery:control-columns"; }
-  /** Saved column count, or 0 = Auto (responsive auto-fit default). */
-  _loadCtlCols() {
-    const n = parseInt(localStorage.getItem(this._ctlColsKey()), 10);
-    return Number.isFinite(n) && n >= 1 && n <= 5 ? n : 0;
-  }
-  _saveCtlCols(n) {
+  // --- Control-tab canvas (cards on a grid of columns and rows; per browser) --
+  _ctlGeoKey() { return "omnibattery:control-grid"; }
+  /** Saved place and size per card: { [tk]: { c, w, h } } in columns and rows.
+   *  No `w` = the default 4 columns, no `h` = as many rows as its controls need,
+   *  no `c` = the default column whose cards end highest. The vertical place is
+   *  never saved: it follows from the order (control-order) and the heights.
+   *  A layout saved in px by the first canvas version is converted once. */
+  _loadCtlGeo() {
     try {
-      if (n >= 1) localStorage.setItem(this._ctlColsKey(), String(n));
-      else localStorage.removeItem(this._ctlColsKey());
-    } catch { /* private mode */ }
-  }
-  _ctlRowsKey() { return "omnibattery:control-rows"; }
-  /** Saved cards-per-column count, or 0 = Auto (row-major flow, no row cap). */
-  _loadCtlRows() {
-    const n = parseInt(localStorage.getItem(this._ctlRowsKey()), 10);
-    return Number.isFinite(n) && n >= 1 && n <= 8 ? n : 0;
-  }
-  _saveCtlRows(n) {
-    try {
-      if (n >= 1) localStorage.setItem(this._ctlRowsKey(), String(n));
-      else localStorage.removeItem(this._ctlRowsKey());
-    } catch { /* private mode */ }
-  }
-  /** Flow grid: pin a fixed column count (minmax(340px, 1fr) keeps cards usable
-   *  yet stretching) or, when Auto, fall back to the CSS auto-fit default. Cards
-   *  stay a single drag-reorderable sequence. (Row count only matters in matrix
-   *  mode — see _layoutMatrix.) */
-  _applyCtlGrid(stack) {
-    const c = this._loadCtlCols();
-    stack.style.gridTemplateColumns = c >= 1 ? `repeat(${c}, minmax(340px, 1fr))` : "";
-  }
-
-  // --- Control-tab manual matrix (drag cards into explicit C×R cells) ----------
-  _ctlCellsKey() { return "omnibattery:control-cells"; }
-  /** Saved card→cell map: { [tk]: { c, r } }. */
-  _loadCells() {
-    try {
-      const v = JSON.parse(localStorage.getItem(this._ctlCellsKey()));
-      return v && typeof v === "object" ? v : {};
+      const v = JSON.parse(localStorage.getItem(this._ctlGeoKey()));
+      if (v && typeof v === "object") return v;
+      const px = JSON.parse(localStorage.getItem("omnibattery:control-cards"));
+      if (!px || typeof px !== "object") return {};
+      const geo = {};
+      for (const [tk, g] of Object.entries(px)) {
+        geo[tk] = {};
+        if (Number.isFinite(g.x)) geo[tk].c = Math.round(g.x / CTL_COL);
+        if (Number.isFinite(g.w)) geo[tk].w = Math.round((g.w + CTL_GAP) / CTL_COL);
+        if (Number.isFinite(g.h)) geo[tk].h = Math.round((g.h + CTL_GAP) / CTL_ROW);
+      }
+      localStorage.setItem(this._ctlGeoKey(), JSON.stringify(geo));
+      localStorage.removeItem("omnibattery:control-cards");
+      return geo;
     } catch { return {}; }
   }
-  /** Persist the current cell occupancy by reading each cell's card back. */
-  _saveCells(stack) {
-    const map = {};
-    for (const cell of stack.querySelectorAll(".ctl-cell")) {
-      const card = cell.firstElementChild;
-      if (card && card.dataset.tk) map[card.dataset.tk] = { c: +cell.dataset.c, r: +cell.dataset.r };
-    }
-    try { localStorage.setItem(this._ctlCellsKey(), JSON.stringify(map)); } catch { /* private mode */ }
+  _saveCtlGeo() {
+    try { localStorage.setItem(this._ctlGeoKey(), JSON.stringify(this._ctlGeo)); } catch { /* private mode */ }
   }
 
-  /** Lay the cards out as a manual C×R matrix: build C·R empty cell drop-zones,
-   *  place each card in its saved cell, then fill any unplaced/overflow cards into
-   *  the first free cells. Rows grow past the requested count if needed so no card
-   *  is ever lost. Empty cells stay as valid drop targets while arranging. */
-  _layoutMatrix(stack) {
-    const C = this._loadCtlCols();
-    const cards = [...stack.querySelectorAll(".card")];
-    const R = Math.max(this._loadCtlRows(), Math.ceil(cards.length / C));
-    const saved = this._loadCells();
-    for (const card of cards) card.remove();
-    stack.classList.add("matrix");
-    stack.style.gridTemplateColumns = `repeat(${C}, minmax(340px, 1fr))`;
-    stack.style.gridTemplateRows = `repeat(${R}, min-content)`;
-    const cells = [];
-    for (let r = 0; r < R; r++) {
-      for (let c = 0; c < C; c++) {
-        const cell = document.createElement("div");
-        cell.className = "ctl-cell";
-        cell.dataset.c = c;
-        cell.dataset.r = r;
-        this._wireCell(cell, stack);
-        stack.appendChild(cell);
-        cells.push(cell);
+  /** A card's box in px on a panel `width` px wide, from its saved place and
+   *  size `g` (see _loadCtlGeo) and the height its controls need. Sizes are
+   *  whole columns and rows. A saved height is kept even when the controls need
+   *  more (they scroll) or less. A panel narrower than one default card shows
+   *  every card full width in one column (`folded`). */
+  _gridBox(g, naturalH, width) {
+    const int = (v, min) => (Number.isInteger(v) && v >= min ? v : null);
+    const fixed = int(g.h, CTL_MIN_ROWS);
+    const rows = fixed || Math.max(CTL_MIN_ROWS, Math.ceil((naturalH + CTL_GAP) / CTL_ROW));
+    const box = { h: rows * CTL_ROW - CTL_GAP, rows, fixed: !!fixed };
+    const cols = Math.floor((width + CTL_GAP) / CTL_COL);
+    if (cols < CTL_CARD_COLS) return { ...box, x: 0, w: width, folded: true };
+    const w = Math.min(int(g.w, CTL_MIN_COLS) || CTL_CARD_COLS, cols);
+    const c = int(g.c, 0);
+    return { ...box, x: c == null ? null : Math.min(c, cols - w) * CTL_COL, w: w * CTL_COL - CTL_GAP, folded: false };
+  }
+
+  /** Place cards in order. Each item is { x, w, h } in px (x null = no saved
+   *  place). A card is clamped into `width`, then falls until it rests on a
+   *  card it overlaps horizontally (or on the top edge), so cards never overlap
+   *  and no vertical gap is left. Cards closer than the gap count as
+   *  overlapping, so they stack instead of touching. A card without a place
+   *  takes the default column whose cards end highest. Returns [{ x, y, w, h }]. */
+  _packCanvas(items, width) {
+    const placed = [];
+    const step = CTL_CARD_COLS * CTL_COL;
+    const cols = Math.max(1, Math.floor((width + CTL_GAP) / step));
+    const floor = (x, w) => placed.reduce((y, p) =>
+      (x < p.x + p.w + CTL_GAP && p.x < x + w + CTL_GAP ? Math.max(y, p.y + p.h + CTL_GAP) : y), 0);
+    for (const it of items) {
+      const w = Math.min(it.w, width);
+      let x = it.x == null ? null : Math.max(0, Math.min(it.x, width - w));
+      if (x == null) {
+        let best = Infinity;
+        for (let c = 0; c < cols && (c === 0 || c * step + w <= width); c++) {
+          const y = floor(c * step, w);
+          if (y < best) { best = y; x = c * step; }
+        }
       }
+      placed.push({ x, y: floor(x, w), w, h: it.h });
     }
-    // Place cards honoring saved positions first; collect the rest as leftovers.
-    const leftover = [];
-    for (const card of cards) {
-      const pos = saved[card.dataset.tk];
-      const cell = pos && pos.c < C && pos.r < R ? cells[pos.r * C + pos.c] : null;
-      if (cell && !cell.firstElementChild) cell.appendChild(card);
-      else leftover.push(card);
-    }
-    let idx = 0;
-    for (const card of leftover) {
-      while (idx < cells.length && cells[idx].firstElementChild) idx++;
-      if (idx < cells.length) cells[idx].appendChild(card);
-    }
+    return placed;
   }
 
-  /** Wire a matrix cell as a drop target: dropping a dragged card moves it here,
-   *  swapping with any current occupant back into the card's old cell. */
-  _wireCell(cell, stack) {
-    cell.addEventListener("dragover", (e) => {
-      if (!this._arrangeMode || !this._dragEl) return;
+  /** Height the card needs to show all its controls, whatever height it has. */
+  _cardNaturalH(card) {
+    const grid = card.querySelector(".bat-ctl-grid");
+    const pad = parseFloat(getComputedStyle(card).paddingBottom) || 0;
+    return grid.offsetTop + grid.scrollHeight + pad + card.offsetHeight - card.clientHeight;
+  }
+
+  /** Turn the card stack into the canvas: _layoutCanvas places the cards, and
+   *  re-runs whenever the panel width or a card's controls change (a feature
+   *  switch shows its sliders, Advanced, a new device). */
+  _initCanvas(cv) {
+    cv.classList.add("ctl-canvas");
+    this._ctlCanvas = cv;
+    this._ctlGeo = this._loadCtlGeo();
+    this._ctlPos = new Map();
+    this._ctlDrag = null;
+    // Observers run before paint, so the cards never show piled at the top-left.
+    // .main for the width (its height is fixed); each card's controls for the
+    // height they need (the card itself has a set height, so it can't tell).
+    this._ctlRO = new ResizeObserver(() => this._layoutCanvas());
+    if (this._main) this._ctlRO.observe(this._main);
+    for (const card of cv.querySelectorAll(":scope > .card")) {
+      this._ctlRO.observe(card.querySelector(".bat-ctl-grid"));
+      this._wireCanvasCard(card);
+    }
+    cv.addEventListener("dragover", (e) => {
+      const d = this._ctlDrag;
+      if (!d) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
-      cell.classList.add("drop-target");
+      const r = cv.getBoundingClientRect();
+      d.c = Math.max(0, Math.round((e.clientX - r.left - d.dx) / CTL_COL));
+      d.x = d.c * CTL_COL;
+      d.y = e.clientY - r.top - d.dy;
+      this._layoutCanvas();
     });
-    cell.addEventListener("dragleave", () => cell.classList.remove("drop-target"));
-    cell.addEventListener("drop", (e) => {
-      if (!this._arrangeMode || !this._dragEl) return;
+    cv.addEventListener("drop", (e) => e.preventDefault());
+  }
+
+  /** Size and place every visible card: width and height from _gridBox,
+   *  position from _packCanvas in DOM order (= the saved order). While a card
+   *  is dragged it takes the slot under the pointer: it goes before the first
+   *  card that sits lower (or level and further right), and is drawn there,
+   *  dimmed, as the drop preview. */
+  _layoutCanvas() {
+    const cv = this._ctlCanvas;
+    const width = cv && cv.isConnected ? cv.clientWidth : 0;
+    if (!width) return; // view left, or not attached yet
+    const d = this._ctlDrag;
+    const geo = (c) => {
+      const g = this._ctlGeo[c.dataset.tk] || {};
+      return d && c === d.card ? { ...g, c: d.c } : g;
+    };
+    let cards = [...cv.children].filter((c) => c.classList.contains("card"));
+    // widths first: the height the controls need depends on them
+    for (const c of cards) c.style.width = `${this._gridBox(geo(c), 0, width).w}px`;
+    const natural = new Map(cards.map((c) => [c, this._cardNaturalH(c)]));
+    // space between the title and the controls, and under the controls when
+    // the card is exactly as tall as they need (its bottom padding)
+    const room = new Map(cards.map((c) => {
+      const head = c.querySelector(".card-head");
+      const above = c.querySelector(".bat-ctl-grid").offsetTop - head.offsetTop - head.offsetHeight;
+      return [c, { above, below: parseFloat(getComputedStyle(c).paddingBottom) || 0 }];
+    }));
+    const boxes = new Map(cards.map((c) => [c, this._gridBox(geo(c), natural.get(c), width)]));
+    for (const [c, b] of boxes) {
+      c.style.height = `${b.h}px`;
+      c.classList.toggle("fixed-h", b.fixed);
+      // Controls that fit sit centred under the title: as much space above
+      // them as below, whether the card was made taller or only rounded up to
+      // whole rows. A transform, so it moves nothing that _cardNaturalH and
+      // `room` measure. Controls that scroll stay at the top.
+      const spare = b.h - natural.get(c);
+      const { above, below } = room.get(c);
+      c.querySelector(".bat-ctl-grid").style.translate =
+        spare >= 0 ? `0 ${Math.floor((spare + below - above) / 2)}px` : "";
+    }
+    if (d) {
+      const pos = (c) => this._ctlPos.get(c) || { x: 0, y: Infinity };
+      const before = (a, b) => a.y - b.y || a.x - b.x;
+      const others = cards.filter((c) => c !== d.card).sort((a, b) => before(pos(a), pos(b)));
+      const at = others.findIndex((c) => before(pos(c), d) > 0);
+      others.splice(at < 0 ? others.length : at, 0, d.card);
+      cards = d.order = others;
+    }
+    const placed = this._packCanvas(cards.map((c) => boxes.get(c)), width);
+    this._ctlPos = new Map(cards.map((c, i) => [c, placed[i]]));
+    cards.forEach((c, i) => {
+      c.style.left = `${placed[i].x}px`;
+      c.style.top = `${placed[i].y}px`;
+    });
+    cv.style.height = `${Math.max(0, ...placed.map((p) => p.y + p.h))}px`;
+  }
+
+  /** Pin every card's current column before a drag or resize, so a card with
+   *  no saved place doesn't hop to another column mid-gesture. Not while the
+   *  panel shows one column: that would pin every card to column 0. */
+  _pinCanvasCols() {
+    if (this._gridBox({}, 0, this._ctlCanvas.clientWidth).folded) return;
+    for (const [c, p] of this._ctlPos) {
+      const g = (this._ctlGeo[c.dataset.tk] ||= {});
+      if (!Number.isInteger(g.c)) g.c = Math.round(p.x / CTL_COL);
+    }
+  }
+
+  /** Move (drag the card) and resize (drag the corner grip) for one canvas
+   *  card, both only in arrange mode, in whole columns and rows. Saved when the
+   *  gesture ends. */
+  _wireCanvasCard(card) {
+    const folded = () => this._gridBox({}, 0, this._ctlCanvas.clientWidth).folded;
+    card.addEventListener("dragstart", (e) => {
+      if (!this._arrangeMode) { e.preventDefault(); return; }
+      this._pinCanvasCols();
+      const r = card.getBoundingClientRect();
+      const p = this._ctlPos.get(card) || { x: 0, y: 0 };
+      this._ctlDrag = { card, dx: e.clientX - r.left, dy: e.clientY - r.top,
+        c: Math.round(p.x / CTL_COL), x: p.x, y: p.y };
+      card.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      try { e.dataTransfer.setData("text/plain", card.dataset.tk || ""); } catch { /* old browsers */ }
+    });
+    card.addEventListener("dragend", () => {
+      const d = this._ctlDrag;
+      this._ctlDrag = null;
+      card.classList.remove("dragging");
+      if (!d || d.card !== card) return; // the view was rebuilt mid-drag
+      if (!folded()) (this._ctlGeo[card.dataset.tk] ||= {}).c = Math.round(this._ctlPos.get(card).x / CTL_COL);
+      // DOM order = packing order (and keyboard order), saved as control-order
+      if (d.order) for (const c of d.order) this._ctlCanvas.appendChild(c);
+      this._saveCtlOrder(this._ctlCanvas);
+      this._saveCtlGeo();
+      this._layoutCanvas();
+    });
+    const grip = document.createElement("div");
+    grip.className = "ctl-resize";
+    grip.title = this._t("ctlResize");
+    grip.innerHTML = `<ha-icon icon="mdi:resize-bottom-right"></ha-icon>`;
+    grip.addEventListener("pointerdown", (e) => {
+      if (!this._arrangeMode || e.button !== 0) return;
       e.preventDefault();
-      cell.classList.remove("drop-target");
-      const dragged = this._dragEl;
-      const occupant = cell.firstElementChild;
-      if (occupant === dragged) return;
-      const from = dragged.parentElement;
-      if (occupant) from.appendChild(occupant); // swap into the vacated cell
-      cell.appendChild(dragged);
-      this._saveCells(stack);
+      card.draggable = false; // a grip drag resizes; it must not move the card
+      grip.setPointerCapture(e.pointerId);
+      this._pinCanvasCols();
+      const g = (this._ctlGeo[card.dataset.tk] ||= {});
+      const sx = e.clientX;
+      const sy = e.clientY;
+      const sw = card.offsetWidth;
+      const startH = g.h;
+      const startRows = Math.round((card.offsetHeight + CTL_GAP) / CTL_ROW);
+      // the size in columns × height steps, shown while resizing; the height
+      // counts from the shortest card (1), one per row above it
+      const size = document.createElement("span");
+      size.className = "ctl-size";
+      const show = () => {
+        size.textContent = `${Math.round((card.offsetWidth + CTL_GAP) / CTL_COL)} × ` +
+          `${Math.round((card.offsetHeight + CTL_GAP) / CTL_ROW) - CTL_MIN_ROWS + 1}`;
+      };
+      card.appendChild(size);
+      show();
+      const move = (ev) => {
+        const width = this._ctlCanvas.clientWidth;
+        if (!folded()) {
+          const free = Math.floor((width + CTL_GAP) / CTL_COL) - Math.round(this._ctlPos.get(card).x / CTL_COL);
+          const cols = Math.round((sw + ev.clientX - sx + CTL_GAP) / CTL_COL);
+          g.w = Math.max(CTL_MIN_COLS, Math.min(cols, free));
+        }
+        // The height changes only once the pointer has moved a whole row:
+        // narrowing a card must not pin its height (its controls may then
+        // stack and need more). Asking for exactly what the controls need
+        // stores nothing, so the card keeps following them.
+        const dRows = Math.round((ev.clientY - sy) / CTL_ROW);
+        if (!dRows) g.h = startH;
+        else {
+          card.style.width = `${this._gridBox(g, 0, width).w}px`;
+          const need = this._gridBox({ ...g, h: undefined }, this._cardNaturalH(card), width).rows;
+          const rows = Math.max(CTL_MIN_ROWS, startRows + dRows);
+          g.h = rows === need ? undefined : rows;
+        }
+        this._layoutCanvas();
+        show();
+      };
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("lostpointercapture", () => {
+        grip.removeEventListener("pointermove", move);
+        size.remove();
+        card.draggable = !!this._arrangeMode;
+        this._saveCtlGeo();
+      }, { once: true });
     });
+    grip.addEventListener("dblclick", () => {
+      const g = this._ctlGeo[card.dataset.tk];
+      if (g) { delete g.w; delete g.h; }
+      this._saveCtlGeo();
+      this._layoutCanvas();
+    });
+    card.appendChild(grip);
   }
 
   // --- Control-tab card reordering (drag-and-drop, persisted per browser) -----
@@ -7654,36 +7831,6 @@ class MarstekVenusPanel extends HTMLElement {
     });
     head.appendChild(btn);
   }
-  /** Wire HTML5 drag events on a card. Active only while arrange mode is ON
-   *  (card.draggable is toggled by _applyArrangeMode). In flow mode it reorders
-   *  the DOM sequence live; in matrix mode the cell drop-zones own placement so
-   *  the sequence handlers stand down (dragstart/dragend stay shared). */
-  _makeCardDraggable(card, stack) {
-    card.addEventListener("dragstart", (e) => {
-      if (!this._arrangeMode) { e.preventDefault(); return; }
-      this._dragEl = card;
-      card.classList.add("dragging");
-      e.dataTransfer.effectAllowed = "move";
-      try { e.dataTransfer.setData("text/plain", card.dataset.tk || ""); } catch { /* IE */ }
-    });
-    card.addEventListener("dragend", () => {
-      card.classList.remove("dragging");
-      this._dragEl = null;
-      if (!this._isMatrixMode()) this._saveCtlOrder(stack);
-    });
-    card.addEventListener("dragover", (e) => {
-      if (this._isMatrixMode()) return; // cells handle placement
-      if (card.parentElement !== stack) return; // card lives in the hidden stack
-      if (!this._arrangeMode || !this._dragEl || this._dragEl === card) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-      const r = card.getBoundingClientRect();
-      const before = e.clientX < r.left + r.width / 2;
-      stack.insertBefore(this._dragEl, before ? card : card.nextSibling);
-    });
-    card.addEventListener("drop", (e) => e.preventDefault());
-  }
-
   /** Patch all widgets in a system view; rebuild it if the available set changed. */
   _patchSysView(defs, storeKey, sigKey, view, renderFn) {
     const store = this[storeKey];
@@ -8404,6 +8551,7 @@ class MarstekVenusPanel extends HTMLElement {
       .daily-op-swatch-not-needed { background: color-mix(in oklab, var(--daily-op-not-needed) var(--daily-op-shade-opacity), transparent); }
       .daily-op-line { display: inline-block; width: 15px; height: 0; border-top: 2px solid var(--ink); }
       .daily-op-line-solar { border-color: var(--daily-op-solar-line); }
+      .daily-op-line-solar-margin { border-color: var(--daily-op-solar-line); border-top-style: dotted; opacity: .75; }
       .daily-op-line-consumption { border-color: var(--home); border-top-style: dashed; }
       .daily-op-line-soc { border-color: var(--daily-op-soc); }
       .daily-op-line-soc-margin { border-color: var(--daily-op-soc); border-top-style: dotted; opacity: .75; }
@@ -8435,6 +8583,7 @@ class MarstekVenusPanel extends HTMLElement {
       .daily-op-path { stroke-width: 2.2; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
       .daily-op-path-solar-actual { stroke: var(--daily-op-solar-line); }
       .daily-op-path-solar-forecast { stroke: var(--daily-op-solar-line); stroke-dasharray: 5 4; opacity: .78; }
+      .daily-op-path-solar-margin { stroke: var(--daily-op-solar-line); stroke-width: 1.4; stroke-dasharray: 1 5; opacity: .7; }
       .daily-op-path-consumption-actual { stroke: var(--home); }
       .daily-op-path-consumption-forecast { stroke: var(--home); stroke-dasharray: 5 4; opacity: .78; }
       .daily-op-path-soc-actual { stroke: var(--daily-op-soc); }
@@ -8595,11 +8744,14 @@ class MarstekVenusPanel extends HTMLElement {
       .sav-block-h { display: flex; flex-direction: column; gap: 2px; }
       .sav-lines { margin-top: 8px; }
       .sav-block-h .num { font-size: 20px; }
+      /* Battery, panels and the day's total share the card's width in one row:
+         never wider, never a second row; without panels the battery takes it all. */
+      .sav-heads { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px 16px; }
       .sav-fig[hidden], .sav-block[hidden] { display: none; }
       .sav-block-h.clickable { cursor: pointer; }
       .sav-line { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
       .sav-foot { display: flex; flex-direction: column; gap: 2px; font-size: 13px; padding-top: 10px; border-top: 1px solid var(--line); }
-      .sav-note { font-size: 11px; }
+      .sav-note, .sav-hint { font-size: 11px; }
       .sav-history[hidden] { display: none; }
       .sav-history > summary { cursor: pointer; font-size: 13px; color: var(--ink-mid); }
       .sav-months { display: grid; gap: 4px 20px; margin-top: 8px; font-size: 13px; }
@@ -8719,10 +8871,9 @@ class MarstekVenusPanel extends HTMLElement {
       @media (max-width: 480px) { .bat-grid { grid-template-columns: 1fr; } }
 
       /* ===== Control tab ===== */
-      /* Flattened layout: every feature card is an independent box in a single
-         responsive grid (tracks size themselves via auto-fit, so columns
-         appear/collapse with width; dense backfills empty trailing cells). Cards
-         can be drag-reordered in arrange mode; order persists in localStorage. */
+      /* Canvas: every feature card is an independent box with its own width and
+         height, placed by _layoutCanvas (each card falls until it rests on the
+         one above it). Moved and resized in arrange mode; saved in localStorage. */
       .ctl-root { display: flex; flex-direction: column; gap: var(--gap); }
       /* sticky so the padlock stays reachable while scrolling: lock → scroll → unlock → adjust. */
       .ctl-bar { display: flex; align-items: center; gap: 10px;
@@ -8742,15 +8893,6 @@ class MarstekVenusPanel extends HTMLElement {
       .ctl-arrange-btn:hover { color: var(--ink); }
       .ctl-arrange-btn.active { color: var(--accent); border-color: var(--accent); }
       .ctl-root.sliders-locked :is(.ctl-num input[type="range"], .ctl-val-edit, .ctl-btn, .ctl-toggle, .ctl-select) { pointer-events: none; opacity: 0.5; }
-      /* column/row steppers (arrange mode only): pin a fixed grid shape */
-      .ctl-tools { display: inline-flex; align-items: center; gap: 16px; }
-      .ctl-cols { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-mid); font-size: 13px; }
-      .ctl-cols-lbl { color: var(--ink-dim); }
-      .ctl-cols button { display: inline-flex; align-items: center; justify-content: center;
-        width: 26px; height: 26px; border: 1px solid var(--line); border-radius: var(--radius-sm);
-        background: var(--bg-1); color: var(--ink-mid); cursor: pointer; --mdc-icon-size: 16px; }
-      .ctl-cols button:hover { color: var(--ink); }
-      .ctl-cols-val { min-width: 2.5ch; text-align: center; font-variant-numeric: tabular-nums; }
       .sys-stack { display: grid; gap: var(--gap); align-items: start;
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         grid-auto-flow: row dense; }
@@ -8768,16 +8910,28 @@ class MarstekVenusPanel extends HTMLElement {
       .sys-stack.arranging .card:active { cursor: grabbing; }
       .sys-stack.arranging .card .bat-ctl-grid { pointer-events: none; }
       .sys-stack .card.dragging { opacity: 0.4; }
-      /* manual matrix: cards sit inside fixed cells that are themselves drop
-         targets. min-width:0 (the > .card rule above can't reach them now) keeps
-         the inner slider grid from collapsing; empty cells show as dashed slots
-         while arranging so it's clear where a card can be dropped. */
-      .ctl-cell { min-width: 0; display: flex; }
-      .ctl-cell > .card { width: 100%; min-width: 0; }
-      .sys-stack.matrix.arranging .ctl-cell:empty { min-height: 64px;
-        border: 1px dashed var(--line); border-radius: var(--radius-sm); }
-      .ctl-cell.drop-target { outline: 2px solid var(--accent); outline-offset: -2px;
-        border-radius: var(--radius-sm); }
+      /* the canvas: _layoutCanvas sets each card's width, height, left and top,
+         and the canvas height. A card given a height shorter than its controls
+         scrolls them under its header. While a card is dragged, the dimmed card
+         itself shows where it will land and the others make room. */
+      .sys-stack.ctl-canvas { display: block; position: relative; }
+      .ctl-canvas > .card { position: absolute; display: flex; flex-direction: column;
+        transition: left 0.18s ease, top 0.18s ease; }
+      /* every card's controls reserve the scrollbar's room, so they wrap the
+         same whether they scroll or not (and the height they need doesn't
+         change when they start to); only a card with a set height shrinks them */
+      .ctl-canvas > .card > .bat-ctl-grid { flex-shrink: 0; overflow-x: hidden; overflow-y: auto;
+        scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+      .ctl-canvas > .card.fixed-h > .bat-ctl-grid { flex-shrink: 1; min-height: 0; }
+      .ctl-size { position: absolute; right: 36px; bottom: 8px; padding: 2px 8px; border-radius: 999px;
+        background: var(--bg-2); border: 1px solid var(--accent-line); color: var(--ink);
+        font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; }
+      .ctl-resize { display: none; position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px;
+        place-items: center; color: var(--ink-dim); cursor: nwse-resize; touch-action: none;
+        --mdc-icon-size: 18px; }
+      .ctl-resize:hover { color: var(--accent); }
+      .ctl-root.arranging .ctl-canvas .ctl-resize { display: grid; }
+      @media (prefers-reduced-motion: reduce) { .ctl-canvas > .card { transition: none; } }
       /* hide/show eye toggle: only shown while arranging */
       .ctl-hide-btn { display: none; margin-left: auto; padding: 0; border: 0; background: none;
         cursor: pointer; color: var(--ink-dim); place-items: center; --mdc-icon-size: 16px; }
@@ -8815,15 +8969,15 @@ class MarstekVenusPanel extends HTMLElement {
       .sys-grp-title { grid-column: 1 / -1; color: var(--ink); font-size: 13px; font-weight: 600; }
       .sys-grid .ctl-k-lead { color: var(--ink); font-weight: 600; }
       .sys-grid .ctl-k { white-space: normal; overflow-wrap: anywhere; }
-      /* Auto-fit can legitimately make a card ~300px wide. At that point a
-         label/value pair leaves too little room for a usable range input. Stack
-         each pair inside the card instead; container queries keep this correct
-         for viewport, sidebar and user-pinned layouts alike. */
+      /* A narrow card (2 columns on the Control canvas) leaves too little room
+         beside a label for a usable slider, list or value: those take the full
+         line under their label. A switch is small and stays beside it, where it
+         sits in a wider card (after the longest label), but its column never
+         shrinks below the switch. Container queries keep this correct for
+         viewport, sidebar and card size alike. */
       @container sys-control-card (max-width: 380px) {
-        .sys-grid { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
-        .sys-grid > .ctl-k:not(:first-child) { margin-top: 8px; }
-        .sys-grid > .ctl-toggle { margin-bottom: 4px; }
-        .sys-grid > .ctl-btn { grid-column: 1; }
+        .sys-grid { grid-template-columns: minmax(0, max-content) auto; }
+        .sys-grid > :is(.ctl-num, .ctl-select, .ctl-sensor) { grid-column: 1 / -1; margin-top: -6px; }
       }
       /* label with a tap/hover detail popover (e.g. time-slot details) */
       .ctl-k-info { cursor: pointer; }
